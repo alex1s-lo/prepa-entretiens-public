@@ -100,7 +100,7 @@ function md(src) {
     if (sep !== undefined) x = x.replace(/\n/g, sep);
     return restaurer(x);
   };
-  const NOMS = { astuce: 'Astuce', piege: 'Piège', attention: 'Attention', info: 'À savoir', exemple: 'Exemple', methode: 'Méthode' };
+  const NOMS = { astuce: 'Astuce', piege: 'Piège', attention: 'Attention', info: 'À savoir', exemple: 'Exemple', methode: 'Méthode', retenir: 'À retenir' };
   function blocs(texte) {
     const lignes = texte.split('\n'), html = [];
     let i = 0;
@@ -224,6 +224,19 @@ VUES.fiches = el => {
   </main>`;
 };
 
+// Verso d'une fiche : « À retenir » d'abord (ce qu'on se récite), puis l'explication pas à pas et l'exemple
+// (dépliés pour une fiche nouvelle ou ratée la dernière fois, repliés sinon), le piège et les mots anglais du jour J.
+function versoFiche(f, deplie) {
+  const encadre = (texte, titre, classe) => texte ? `<div class="encadre ${classe}"><span class="titre-encadre">${titre}</span>${md(texte)}</div>` : '';
+  const detail = (f.comprendre ? md(f.comprendre) : '') + encadre(f.exemple, 'Exemple', 'exemple');
+  return `<div class="reponse lecture">
+    ${encadre(f.reponse, 'À retenir', 'retenir')}
+    ${detail ? `<details class="detail"${deplie ? ' open' : ''}><summary>Comprendre${f.exemple ? ', avec un exemple' : ''}</summary><div class="corps-detail">${detail}</div></details>` : ''}
+    ${encadre(f.piege, 'Piège', 'piege')}
+    ${f.en ? `<div class="en"><span class="titre-encadre">Le jour J, en anglais</span>${md(f.en)}</div>` : ''}
+  </div>`;
+}
+
 VUES.reviser = (el, [theme]) => {
   const j = aujourdhui();
   let file;
@@ -246,7 +259,7 @@ VUES.reviser = (el, [theme]) => {
       <div class="carte fiche">
         <div class="ligne"><span class="pastille accent">${esc(f.theme)}</span>${!st ? '<span class="pastille">nouvelle</span>' : estDue(st) ? '<span class="pastille alerte">à revoir</span>' : ''}</div>
         <div class="question lecture">${md(f.question)}</div>
-        ${retournee ? `<div class="reponse lecture">${md(f.reponse)}</div>` : ''}
+        ${retournee ? versoFiche(f, !st || st.note <= 1) : (!st ? '<p class="faible">Nouvelle fiche : cherche 10 secondes, même si tu ne sais pas, puis lis l’explication en entier.</p>' : '')}
         <div class="bas">${retournee
           ? `<div class="notes"><button class="btn n0" data-note="0">Raté<small>10 min</small></button><button class="btn n1" data-note="1">Dur<small>12 h</small></button><button class="btn n2" data-note="2">Bien<small>${(st && st.succes ? 1.5 * (st.succes + 1) : 1.5).toLocaleString('fr-FR')} j</small></button><button class="btn n3" data-note="3">Facile<small>${(st && st.succes ? 3 * (st.succes + 1) : 3)} j</small></button></div>`
           : '<button class="btn principal large" data-a="retourner">Voir la réponse</button>'}</div>
@@ -275,8 +288,18 @@ function corriger(q, rep) {
   const choisies = new Set(rep || []), justes = q.options.map((o, k) => o.juste ? k : -1).filter(k => k >= 0);
   return justes.length === choisies.size && justes.every(k => choisies.has(k));
 }
-function htmlQcm(q, rep, corrige) {
+// Traduction française repliable (restée ouverte si on l'a ouverte : E.reglages.fr) ; absente pendant un sprint.
+function htmlTraduction(q) {
+  if (!q.fr) return '';
+  const opts = q.type === 'numerique' ? '' : '<ol class="options-fr">' + q.fr.options.map((o, k) => `<li><b>${String.fromCharCode(65 + k)}.</b> ${mdInline(o)}</li>`).join('') + '</ol>';
+  return `<details class="detail traduction"${E.reglages.fr ? ' open' : ''}><summary>En français</summary><div class="corps-detail lecture">${md(q.fr.question)}${opts}</div></details>`;
+}
+document.addEventListener('toggle', e => {
+  if (e.target.matches && e.target.matches('details.traduction')) { E.reglages.fr = e.target.open; sauver(); }
+}, true);
+function htmlQcm(q, rep, corrige, sansFr = false) {
   let h = `<div class="lecture">${md(q.question)}</div>`;
+  if (corrige || !sansFr) h += htmlTraduction(q);
   if (q.type === 'multiple') h += '<p class="faible">Plusieurs réponses possibles.</p>';
   if (q.type === 'numerique') {
     h += `<input class="champ" id="num" inputmode="decimal" placeholder="Ta réponse (nombre)" value="${esc(rep || '')}" ${corrige ? 'disabled' : ''}>`;
@@ -289,6 +312,7 @@ function htmlQcm(q, rep, corrige) {
       return `<button class="option ${c}" data-opt="${k}"><span class="lettre">${q.type === 'multiple' ? (ch ? '☑' : '☐') : String.fromCharCode(65 + k)}</span><div>${mdInline(o.texte)}${corrige && o.pourquoi ? `<span class="pourquoi">${mdInline(o.pourquoi)}</span>` : ''}</div></button>`;
     }).join('') + '</div>';
   }
+  if (corrige && q.retenir) h += `<div class="encadre retenir"><span class="titre-encadre">À retenir</span>${md(q.retenir)}</div>`;
   if (corrige && q.explication) h += `<div class="encadre info"><span class="titre-encadre">Explication</span>${md(q.explication)}</div>`;
   return h;
 }
@@ -369,7 +393,7 @@ VUES.sprint = el => {
     const q = qs[i];
     el.innerHTML = entete('Sprint QCM', '#qcm', `<span class="compteur" id="chrono"></span>`) + `<main class="pile">
       <div class="ligne"><span class="pastille accent">${esc(D.sections_qcm[q.section])}</span><span class="espace"></span><span class="faible">${i + 1} / ${qs.length}</span></div>
-      <div class="carte">${htmlQcm(q, reps[i], false)}</div>
+      <div class="carte">${htmlQcm(q, reps[i], false, true)}</div>
       <div class="ligne"><button class="btn" style="flex:1" data-a="prec" ${i ? '' : 'disabled'}>‹ Précédente</button>${i < qs.length - 1 ? '<button class="btn principal" style="flex:1" data-a="suiv">Suivante ›</button>' : '<button class="btn principal" style="flex:1" data-a="fin">Terminer</button>'}</div></main>`;
     const num = $('#num'); if (num) num.oninput = e => { reps[i] = e.target.value; };
     tick();
@@ -449,7 +473,7 @@ VUES.probleme = (el, [id]) => {
         ${indices < p.indices.length ? `<button class="btn large" data-a="indice">Indice ${indices + 1} / ${p.indices.length}</button>` : ''}
         ${etape < 2 ? '<button class="btn principal large" style="margin-top:8px" data-a="explication">Voir l’explication</button>' : ''}</div>`;
     }
-    if (etape >= 2) h += `<div class="carte lecture"><h2 style="margin-top:0">Explication</h2>${md(p.explication)}${etape < 3 ? '<button class="btn principal large" data-a="solution">Voir la solution</button>' : ''}</div>`;
+    if (etape >= 2) h += `<div class="carte lecture"><h2 style="margin-top:0">Explication</h2>${p.retenir ? `<div class="encadre retenir"><span class="titre-encadre">À retenir</span>${md(p.retenir)}</div>` : ''}${md(p.explication)}${etape < 3 ? '<button class="btn principal large" data-a="solution">Voir la solution</button>' : ''}</div>`;
     if (etape >= 3) h += `<div class="carte"><h2 style="margin-top:0">Solution</h2><pre><code>${colorerPython(p.solution)}</code></pre></div>
       <div class="carte"><p style="margin-top:0"><strong>À retenir ?</strong> Ce problème reviendra selon ta réponse.</p><div class="notes"><button class="btn n0" data-note="0">Raté</button><button class="btn n1" data-note="1">Dur</button><button class="btn n2" data-note="2">Bien</button><button class="btn n3" data-note="3">Facile</button></div></div>
       ${suivant ? `<a class="btn large" href="#probleme/${suivant.id}">Problème suivant ›</a>` : ''}`;
