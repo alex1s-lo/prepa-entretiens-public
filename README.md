@@ -197,6 +197,15 @@ Ce dépôt est autonome : aucun serveur, aucune dépendance.
 
 La version publique du projet est mise à jour automatiquement à chaque modification (voir `outils/publier.py` et `.github/workflows/publier.yml`).
 
+### Révisions QRT (dossier `qrt/`)
+
+Une seconde appli, autonome, pour préparer le test en ligne QRT (Quant Researcher) : 86 fiches en répétition espacée,
+240 QCM maths / stats / machine learning, les leçons, et des problèmes de code en lecture active (deviner la technique
+avant l'explication). Publiée avec le reste du dépôt, elle est à l'adresse `https://<ton-compte>.github.io/prepa-entretiens-public/qrt/`,
+s'installe sur l'écran d'accueil et marche hors connexion (son propre `sw.js`). Elle ne contient aucune donnée
+personnelle. Le dossier est **généré** depuis l'outil d'entraînement (`python -m entrainement telephone
+../prepa-entretiens-public/qrt` dans l'autre dépôt) : ne pas le modifier à la main.
+
 ### Sur téléphone avec GitHub Pages
 
 Dans ce dépôt : Settings → Pages → « Deploy from a branch », branche `main`, dossier `/`. L'application est alors accessible à l'adresse `https://<ton-compte>.github.io/prepa-entretiens/`. Servie ainsi, l'application s'**installe** sur l'écran d'accueil du téléphone (menu du navigateur → « Ajouter à l'écran d'accueil ») et fonctionne **hors connexion** grâce à son service worker (`sw.js`, généré par `construire.py`). La page ne contient aucune donnée personnelle (ta progression reste dans chaque navigateur) ; mais si le dépôt est public, les fiches « Projets types » et le profil par défaut sont des exemples génériques, sans donnée personnelle. Pour passer ta progression du PC au téléphone : Réglages → Exporter, puis Importer sur le téléphone.

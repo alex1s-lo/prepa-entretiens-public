@@ -1,0 +1,2 @@
+colorer.js : CodeMirror 5.65.18 (MIT, https://codemirror.net/5/), addon/runmode/runmode-standalone.js + mode/python/python.js concaténés tels quels (coloration du code sans l éditeur).
+katex/ : copie générée de ../web/vendor/katex (KaTeX 0.16.11, MIT).
