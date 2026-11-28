@@ -125,6 +125,21 @@ main { padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(var(--barre
 .fiche .question { font-size: 1.12em; font-weight: 600; }
 .fiche .reponse { border-top: 1px dashed var(--bord-fort); margin-top: 14px; padding-top: 12px; }
 .fiche .bas { margin-top: auto; padding-top: 16px; }
+.fiche .reponse .bas, .fiche:has(.reponse) .bas { position: sticky; bottom: calc(var(--barre) + env(safe-area-inset-bottom, 0px) + 8px);
+  background: var(--surface); margin: 12px -6px -6px; padding: 10px 6px 6px; border-top: 1px solid var(--bord); }
+.encadre.retenir { background: var(--accent-doux); border-left: 4px solid var(--accent); font-size: 1.02em; }
+.encadre.retenir .titre-encadre { color: var(--accent-fort); }
+.encadre.piege { border-left: 4px solid var(--erreur); } .encadre.piege .titre-encadre { color: var(--erreur); }
+.detail { margin: 12px 0; border: 1px solid var(--bord); border-radius: var(--rayon-petit); }
+.detail > summary { cursor: pointer; padding: 10px 12px; font-weight: 700; color: var(--accent-fort); list-style: none; }
+.detail > summary::-webkit-details-marker { display: none; }
+.detail > summary::before { content: "▸ "; } .detail[open] > summary::before { content: "▾ "; }
+.detail .corps-detail { padding: 0 12px 4px; }
+.en { margin-top: 12px; font-size: .9em; color: var(--texte-doux); }
+.en .titre-encadre { color: var(--texte-faible); }
+.traduction { margin: 8px 0; } .traduction > summary { padding: 8px 12px; font-size: .9em; }
+.options-fr { list-style: none; padding: 0; margin: 8px 0 4px; } .options-fr li { margin: 4px 0; }
+.en p { margin: 2px 0 0; }
 .notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .notes .btn { flex-direction: column; gap: 0; padding: 8px 4px; font-size: .82rem; }
 .notes .btn small { font-weight: 500; color: var(--texte-faible); font-size: .7rem; }
