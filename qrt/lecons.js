@@ -51,7 +51,10 @@
     zone.innerHTML = '<label><span>Ta réponse</span><input inputmode="text" autocomplete="off" placeholder="nombre, fraction (1/6) ou calcul"></label>' +
       '<button type="button" class="exo-verifier">Vérifier</button><div class="exo-message" role="status" aria-live="polite">' +
       (st.ok ? '<span class="exo-ok">✔ Déjà réussi</span>' : '') + '</div>';
-    const sol = el.querySelector(':scope > details.solution');
+    const sol = el.querySelector(':scope > details.solution, :scope > details.solution-ex');
+    const statut = el.querySelector('[data-statut-ex]');
+    const majStatut = (ok, essais) => { if (statut) { statut.textContent = ok ? 'réussi' : essais ? 'à revoir' : 'à faire'; statut.className = 'etiquette' + (ok ? ' succes' : essais ? ' alerte' : ''); } };
+    majStatut(st.ok, st.essais);
     el.insertBefore(zone, sol || null);
     const input = zone.querySelector('input'), msg = zone.querySelector('.exo-message');
     function verifier() {
@@ -62,22 +65,23 @@
       if (r) {
         s.ok = true;
         msg.innerHTML = '<span class="exo-ok">✔ Juste !</span> Compare quand même ta méthode avec la solution.';
+        if (sol) sol.open = true;
       } else {
         msg.innerHTML = '<span class="exo-ko">✗ Pas encore.</span> ' + (s.essais >= 2 ? 'Ouvre la solution, puis refais le calcul toi-même.' : 'Revérifie ton calcul étape par étape.');
       }
-      enregistrer(); bilan(el);
+      majStatut(s.ok, s.essais); enregistrer(); bilan(el);
     }
     zone.querySelector('.exo-verifier').addEventListener('click', verifier);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verifier(); } });
   }
 
-  function racine(el) { return el.closest('article, .lecon, .lecture') || document.body; }
+  function racine(el) { return el.closest('.cours-article, article, .lecon, .lecture') || document.body; }
   function bilan(el) {
-    const r = racine(el), exos = [...r.querySelectorAll('.encadre.exercice[data-reponse]')];
+    const r = racine(el), exos = [...r.querySelectorAll('[data-ex][data-reponse]')];
     if (!exos.length) return;
     const ok = exos.filter(x => (etat()[x.dataset.ex] || {}).ok).length;
     let b = r.querySelector('.exo-bilan');
-    if (!b) { b = document.createElement('div'); b.className = 'exo-bilan'; r.insertBefore(b, r.firstChild); }
+    if (!b) { b = document.createElement('div'); b.className = 'exo-bilan'; const ap = r.querySelector(':scope > .sommaire-chapitre') || r.querySelector(':scope > .chapo'); if (ap) ap.after(b); else r.insertBefore(b, r.firstChild); }
     b.innerHTML = '<span>Exercices vérifiés de cette leçon</span><strong>' + ok + ' / ' + exos.length + ' réussis</strong><span class="exo-barre"><span style="width:' + Math.round(ok / exos.length * 100) + '%"></span></span>';
   }
 
@@ -86,19 +90,142 @@
     const f = fiche(el.dataset.fiche);
     if (!f) { el.textContent = '(fiche ' + el.dataset.fiche + ' introuvable)'; return; }
     el.innerHTML = '<details class="fiche-inline"><summary><span class="fiche-etiquette">Fiche</span> ' + rendreLigne(f.question) + '</summary>' +
-      '<div class="encadre retenir"><span class="titre-encadre">À retenir</span>' + rendre(f.reponse) + '</div>' +
+      '<div class="bloc bloc-theoreme"><div class="bloc-titre-cours"><span class="libelle-bloc">À retenir</span></div>' + rendre(f.reponse) + '</div>' +
       (f.comprendre ? '<details class="fiche-plus"><summary>Explication complète' + (f.exemple ? ' et exemple' : '') + '</summary>' + rendre(f.comprendre) + (f.exemple ? rendre(f.exemple) : '') + '</details>' : '') +
-      (f.piege ? '<div class="encadre piege"><span class="titre-encadre">Piège</span>' + rendre(f.piege) + '</div>' : '') + '</details>';
+      (f.piege ? '<div class="bloc bloc-attention"><div class="bloc-titre-cours"><span class="libelle-bloc">Piège</span></div>' + rendre(f.piege) + '</div>' : '') + '</details>';
   }
   const rendreLigne = t => rendre(t).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
 
   function monter() {
     document.querySelectorAll('.lien-fiche:not([data-monte])').forEach(monterFiche);
-    const exos = document.querySelectorAll('.encadre.exercice[data-reponse]:not([data-monte])');
+    const exos = document.querySelectorAll('[data-ex][data-reponse]:not([data-monte])');
     exos.forEach(monterExercice);
     if (exos.length) bilan(exos[0]);
   }
   window.monterLecons = monter;
+
+  /* ============================================================================================================
+     Mise en page des leçons « façon polycopié » (comme les cours de prepa-entretiens), partagée PC / téléphone.
+     rendreLecon(c, options) renvoie le HTML d'une leçon : en-tête (partie, titre, grand numéro), chapeau, sommaire
+     à points de conduite, sections numérotées, blocs numérotés par nature, démonstrations repliées, exercices.
+     options : { numero, partie, lienSection(k) -> href, aside (sommaire latéral, grand écran), fin (HTML de fin) }.
+     ============================================================================================================ */
+  const LIBELLES = {
+    definition: 'Définition', retenir: 'À retenir', preuve: 'Démonstration', exemple: 'Exemple', methode: 'Méthode',
+    astuce: 'Astuce', intuition: 'Intuition', remarque: 'Remarque', info: 'À savoir', attention: 'Attention', piege: 'Piège',
+    probleme: 'Problème', python: 'Le code', exercice: 'Exercice'
+  };
+  const STYLE = {
+    definition: 'definition', retenir: 'theoreme', preuve: 'preuve', exemple: 'exemple', python: 'exemple', methode: 'methode',
+    astuce: 'methode', intuition: 'intuition', remarque: 'intuition', info: 'intuition', attention: 'attention', piege: 'attention',
+    probleme: 'propriete', exercice: 'exercice'
+  };
+  const NUMEROTES = { definition: 'definition', exemple: 'exemple', probleme: 'probleme', exercice: 'exercice' };
+  const enLigne = t => rendreLigne(t);
+
+  // Découpe en segments : Markdown ordinaire et blocs « ::: » (sans se tromper dans les blocs de code).
+  function decouper(texte) {
+    const segments = []; let tampon = [], bloc = null, dansCode = false;
+    const vider = () => { if (tampon.length) { segments.push({ type: 'md', texte: tampon.join('\n') }); tampon = []; } };
+    texte.split('\n').forEach(l => {
+      if (/^```/.test(l)) dansCode = !dansCode;
+      if (!dansCode && /^:::/.test(l)) {
+        const reste = l.slice(3).trim();
+        if (!reste && bloc) { segments.push(bloc); bloc = null; return; }
+        if (reste && !bloc) { vider(); const genre = reste.split(/\s+/)[0]; bloc = { type: 'bloc', genre, titre: reste.slice(genre.length).trim(), lignes: [] }; return; }
+      }
+      if (bloc) bloc.lignes.push(l); else tampon.push(l);
+    });
+    vider(); if (bloc) segments.push(bloc);
+    return segments;
+  }
+  const sansNumero = t => t.replace(/^\d+(\.\d+)*\.\s+/, '');
+
+  function rendreBloc(b, compteurs) {
+    const corps = b.lignes.join('\n');
+    if (b.genre === 'animation') return '<div class="animation" data-anim="' + esc(b.titre) + '"></div>';
+    const libelle = LIBELLES[b.genre] || b.genre;
+    const cle = NUMEROTES[b.genre];
+    const n = cle ? (compteurs[cle] = (compteurs[cle] || 0) + 1) : 0;
+    let titre = b.titre;
+    if (titre && titre.toLowerCase() === libelle.toLowerCase()) titre = '';
+    if (b.genre === 'probleme') titre = titre.replace(/^le problème\s*/i, '').replace(/^\((.*)\)$/, '$1');
+    const style = STYLE[b.genre] || 'intuition', entreParentheses = n && titre && !/[()]/.test(titre);
+    const sep = titre && !entreParentheses && !(style === 'methode' || style === 'attention') ? (n ? '' : ' :') : '';
+    const tete = '<span class="libelle-bloc">' + esc(libelle) + (n ? ' ' + n + '.' : '') + sep + '</span>' + (titre ? '<span class="titre-bloc">' + enLigne(titre) + '</span>' : '');
+    const classe = 'bloc bloc-' + style + (entreParentheses ? ' bloc-numerote' : '');
+    if (b.genre === 'exercice') {
+      const lignes = b.lignes.slice(), att = {};
+      while (lignes.length && /^(reponse|tolerance):/.test(lignes[0])) { const [k, ...v] = lignes.shift().split(':'); att[k] = v.join(':').trim(); }
+      const k = lignes.findIndex(x => /^---\s*$/.test(x));
+      const enonce = k < 0 ? lignes : lignes.slice(0, k), solution = k < 0 ? [] : lignes.slice(k + 1);
+      return '<div class="' + classe + '" data-ex="' + esc(b.titre) + '"' + (att.reponse ? ' data-reponse="' + esc(att.reponse) + '"' : '') +
+        (att.tolerance ? ' data-tolerance="' + esc(att.tolerance) + '"' : '') + '><div class="bloc-titre-cours">' + tete +
+        '<span class="etiquette" data-statut-ex>' + (att.reponse ? 'à faire' : 'à chercher') + '</span></div>' + rendre(enonce.join('\n')) +
+        (solution.length ? '<details class="solution-ex"><summary>Voir la solution détaillée</summary>' + rendre(solution.join('\n')) + '</details>' : '') + '</div>';
+    }
+    if (b.genre === 'preuve') {
+      return '<details class="' + classe + '"><summary class="bloc-titre-cours">' + tete + '<span class="facultatif">facultatif : touche pour déplier</span></summary>' +
+        rendre(corps) + '<p class="fin-preuve" aria-hidden="true">∎</p></details>';
+    }
+    return '<div class="' + classe + '"><div class="bloc-titre-cours">' + tete + '</div>' + rendre(corps) + '</div>';
+  }
+
+  window.rendreLecon = function (c, o) {
+    o = o || {};
+    const texte = c.texte.replace(/^\s*# .*\n/, '').replace(/^(#{2,3}) +\d+(\.\d+)*\. +/gm, '$1 ');
+    const segments = decouper(texte), compteurs = {}, sections = [];
+    let corps = '';
+    segments.forEach(s => {
+      if (s.type === 'bloc') { corps += rendreBloc(s, compteurs); return; }
+      s.texte.split(/\n(?=## )/).forEach(m => {
+        const t = /^## (.*)\n?/.exec(m);
+        if (t) {
+          sections.push(t[1]);
+          corps += '<h2 class="section-cours" id="s-' + sections.length + '">' + enLigne(t[1]) + '</h2>' + rendre(m.slice(t[0].length));
+        } else if (m.trim()) corps += rendre(m);
+      });
+    });
+    const lien = k => (o.lienSection ? o.lienSection(k) : '#s-' + k);
+    const sommaire = sections.length ? '<nav class="sommaire-chapitre" aria-label="Sommaire"><p class="sommaire-titre">Sommaire</p><ol>' +
+      sections.map((t, k) => '<li><a href="' + lien(k + 1) + '" data-ancre="s-' + (k + 1) + '"><span class="sommaire-num">' + (k + 1) + '</span><span class="sommaire-texte">' + enLigne(t) + '</span></a></li>').join('') +
+      '</ol></nav>' : '';
+    const article = '<article class="cours-article"><header class="tete-chapitre"><div class="tete-titre"><p class="tete-partie">' + esc(o.partie || '') +
+      (c.duree ? ' · ' + c.duree + ' min' : '') + '</p><h1>' + esc(c.titre) + '</h1></div>' +
+      (o.numero ? '<div class="tete-numero" aria-label="Chapitre ' + o.numero + '"><span>Chapitre</span><b>' + o.numero + '</b></div>' : '') + '</header>' +
+      (c.resume ? '<p class="chapo">' + enLigne(c.resume) + '</p>' : '') + sommaire + corps + (o.fin || '') + '</article>';
+    if (!o.aside) return article;
+    return '<div class="cours-cadre"><aside class="cours-toc" aria-label="Sommaire du chapitre">' + (o.aside === true ? '' : o.aside) +
+      '<p class="toc-titre">Chapitre ' + (o.numero || '') + ' · sommaire</p><ol>' +
+      sections.map((t, k) => '<li><a href="' + lien(k + 1) + '" data-ancre="s-' + (k + 1) + '">' + enLigne(t) + '</a></li>').join('') + '</ol></aside>' + article + '</div>';
+  };
+
+  // Sommaire des cours : parties, numéro, titre, résumé, durée, exercices réussis, « lu ».
+  window.rendreListeCours = function (parties, cours, o) {
+    const exosDe = c => { const t = (c.texte.match(/^:::exercice .+$/gm) || []).map(x => x.slice(12).trim()); return [t.length, t.filter(x => (etat()[x] || {}).ok).length]; };
+    const lus = cours.filter(o.lu).length;
+    return '<div class="cours-liste"><div class="progression-cours"><div class="barre"><span style="width:' + Math.round(100 * lus / Math.max(1, cours.length)) + '%"></span></div>' +
+      '<span class="legende">' + lus + ' leçon' + (lus > 1 ? 's' : '') + ' lue' + (lus > 1 ? 's' : '') + ' sur ' + cours.length + '</span></div>' +
+      parties.map(([k, nom]) => {
+        const cs = cours.filter(c => c.partie === k);
+        if (!cs.length) return '';
+        return '<h2 class="partie-cours">' + esc(nom) + '</h2><ol class="toc-cours">' + cs.map(c => {
+          const [n, ok] = exosDe(c), lu = o.lu(c);
+          return '<li><a class="ligne-toc' + (lu ? ' lu' : '') + '" href="' + o.lien(c) + '"><span class="toc-num">' + o.numero(c) + '</span>' +
+            '<span class="toc-texte"><span class="toc-titre">' + esc(c.titre) + '</span>' + (c.resume ? '<span class="toc-resume">' + esc(c.resume) + '</span>' : '') + '</span>' +
+            '<span class="toc-meta"><span>' + c.duree + ' min</span>' + (n ? '<span>' + ok + '/' + n + ' ex.</span>' : '') + (lu ? '<span class="etiquette succes">Lu</span>' : '') + '</span></a></li>';
+        }).join('') + '</ol>';
+      }).join('') + '</div>';
+  };
+
+  // Défilement doux vers une section quand on touche une ligne du sommaire.
+  if (document.addEventListener) document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('[data-ancre]');
+    if (!a) return;
+    const cible = document.getElementById(a.getAttribute('data-ancre'));
+    if (cible) { e.preventDefault(); cible.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+
 
   const style = document.createElement('style');
   style.textContent = `
@@ -131,7 +258,7 @@ details.preuve[open] { padding-bottom: 6px; }
 
   if (typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => {
-      if (document.querySelector('.lien-fiche:not([data-monte]), .encadre.exercice[data-reponse]:not([data-monte])')) monter();
+      if (document.querySelector('.lien-fiche:not([data-monte]), [data-ex][data-reponse]:not([data-monte])')) monter();
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();

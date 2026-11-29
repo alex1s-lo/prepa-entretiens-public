@@ -453,19 +453,19 @@ VUES.sprint = el => {
 /* =====================================================================================================  Cours */
 const PARTIES = [['test', 'Le test et la stratégie'], ['methode', 'Partir de zéro : méthode et Python'], ['data', 'La tâche data (pandas, scikit-learn)'], ['theorie', 'Théorie des QCM (maths et machine learning)'], ['patterns', 'Techniques d’algorithmique (si le test contient du code « LeetCode »)'], ['fin', 'Dernière ligne droite']];
 VUES.cours = el => {
-  el.innerHTML = entete('Cours') + `<main class="pile"><p class="doux">Des leçons courtes, à lire dans l’ordre. Chaque leçon de technique renvoie à ses problèmes, à étudier dans « Plus ».</p>
-    ${PARTIES.map(([k, nom]) => { const cs = D.cours.filter(c => c.partie === k); return cs.length ? `<div class="groupe-titre">${esc(nom)}</div><div class="liste">${cs.map(c => `
-      <a class="item" href="#lecon/${c.id}"><span style="width:20px">${E.cours[c.id] && E.cours[c.id].lu ? '<span style="color:var(--succes)">✔</span>' : '<span class="faible">○</span>'}</span><span class="corps">${esc(c.titre)}<span class="sous">${c.duree} min${c.resume ? ' · ' + esc(c.resume) : ''}</span></span><span class="chevron">›</span></a>`).join('')}</div>` : ''; }).join('')}
-  </main>`;
+  el.innerHTML = entete('Cours') + `<main class="pile"><p class="chapo-liste">Des leçons écrites pour partir de zéro : définitions, exemples, démonstrations repliables et exercices vérifiés. Lis-les dans l’ordre.</p>
+    ${rendreListeCours(PARTIES, COURS_ORDONNES, { lien: c => '#lecon/' + c.id, numero: c => COURS_ORDONNES.indexOf(c) + 1, lu: c => !!(E.cours[c.id] && E.cours[c.id].lu) })}</main>`;
 };
 VUES.lecon = (el, [id]) => {
   const c = COURS_PAR_ID[id];
   if (!c) { aller('#cours'); return; }
   const k = COURS_ORDONNES.indexOf(c), suiv = COURS_ORDONNES[k + 1], lies = c.pattern ? D.problemes.filter(p => p.pattern === c.pattern) : [];
-  el.innerHTML = entete(c.titre, '#cours') + `<main class="pile"><article class="lecture">${md(c.texte)}</article>
+  const nomPartie = (PARTIES.find(p => p[0] === c.partie) || [c.partie, ''])[1];
+  const fin = `<div class="fin-chapitre"><p class="fin-titre">Fin du chapitre ${k + 1}</p><p>${lies.length ? 'Étudie maintenant les problèmes de cette technique (plus bas), puis tape leur code sur le PC.' : 'Relis les encadrés « À retenir », puis passe aux fiches de ce chapitre.'}</p></div>`;
+  el.innerHTML = entete('Chapitre ' + (k + 1), '#cours') + `<main class="pile">${rendreLecon(c, { numero: k + 1, partie: nomPartie, lienSection: () => '#lecon/' + c.id, fin })}
     ${D.fiches.some(f => f.voir === c.id) ? `<a class="btn large" href="#reviser/lecon:${c.id}">Réviser les fiches de ce chapitre (répétition espacée)</a>` : ''}
     ${lies.length ? `<div class="groupe-titre">Problèmes de cette technique</div><div class="liste">${lies.map(ligneProbleme).join('')}</div>` : ''}
-    <button class="btn principal large" data-a="lu">${E.cours[c.id] && E.cours[c.id].lu ? '✔ Lue' : 'J’ai lu cette leçon'}${suiv ? ' · suivante ›' : ''}</button></main>`;
+    <button class="btn principal large" data-a="lu">${E.cours[c.id] && E.cours[c.id].lu ? '✔ Lue' : 'J’ai lu cette leçon'}${suiv ? ' · chapitre suivant ›' : ''}</button></main>`;
   el.onclick = e => {
     if (!e.target.closest('[data-a="lu"]')) return;
     E.cours[c.id] = { lu: (E.cours[c.id] && E.cours[c.id].lu) || maintenant() }; sauver();
