@@ -144,6 +144,7 @@
   function rendreBloc(b, compteurs) {
     const corps = b.lignes.join('\n');
     if (b.genre === 'animation') return '<div class="animation" data-anim="' + esc(b.titre) + '"></div>';
+    if (b.genre === 'cles') return rendreCles(b.lignes.join('\n'));
     const libelle = LIBELLES[b.genre] || b.genre;
     const cle = NUMEROTES[b.genre];
     const n = cle ? (compteurs[cle] = (compteurs[cle] || 0) + 1) : 0;
@@ -170,6 +171,24 @@
     }
     return '<div class="' + classe + '"><div class="bloc-titre-cours">' + tete + '</div>' + rendre(corps) + '</div>';
   }
+
+  // Méthodes clés du chapitre : chaque « ### Situation » devient une carte numérotée (M1, M2…) avec ses étapes.
+  function rendreCles(corps, titre) {
+    const parts = corps.split(/\n(?=### )/);
+    const intro = /^### /.test(parts[0]) ? '' : parts.shift();
+    return '<section class="bloc bloc-cles"><div class="bloc-titre-cours"><span class="libelle-bloc">' + esc(titre || 'L’essentiel du chapitre : les méthodes clés') + '</span></div>' +
+      (intro.trim() ? '<div class="cles-intro">' + rendre(intro) + '</div>' : '') + '<ol class="cles-liste">' +
+      parts.map((m, k) => { const t = /^### (.*)\n?/.exec(m); return '<li class="methode-cle"><div class="cle-tete"><span class="cle-num">M' + (k + 1) + '</span><span class="cle-titre">' + enLigne(t[1]) + '</span></div><div class="cle-corps">' + rendre(m.slice(t[0].length)) + '</div></li>'; }).join('') +
+      '</ol></section>';
+  }
+  // Toutes les méthodes clés, chapitre par chapitre (page de révision avant le test).
+  window.rendreToutesMethodes = function (cours, o) {
+    return cours.map(c => {
+      const m = /^:::cles[^\n]*\n([\s\S]*?)^:::\s*$/m.exec(c.texte);
+      if (!m) return '';
+      return '<h2 class="section-cours methodes-chapitre"><a href="' + o.lien(c) + '">' + esc(c.titre) + '</a></h2>' + rendreCles(m[1], 'Chapitre ' + o.numero(c) + ' : les méthodes clés');
+    }).join('');
+  };
 
   window.rendreLecon = function (c, o) {
     o = o || {};

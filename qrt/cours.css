@@ -235,6 +235,35 @@
 .cours-liste { max-width: 52rem; }
 .cours-liste .progression-cours .legende { font-size: .82rem; color: var(--texte-doux); white-space: nowrap; }
 
+/* Méthodes clés : la synthèse de fin de chapitre, encadré double à bandeau, une carte numérotée par démarche */
+.cours-article .bloc-cles {
+  border: 3px double color-mix(in srgb, var(--meth) 70%, transparent); border-radius: 14px; background: var(--meth-fond);
+  padding: 0 22px 20px; overflow: hidden; box-shadow: 0 4px 14px -6px rgba(16, 24, 40, .25);
+}
+.cours-article .bloc-cles > .bloc-titre-cours {
+  color: var(--meth); background: var(--meth-doux); margin: 0 -22px 16px; padding: 12px 22px; font-size: 1.15rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--meth) 35%, transparent);
+}
+.cours-article .cles-intro { font-style: italic; color: var(--texte-doux); }
+.cours-article ol.cles-liste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: none; }
+.cours-article ol.cles-liste > li.methode-cle { margin: 0; padding: 14px 16px 12px; background: var(--surface); border: 1px solid var(--bord); border-radius: 10px; }
+.cours-article ol.cles-liste > li.methode-cle::marker { content: ""; }
+.cours-article .cle-tete { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; text-align: left; hyphens: manual; }
+.cours-article .cle-num {
+  flex: none; font-family: var(--police); font-size: .78rem; font-weight: 700; color: var(--surface); background: var(--meth);
+  border-radius: 6px; padding: 1px 7px; transform: translateY(-2px);
+}
+.cours-article .cle-titre { font-weight: 700; font-size: 1.08rem; line-height: 1.35; }
+.cours-article .cle-corps > :first-child { margin-top: 4px; }
+.cours-article .cle-corps > :last-child { margin-bottom: 0; }
+.cours-article .cle-corps pre { margin: 8px 0; }
+.cours-article .methodes-chapitre a { color: var(--texte); text-decoration: none; }
+.cours-article .methodes-chapitre a:hover { color: var(--accent); }
+.lien-methodes { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 18px; padding: 14px 16px; border: 3px double color-mix(in srgb, var(--meth) 70%, transparent);
+  border-radius: 12px; background: var(--meth-fond); color: var(--texte); text-decoration: none; }
+.lien-methodes strong { font-family: var(--poly-police); font-size: 1.1rem; color: var(--meth); }
+.lien-methodes span { font-size: .85rem; color: var(--texte-doux); }
+
 @media (max-width: 760px) {
   .cours-article { font-size: 1.0625rem; text-align: left; }
   .tete-chapitre { gap: 12px; }
@@ -251,6 +280,9 @@
   .cours-article .bloc-exercice { padding: 0 14px 14px; }
   .cours-article .bloc-exercice > .bloc-titre-cours { margin: 0 -14px 12px; padding: 8px 14px; }
   .cours-article .katex-display { font-size: .9em; }
+  .cours-article .bloc-cles { padding: 0 12px 14px; }
+  .cours-article .bloc-cles > .bloc-titre-cours { margin: 0 -12px 14px; padding: 10px 12px; }
+  .cours-article ol.cles-liste > li.methode-cle { padding: 12px 12px 10px; }
   .cours-article .nav-chapitres { grid-template-columns: 1fr; }
   .cours-article .nav-chapitres .suivant { grid-column: 1; }
   .tete-liste h1 { font-size: 1.9rem; }

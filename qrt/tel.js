@@ -178,7 +178,7 @@ const mdInline = s => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
 const VUES = {};
 let quitter = null;
 const ONGLETS = [['accueil', 'Accueil', '◎'], ['fiches', 'Fiches', '❏'], ['qcm', 'QCM', '☑'], ['cours', 'Cours', '❖'], ['plus', 'Plus', '⋯']];
-const ONGLET_DE = { accueil: 'accueil', fiches: 'fiches', reviser: 'fiches', qcm: 'qcm', serie: 'qcm', cours: 'cours', lecon: 'cours',
+const ONGLET_DE = { accueil: 'accueil', fiches: 'fiches', reviser: 'fiches', qcm: 'qcm', serie: 'qcm', cours: 'cours', lecon: 'cours', methodes: 'cours',
   plus: 'plus', problemes: 'plus', probleme: 'plus', sprint: 'plus', progres: 'plus', reglages: 'plus', installer: 'plus' };
 function entete(titre, retour, droite = '') {
   return `<header class="entete">${retour ? `<button class="retour" data-retour="${esc(retour)}" aria-label="Retour">‹ Retour</button>` : ''}<span class="titre">${esc(titre)}</span>${droite}</header>`;
@@ -454,7 +454,14 @@ VUES.sprint = el => {
 const PARTIES = [['test', 'Le test et la stratégie'], ['methode', 'Partir de zéro : méthode et Python'], ['data', 'La tâche data (pandas, scikit-learn)'], ['theorie', 'Théorie des QCM (maths et machine learning)'], ['patterns', 'Techniques d’algorithmique (si le test contient du code « LeetCode »)'], ['fin', 'Dernière ligne droite']];
 VUES.cours = el => {
   el.innerHTML = entete('Cours') + `<main class="pile"><p class="chapo-liste">Des leçons écrites pour partir de zéro : définitions, exemples, démonstrations repliables et exercices vérifiés. Lis-les dans l’ordre.</p>
+    <a class="lien-methodes" href="#methodes"><strong>Toutes les méthodes clés</strong><span>Les démarches à retenir de chaque chapitre, sur une seule page : à relire avant le test.</span></a>
     ${rendreListeCours(PARTIES, COURS_ORDONNES, { lien: c => '#lecon/' + c.id, numero: c => COURS_ORDONNES.indexOf(c) + 1, lu: c => !!(E.cours[c.id] && E.cours[c.id].lu) })}</main>`;
+};
+VUES.methodes = el => {
+  el.innerHTML = entete('Méthodes clés', '#cours') + `<main class="pile"><article class="cours-article">
+    <header class="tete-chapitre"><div class="tete-titre"><p class="tete-partie">Synthèse de tous les chapitres</p><h1>Les méthodes clés</h1></div></header>
+    <p class="chapo">Pour chaque chapitre, les démarches à appliquer telles quelles. Avec tes connaissances actuelles, appliquer ces étapes suffit pour la plupart des questions du test.</p>
+    ${rendreToutesMethodes(COURS_ORDONNES, { lien: c => '#lecon/' + c.id, numero: c => COURS_ORDONNES.indexOf(c) + 1 })}</article></main>`;
 };
 VUES.lecon = (el, [id]) => {
   const c = COURS_PAR_ID[id];
