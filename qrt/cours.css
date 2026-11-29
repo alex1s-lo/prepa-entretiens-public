@@ -264,6 +264,12 @@
 .lien-methodes strong { font-family: var(--poly-police); font-size: 1.1rem; color: var(--meth); }
 .lien-methodes span { font-size: .85rem; color: var(--texte-doux); }
 
+/* Ce qu'affiche un exemple de code (bloc ```sortie, produit par « python -m entrainement sorties ») */
+pre.sortie { position: relative; margin-top: -4px; padding-top: 26px; background: var(--surface); border: 1px dashed var(--bord-fort);
+  border-left: 3px solid var(--succes); border-radius: 8px; color: var(--texte); overflow-x: auto; }
+pre.sortie::before { content: "Résultat affiché"; position: absolute; top: 5px; left: 12px; font-family: var(--police); font-size: .7rem;
+  font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--succes); }
+
 @media (max-width: 760px) {
   .cours-article { font-size: 1.0625rem; text-align: left; }
   .tete-chapitre { gap: 12px; }
