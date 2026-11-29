@@ -88,7 +88,7 @@ function md(src) {
   const reserve = [];
   const garder = html => '\u0000' + (reserve.push(html) - 1) + '\u0000';
   let s = String(src).replace(/\r/g, '');
-  s = s.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => garder('<pre><code>' + (lang === 'python' || lang === 'py' ? colorerPython(code.replace(/\n$/, '')) : esc(code.replace(/\n$/, ''))) + '</code></pre>'));
+  s = s.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => garder((lang === 'sortie' ? '<pre class="sortie"><code>' : '<pre><code>') + (lang === 'python' || lang === 'py' ? colorerPython(code.replace(/\n$/, '')) : esc(code.replace(/\n$/, ''))) + '</code></pre>'));
   s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => garder(katexRendu(t.trim(), true)));
   s = s.replace(/`([^`\n]+)`/g, (_, c) => garder('<code>' + esc(c) + '</code>'));
   s = s.replace(/\[\[fiche:([a-z0-9-]+)\]\]/g, (_, id) => garder('<span class="lien-fiche" data-fiche="' + id + '"></span>'));
