@@ -6,6 +6,9 @@ const D = window.DONNEES_TEL || { problemes: [], qcm: [], cours: [], fiches: [],
 const PAR_ID = Object.fromEntries(D.problemes.map(p => [p.id, p]));
 const QCM_PAR_ID = Object.fromEntries(D.qcm.map(q => [q.id, q]));
 const COURS_PAR_ID = Object.fromEntries(D.cours.map(c => [c.id, c]));
+const ORDRE_PARTIES = ['test', 'methode', 'data', 'theorie', 'patterns', 'fin'];
+// Ordre de lecture conseillé : par partie (data et théorie avant l'algorithmique), puis par numéro.
+const COURS_ORDONNES = D.cours.slice().sort((a, b) => (ORDRE_PARTIES.indexOf(a.partie) - ORDRE_PARTIES.indexOf(b.partie)) || a.id.localeCompare(b.id));
 const FICHE_PAR_ID = Object.fromEntries(D.fiches.map(f => [f.id, f]));
 const PATTERNS = D.patterns;
 const PATTERN_PAR_ID = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
@@ -66,7 +69,8 @@ function planifier(f, note) {
 }
 const estDue = f => f && f.due != null && f.due <= maintenant();
 function fichesDues() { return D.fiches.filter(f => estDue(E.fiches[f.id])); }
-function fichesNouvelles() { return D.fiches.filter(f => !E.fiches[f.id]); }
+// Les fiches « essentielles » d'abord ; les fiches d'approfondissement après (ordre du fichier gardé dans chaque niveau).
+function fichesNouvelles() { const n = D.fiches.filter(f => !E.fiches[f.id]); return [...n.filter(f => f.niveau !== 'approfondissement'), ...n.filter(f => f.niveau === 'approfondissement')]; }
 
 /* ---------- Texte riche : Markdown réduit + KaTeX + coloration Python ---------- */
 function katexRendu(tex, display) {
@@ -100,7 +104,7 @@ function md(src) {
     if (sep !== undefined) x = x.replace(/\n/g, sep);
     return restaurer(x);
   };
-  const NOMS = { astuce: 'Astuce', piege: 'Piège', attention: 'Attention', info: 'À savoir', exemple: 'Exemple', methode: 'Méthode', retenir: 'À retenir' };
+  const NOMS = { astuce: 'Astuce', piege: 'Piège', attention: 'Attention', info: 'À savoir', exemple: 'Exemple', methode: 'Méthode', retenir: 'À retenir', definition: 'Définition', intuition: 'Intuition', remarque: 'Remarque', exercice: 'Exercice', demo: 'Démonstration', python: 'Le code, ligne par ligne' };
   function blocs(texte) {
     const lignes = texte.split('\n'), html = [];
     let i = 0;
@@ -112,6 +116,14 @@ function md(src) {
         const corps = []; i++;
         while (i < lignes.length && !/^:::\s*$/.test(lignes[i])) corps.push(lignes[i++]);
         i++;
+        if (m[1] === 'animation') { html.push('<div class="animation" data-anim="' + esc(m[2].trim()) + '"></div>'); continue; }
+        if (m[1] === 'exercice') {      // « --- » seul sur sa ligne sépare l'énoncé de la solution, cachée derrière un bouton
+          const k = corps.findIndex(x => /^---\s*$/.test(x));
+          const enonce = k < 0 ? corps : corps.slice(0, k), solution = k < 0 ? [] : corps.slice(k + 1);
+          html.push('<div class="encadre exercice"><span class="titre-encadre">' + esc(m[2] || 'Exercice') + '</span>' + blocs(enonce.join('\n')) +
+            (solution.length ? '<details class="solution"><summary>Voir la solution</summary>' + blocs(solution.join('\n')) + '</details>' : '') + '</div>');
+          continue;
+        }
         html.push('<div class="encadre ' + m[1] + '"><span class="titre-encadre">' + esc(m[2] || NOMS[m[1]] || m[1]) + '</span>' + blocs(corps.join('\n')) + '</div>');
         continue;
       }
@@ -177,13 +189,20 @@ addEventListener('hashchange', router);
 document.addEventListener('click', e => { const r = e.target.closest('[data-retour]'); if (r) aller(r.dataset.retour); });
 
 /* =====================================================================================================  Accueil */
+// Les quatre parties du test (format rapporté en 2026) et ce qui les prépare : [nom, détail, leçons, thème de fiches, section QCM].
+const PARCOURS = [
+  ['1. Tâche de code data', 'la plus longue, la plus payante', ['20-pandas', '21-projet-ds'], 'pandas', ''],
+  ['2. Mathematics', '10 QCM', ['31-probas', '32-stats', '33-regression-algebre'], 'probas', 'maths'],
+  ['3. Machine learning, fondamentaux', '5 QCM', ['34-ml'], 'ML', 'ml1'],
+  ['4. Machine learning, avancé', '8 QCM', ['34-ml', '35-deep-rl'], 'deep learning', 'ml2'],
+];
 VUES.accueil = el => {
   const j = aujourdhui();
   const dues = fichesDues().length, nouvelles = Math.max(0, Math.min(fichesNouvelles().length, NOUVELLES_PAR_JOUR - j.nouvelles));
   const reste = Math.max(0, new Date(ECHEANCE).getTime() - Date.now());
   const jours = Math.floor(reste / JOUR), heures = Math.floor(reste % JOUR / 3600000);
   const ficheSuivante = dues + nouvelles;
-  const coursNonLus = D.cours.filter(c => !(E.cours[c.id] && E.cours[c.id].lu));
+  const coursNonLus = COURS_ORDONNES.filter(c => !(E.cours[c.id] && E.cours[c.id].lu));
   const objectifs = [
     ['Fiches révisées', j.fiches, 30, '#reviser'],
     ['QCM faits', j.qcm, 20, '#qcm'],
@@ -200,6 +219,10 @@ VUES.accueil = el => {
     <div class="carte"><h2 style="margin-top:0">Objectifs du jour</h2>${objectifs.map(([nom, v, cible, lien]) => `
       <a href="${lien}" class="ligne" style="text-decoration:none;color:inherit;margin:10px 0"><span style="flex:1">${nom}</span><span class="faible">${v} / ${cible}</span></a>
       <div class="barre"><span style="width:${Math.min(100, Math.round(v / cible * 100))}%"></span></div>`).join('')}</div>
+    <div class="carte parcours"><h2 style="margin-top:0">Le test, partie par partie</h2>
+      <p class="faible">Format rapporté pour 2026 : 1 tâche de code data + 23 QCM, en 82 minutes. Pour chaque partie : comprendre (cours), mémoriser (fiches), s’entraîner (QCM).</p>
+      ${PARCOURS.map(([nom, detail, cours, fiches, qcm]) => `<div class="etape"><div class="etape-tete"><strong>${nom}</strong><span class="faible">${detail}</span></div><div class="etape-liens">${cours.filter(id => COURS_PAR_ID[id]).map(id => `<a class="pastille accent" href="#lecon/${id}">${E.cours[id] && E.cours[id].lu ? '✔ ' : ''}${esc(COURS_PAR_ID[id].titre.replace(/ depuis zéro.*$/, '').replace(/ : tout ce qu.*$/, ''))}</a>`).join('')}${fiches ? `<a class="pastille" href="#reviser/${encodeURIComponent(fiches)}">Fiches ${esc(fiches)}</a>` : ''}${qcm ? `<a class="pastille" href="#serie/${qcm}">QCM</a>` : ''}</div></div>`).join('')}
+    </div>
     ${coursNonLus.length ? `<a class="item carte" href="#lecon/${coursNonLus[0].id}" style="border-radius:var(--rayon)"><span class="corps"><span class="sous">Leçon suivante · ${coursNonLus[0].duree} min</span>${esc(coursNonLus[0].titre)}</span><span class="chevron">›</span></a>` : ''}
     <div class="carte"><h2 style="margin-top:0">Où tu en es</h2>
       <div class="ligne" style="margin:8px 0"><span style="flex:1">Fiches retenues</span><span class="faible">${Math.round(maitrise * 100)} %</span></div><div class="barre"><span style="width:${Math.round(maitrise * 100)}%"></span></div>
@@ -215,6 +238,7 @@ VUES.fiches = el => {
   const dues = fichesDues().length, nouv = fichesNouvelles().length;
   el.innerHTML = entete('Fiches de révision') + `<main class="pile">
     <p class="doux">Une question, tu réponds dans ta tête, tu retournes la fiche, tu te notes honnêtement. Une fiche ratée revient 10 minutes après ; une fiche sue revient dans 1 à plusieurs jours.</p>
+    <div class="encadre info"><span class="titre-encadre">Fiches ou cours ?</span>Les <strong>cours</strong> servent à comprendre (tout y est expliqué depuis zéro), les <strong>fiches</strong> à mémoriser. Si une fiche parle de notions que tu ne connais pas, lis d’abord la leçon indiquée au verso. Les fiches <strong>essentielles</strong> passent en premier ; celles marquées « approfondissement » viennent ensuite.</div>
     <a class="btn principal large" href="#reviser">Réviser maintenant · ${dues} à revoir, ${nouv} nouvelles</a>
     <div class="groupe-titre">Par thème</div>
     <div class="liste">${themes.map(t => {
@@ -234,6 +258,7 @@ function versoFiche(f, deplie) {
     ${detail ? `<details class="detail"${deplie ? ' open' : ''}><summary>Comprendre${f.exemple ? ', avec un exemple' : ''}</summary><div class="corps-detail">${detail}</div></details>` : ''}
     ${encadre(f.piege, 'Piège', 'piege')}
     ${f.en ? `<div class="en"><span class="titre-encadre">Le jour J, en anglais</span>${md(f.en)}</div>` : ''}
+    ${f.voir && COURS_PAR_ID[f.voir] ? `<a class="item carte voir-lecon" href="#lecon/${f.voir}"><span class="corps"><span class="sous">Pas clair ? Les bases sont expliquées depuis zéro dans</span>${esc(COURS_PAR_ID[f.voir].titre)}</span><span class="chevron">›</span></a>` : ''}
   </div>`;
 }
 
@@ -257,7 +282,7 @@ VUES.reviser = (el, [theme]) => {
     const f = file[i], st = E.fiches[f.id];
     el.innerHTML = entete(theme ? theme : 'Révision', '#fiches', `<span class="compteur">${i + 1} / ${total}</span>`) + `<main class="pile">
       <div class="carte fiche">
-        <div class="ligne"><span class="pastille accent">${esc(f.theme)}</span>${!st ? '<span class="pastille">nouvelle</span>' : estDue(st) ? '<span class="pastille alerte">à revoir</span>' : ''}</div>
+        <div class="ligne"><span class="pastille accent">${esc(f.theme)}</span>${f.niveau === 'approfondissement' ? '<span class="pastille">approfondissement</span>' : ''}${!st ? '<span class="pastille">nouvelle</span>' : estDue(st) ? '<span class="pastille alerte">à revoir</span>' : ''}</div>
         <div class="question lecture">${md(f.question)}</div>
         ${retournee ? versoFiche(f, !st || st.note <= 1) : (!st ? '<p class="faible">Nouvelle fiche : cherche 10 secondes, même si tu ne sais pas, puis lis l’explication en entier.</p>' : '')}
         <div class="bas">${retournee
@@ -413,7 +438,7 @@ VUES.sprint = el => {
 };
 
 /* =====================================================================================================  Cours */
-const PARTIES = [['test', 'Le test et la stratégie'], ['methode', 'Méthode et Python'], ['patterns', 'Techniques d’algorithmique'], ['data', 'Data science'], ['theorie', 'Théorie pour les QCM'], ['fin', 'Dernière ligne droite']];
+const PARTIES = [['test', 'Le test et la stratégie'], ['methode', 'Partir de zéro : méthode et Python'], ['data', 'La tâche data (pandas, scikit-learn)'], ['theorie', 'Théorie des QCM (maths et machine learning)'], ['patterns', 'Techniques d’algorithmique (si le test contient du code « LeetCode »)'], ['fin', 'Dernière ligne droite']];
 VUES.cours = el => {
   el.innerHTML = entete('Cours') + `<main class="pile"><p class="doux">Des leçons courtes, à lire dans l’ordre. Chaque leçon de technique renvoie à ses problèmes, à étudier dans « Plus ».</p>
     ${PARTIES.map(([k, nom]) => { const cs = D.cours.filter(c => c.partie === k); return cs.length ? `<div class="groupe-titre">${esc(nom)}</div><div class="liste">${cs.map(c => `
@@ -423,7 +448,7 @@ VUES.cours = el => {
 VUES.lecon = (el, [id]) => {
   const c = COURS_PAR_ID[id];
   if (!c) { aller('#cours'); return; }
-  const k = D.cours.indexOf(c), suiv = D.cours[k + 1], lies = c.pattern ? D.problemes.filter(p => p.pattern === c.pattern) : [];
+  const k = COURS_ORDONNES.indexOf(c), suiv = COURS_ORDONNES[k + 1], lies = c.pattern ? D.problemes.filter(p => p.pattern === c.pattern) : [];
   el.innerHTML = entete(c.titre, '#cours') + `<main class="pile"><article class="lecture">${md(c.texte)}</article>
     ${lies.length ? `<div class="groupe-titre">Problèmes de cette technique</div><div class="liste">${lies.map(ligneProbleme).join('')}</div>` : ''}
     <button class="btn principal large" data-a="lu">${E.cours[c.id] && E.cours[c.id].lu ? '✔ Lue' : 'J’ai lu cette leçon'}${suiv ? ' · suivante ›' : ''}</button></main>`;

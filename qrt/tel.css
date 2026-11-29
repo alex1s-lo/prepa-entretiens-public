@@ -183,3 +183,19 @@ main { padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(var(--barre
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .mt { margin-top: 12px; }
+/* Encadrés des leçons */
+.encadre.definition { background: var(--surface); border: 1px solid var(--bord-fort); border-left: 4px solid var(--accent); }
+.encadre.intuition { background: var(--alerte-doux); border-left: 4px solid var(--alerte); }
+.encadre.remarque { border-left: 4px solid var(--bord-fort); }
+.encadre.demo, .encadre.python { background: var(--info-doux); border-left: 4px solid var(--info); }
+.encadre.methode, .encadre.exemple { border-left: 4px solid var(--info); }
+.encadre.exercice { background: var(--surface); border: 2px dashed var(--accent); }
+.encadre.exercice .titre-encadre::before { content: "✎ "; }
+.solution { margin-top: 10px; border-top: 1px solid var(--bord); padding-top: 6px; }
+.solution > summary { cursor: pointer; font-weight: 700; color: var(--accent-fort); padding: 6px 0; }
+.voir-lecon { margin-top: 14px; border: 1px solid var(--bord); border-radius: var(--rayon-petit); }
+@media (max-width: 480px) { .katex-display > .katex { font-size: 1.02em; } }
+.parcours .etape { padding: 10px 0; border-top: 1px solid var(--bord); }
+.parcours .etape-tete { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.parcours .etape-liens { display: flex; flex-wrap: wrap; gap: 6px; }
+.parcours .etape-liens a { text-decoration: none; }
