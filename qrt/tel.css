@@ -187,7 +187,7 @@ main { padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(var(--barre
 .encadre.definition { background: var(--surface); border: 1px solid var(--bord-fort); border-left: 4px solid var(--accent); }
 .encadre.intuition { background: var(--alerte-doux); border-left: 4px solid var(--alerte); }
 .encadre.remarque { border-left: 4px solid var(--bord-fort); }
-.encadre.demo, .encadre.python { background: var(--info-doux); border-left: 4px solid var(--info); }
+.encadre.probleme, .encadre.python { background: var(--info-doux); border-left: 4px solid var(--info); }
 .encadre.methode, .encadre.exemple { border-left: 4px solid var(--info); }
 .encadre.exercice { background: var(--surface); border: 2px dashed var(--accent); }
 .encadre.exercice .titre-encadre::before { content: "✎ "; }

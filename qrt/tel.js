@@ -39,7 +39,7 @@ function demander(message, oui = 'Confirmer') {
 
 /* ---------- État (progression locale) ---------- */
 const CLE = 'revisions-qrt-tel-v1';
-function etatVide() { return { version: 1, maj: 0, reglages: { theme: 'auto', taille: 'normal' }, fiches: {}, qcm: {}, problemes: {}, cours: {}, temps: {}, jours: {}, sprints: [] }; }
+function etatVide() { return { version: 1, maj: 0, reglages: { theme: 'auto', taille: 'normal' }, fiches: {}, qcm: {}, problemes: {}, cours: {}, exos: {}, temps: {}, jours: {}, sprints: [] }; }
 let E = etatVide();
 function charger() {
   try { const s = localStorage.getItem(CLE); if (s) { const d = JSON.parse(s); const v = etatVide(); for (const k of Object.keys(v)) if (d[k] !== undefined) v[k] = d[k]; v.reglages = Object.assign(etatVide().reglages, d.reglages || {}); E = v; } }
@@ -91,6 +91,7 @@ function md(src) {
   s = s.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => garder('<pre><code>' + (lang === 'python' || lang === 'py' ? colorerPython(code.replace(/\n$/, '')) : esc(code.replace(/\n$/, ''))) + '</code></pre>'));
   s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => garder(katexRendu(t.trim(), true)));
   s = s.replace(/`([^`\n]+)`/g, (_, c) => garder('<code>' + esc(c) + '</code>'));
+  s = s.replace(/\[\[fiche:([a-z0-9-]+)\]\]/g, (_, id) => garder('<span class="lien-fiche" data-fiche="' + id + '"></span>'));
   s = s.replace(/(^|[^\\\w$])\$([^$\n]+?)\$/g, (_, a, t) => a + garder(katexRendu(t, false)));
   s = s.replace(/\\\$/g, '$');
   const restaurer = t => t.replace(/\u0000(\d+)\u0000/g, (_, n) => reserve[+n]);
@@ -104,7 +105,7 @@ function md(src) {
     if (sep !== undefined) x = x.replace(/\n/g, sep);
     return restaurer(x);
   };
-  const NOMS = { astuce: 'Astuce', piege: 'Piège', attention: 'Attention', info: 'À savoir', exemple: 'Exemple', methode: 'Méthode', retenir: 'À retenir', definition: 'Définition', intuition: 'Intuition', remarque: 'Remarque', exercice: 'Exercice', demo: 'Démonstration', python: 'Le code, ligne par ligne' };
+  const NOMS = { astuce: 'Astuce', piege: 'Piège', attention: 'Attention', info: 'À savoir', exemple: 'Exemple', methode: 'Méthode', retenir: 'À retenir', definition: 'Définition', intuition: 'Intuition', remarque: 'Remarque', exercice: 'Exercice', probleme: 'Le problème', python: 'Le code, ligne par ligne' };
   function blocs(texte) {
     const lignes = texte.split('\n'), html = [];
     let i = 0;
@@ -117,11 +118,21 @@ function md(src) {
         while (i < lignes.length && !/^:::\s*$/.test(lignes[i])) corps.push(lignes[i++]);
         i++;
         if (m[1] === 'animation') { html.push('<div class="animation" data-anim="' + esc(m[2].trim()) + '"></div>'); continue; }
-        if (m[1] === 'exercice') {      // « --- » seul sur sa ligne sépare l'énoncé de la solution, cachée derrière un bouton
+        if (m[1] === 'exercice') {
+          // « reponse: … » et « tolerance: … » en tête (facultatifs) : réponse tapée et vérifiée par lecons.js.
+          // « --- » seul sur sa ligne sépare l'énoncé de la solution, cachée derrière un bouton.
+          const att = {};
+          while (corps.length && /^(reponse|tolerance):/.test(corps[0])) { const [cle, ...v] = corps.shift().split(':'); att[cle] = v.join(':').trim(); }
           const k = corps.findIndex(x => /^---\s*$/.test(x));
           const enonce = k < 0 ? corps : corps.slice(0, k), solution = k < 0 ? [] : corps.slice(k + 1);
-          html.push('<div class="encadre exercice"><span class="titre-encadre">' + esc(m[2] || 'Exercice') + '</span>' + blocs(enonce.join('\n')) +
+          const titre = m[2] || 'Exercice';
+          html.push('<div class="encadre exercice" data-ex="' + esc(titre) + '"' + (att.reponse ? ' data-reponse="' + esc(att.reponse) + '"' : '') + (att.tolerance ? ' data-tolerance="' + esc(att.tolerance) + '"' : '') +
+            '><span class="titre-encadre">' + esc(titre) + '</span>' + blocs(enonce.join('\n')) +
             (solution.length ? '<details class="solution"><summary>Voir la solution</summary>' + blocs(solution.join('\n')) + '</details>' : '') + '</div>');
+          continue;
+        }
+        if (m[1] === 'preuve') {        // démonstration facultative, repliée par défaut
+          html.push('<details class="encadre preuve"><summary><span class="titre-encadre">Démonstration' + (m[2] ? ' : ' + esc(m[2]) : '') + '</span><span class="facultatif">facultatif, touche pour déplier</span></summary>' + blocs(corps.join('\n')) + '</details>');
           continue;
         }
         html.push('<div class="encadre ' + m[1] + '"><span class="titre-encadre">' + esc(m[2] || NOMS[m[1]] || m[1]) + '</span>' + blocs(corps.join('\n')) + '</div>');
@@ -265,7 +276,9 @@ function versoFiche(f, deplie) {
 VUES.reviser = (el, [theme]) => {
   const j = aujourdhui();
   let file;
-  if (theme) file = melanger(D.fiches.filter(f => f.theme === theme)).sort((a, b) => (estDue(E.fiches[b.id]) ? 1 : 0) - (estDue(E.fiches[a.id]) ? 1 : 0));
+  // « lecon:<id> » : les fiches rattachées à une leçon ; sinon un thème.
+  const garder = f => theme.startsWith('lecon:') ? f.voir === theme.slice(6) : f.theme === theme;
+  if (theme) file = melanger(D.fiches.filter(garder)).sort((a, b) => (estDue(E.fiches[b.id]) ? 1 : 0) - (estDue(E.fiches[a.id]) ? 1 : 0));
   else {
     const dues = fichesDues().sort((a, b) => E.fiches[a.id].due - E.fiches[b.id].due);
     const nouvelles = fichesNouvelles().slice(0, Math.max(0, NOUVELLES_PAR_JOUR - j.nouvelles));
@@ -280,7 +293,7 @@ VUES.reviser = (el, [theme]) => {
       return;
     }
     const f = file[i], st = E.fiches[f.id];
-    el.innerHTML = entete(theme ? theme : 'Révision', '#fiches', `<span class="compteur">${i + 1} / ${total}</span>`) + `<main class="pile">
+    el.innerHTML = entete(theme ? (theme.startsWith('lecon:') ? (COURS_PAR_ID[theme.slice(6)] || {}).titre || 'Révision' : theme) : 'Révision', '#fiches', `<span class="compteur">${i + 1} / ${total}</span>`) + `<main class="pile">
       <div class="carte fiche">
         <div class="ligne"><span class="pastille accent">${esc(f.theme)}</span>${f.niveau === 'approfondissement' ? '<span class="pastille">approfondissement</span>' : ''}${!st ? '<span class="pastille">nouvelle</span>' : estDue(st) ? '<span class="pastille alerte">à revoir</span>' : ''}</div>
         <div class="question lecture">${md(f.question)}</div>
@@ -450,6 +463,7 @@ VUES.lecon = (el, [id]) => {
   if (!c) { aller('#cours'); return; }
   const k = COURS_ORDONNES.indexOf(c), suiv = COURS_ORDONNES[k + 1], lies = c.pattern ? D.problemes.filter(p => p.pattern === c.pattern) : [];
   el.innerHTML = entete(c.titre, '#cours') + `<main class="pile"><article class="lecture">${md(c.texte)}</article>
+    ${D.fiches.some(f => f.voir === c.id) ? `<a class="btn large" href="#reviser/lecon:${c.id}">Réviser les fiches de ce chapitre (répétition espacée)</a>` : ''}
     ${lies.length ? `<div class="groupe-titre">Problèmes de cette technique</div><div class="liste">${lies.map(ligneProbleme).join('')}</div>` : ''}
     <button class="btn principal large" data-a="lu">${E.cours[c.id] && E.cours[c.id].lu ? '✔ Lue' : 'J’ai lu cette leçon'}${suiv ? ' · suivante ›' : ''}</button></main>`;
   el.onclick = e => {

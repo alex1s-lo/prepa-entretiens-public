@@ -1,7 +1,7 @@
 // Généré par « python -m entrainement construire » : ne pas modifier à la main.
 // Hors connexion quand la page est servie en http(s) (GitHub Pages…). « Réseau d'abord » : en ligne, toujours
 // la dernière version ; hors ligne, la copie en cache.
-const VERSION = 'revisions-qrt-a1aa1729e730';
+const VERSION = 'revisions-qrt-31ab6998fa54';
 const FICHIERS = [
 "./animations.js",
 "./donnees.js",
@@ -9,6 +9,7 @@ const FICHIERS = [
 "./icone-512.png",
 "./icone-masquable-512.png",
 "./index.html",
+"./lecons.js",
 "./manifest.webmanifest",
 "./tel.css",
 "./tel.js",
