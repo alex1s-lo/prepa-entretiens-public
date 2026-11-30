@@ -101,8 +101,144 @@
     const exos = document.querySelectorAll('[data-ex][data-reponse]:not([data-monte])');
     exos.forEach(monterExercice);
     if (exos.length) bilan(exos[0]);
+    monterLexique();
   }
   window.monterLecons = monter;
+
+  /* ============================================================================================================
+     Lexique : chaque mot technique (contenu/lexique.txt) devient touchable dans les leçons, les explications de QCM
+     et le dos des fiches. Une bulle donne sa définition en langage simple. Seule la première apparition d'un terme
+     dans un même encadré (ou une même section de leçon) est soulignée, pour ne pas surcharger la lecture.
+     ============================================================================================================ */
+  const CIBLES_LEX = '.cours-article, .reponse.lecture, .encadre.info, .pourquoi, .lexique-def, .bulle-corps, .lecture';
+  let LEX = null, RE_I = null, RE_S = null, CIBLE = {};
+  function preparerLexique() {
+    LEX = {};
+    const ins = [], sen = [];
+    (donnees().lexique || []).forEach(e => {
+      LEX[e.id] = e;
+      (e.variantes || []).forEach(v => {
+        if (/[A-Z]/.test(v)) { sen.push(v); CIBLE[v] = e.id; } else { ins.push(v); CIBLE[v.toLowerCase()] = e.id; }
+      });
+    });
+    const echap = v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const fab = (l, f) => l.length ? new RegExp('(?<![\\p{L}\\p{N}_])(' + l.sort((a, b) => b.length - a.length).map(echap).join('|') + ')(?![\\p{L}\\p{N}_])', f) : null;
+    RE_I = fab(ins, 'giu'); RE_S = fab(sen, 'gu');
+  }
+  function prochain(texte, depuis) {
+    let best = null;
+    for (const re of [RE_S, RE_I]) {
+      if (!re) continue;
+      re.lastIndex = depuis;
+      const m = re.exec(texte);
+      if (m && (!best || m.index < best.index || (m.index === best.index && m[0].length > best[0].length))) best = m;
+    }
+    return best;
+  }
+  const IGNORER = 'pre, code, .katex, a, .terme, h1, .animation, .anim, textarea, input, script, style, .question, .tete-numero, .tete-partie, .sommaire-chapitre, .cours-toc, .exo-reponse, .bloc-titre-cours';
+  function zoneDe(n, racine) {
+    const z = n.parentElement.closest('.bloc, .encadre, .pourquoi, .methode-cle, details, .reponse, .lexique-def, .bulle-corps');
+    if (z && racine.contains(z)) return z;
+    // texte libre d'une leçon : la section (h2) qui précède
+    let e = n.parentElement;
+    while (e && e.parentElement !== racine) e = e.parentElement;
+    while (e && !(e.matches && e.matches('h2.section-cours'))) e = e.previousElementSibling;
+    return e || racine;
+  }
+  const DEJA = new WeakMap();
+  function lierTermes(racine, exclure) {
+    if (!LEX) preparerLexique();
+    if (!RE_I && !RE_S) return;
+    const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+    const noeuds = [];
+    while (marcheur.nextNode()) noeuds.push(marcheur.currentNode);
+    for (const n of noeuds) {
+      const parent = n.parentElement;
+      if (!parent || !n.nodeValue.trim() || parent.closest(IGNORER)) continue;
+      const bouton = parent.closest('button');
+      if (bouton && !parent.closest('.pourquoi')) continue;
+      const zone = zoneDe(n, racine);
+      if (!DEJA.has(zone)) DEJA.set(zone, new Set(exclure ? [exclure] : []));
+      const vus = DEJA.get(zone);
+      const texte = n.nodeValue;
+      let pos = 0, frag = null, dernier = 0;
+      for (;;) {
+        const m = prochain(texte, pos);
+        if (!m) break;
+        pos = m.index + m[0].length;
+        const id = CIBLE[m[0]] || CIBLE[m[0].toLowerCase()];
+        if (!id || vus.has(id)) continue;
+        vus.add(id);
+        frag = frag || document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(texte.slice(dernier, m.index)));
+        const s = document.createElement('span');
+        s.className = 'terme'; s.tabIndex = 0; s.dataset.terme = id; s.textContent = m[0];
+        s.setAttribute('role', 'button'); s.title = 'Définition : ' + LEX[id].terme;
+        frag.appendChild(s);
+        dernier = pos;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(texte.slice(dernier))); parent.replaceChild(frag, n); }
+    }
+  }
+  function monterLexique() {
+    document.querySelectorAll(CIBLES_LEX).forEach(r => {
+      if (r.dataset.lex) return;
+      const dejaTraite = r.parentElement && r.parentElement.closest('[data-lex]');
+      r.dataset.lex = '1';
+      if (dejaTraite) return;
+      lierTermes(r, r.dataset.exclure);
+    });
+  }
+  window.lierTermes = lierTermes;
+
+  function ouvrirBulle(id) {
+    if (!LEX) preparerLexique();
+    const e = LEX[id];
+    if (!e) return;
+    let b = document.getElementById('bulle-terme');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'bulle-terme'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite');
+      document.body.appendChild(b);
+    }
+    const lien = '#lexique';
+    b.innerHTML = '<div class="bulle-tete"><strong>' + esc(e.terme) + '</strong><button type="button" class="bulle-fermer" aria-label="Fermer">×</button></div>' +
+      '<div class="bulle-corps" data-exclure="' + id + '">' + rendre(e.definition) + '</div>' +
+      '<a class="bulle-lexique" href="' + lien + '">Tout le lexique</a>';
+    b.classList.add('ouverte');
+    lierTermes(b.querySelector('.bulle-corps'), id);
+    b.querySelector('.bulle-corps').dataset.lex = '1';
+  }
+  function fermerBulle() { const b = document.getElementById('bulle-terme'); if (b) b.classList.remove('ouverte'); }
+  if (document.addEventListener) {
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('.terme');
+      if (t) { e.preventDefault(); e.stopPropagation(); ouvrirBulle(t.dataset.terme); return; }
+      if (e.target.closest && (e.target.closest('.bulle-fermer') || e.target.closest('.bulle-lexique'))) { fermerBulle(); return; }
+      if (e.target.closest && !e.target.closest('#bulle-terme')) fermerBulle();
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') fermerBulle();
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('terme')) { e.preventDefault(); ouvrirBulle(e.target.dataset.terme); }
+    });
+    window.addEventListener('hashchange', fermerBulle);
+  }
+
+  // Page « Lexique » : tous les termes, avec un champ de recherche.
+  window.rendreLexique = function () {
+    const L = (donnees().lexique || []).slice().sort((a, b) => a.terme.localeCompare(b.terme, 'fr', { sensitivity: 'base' }));
+    return '<div class="lexique"><input type="search" class="lexique-recherche" placeholder="Chercher un mot (par exemple : biais, AUC, rang…)" aria-label="Chercher dans le lexique">' +
+      '<p class="lexique-compte">' + L.length + ' termes</p>' +
+      L.map(e => '<div class="lexique-def" id="lex-' + e.id + '" data-exclure="' + e.id + '" data-cherche="' + esc((e.terme + ' ' + (e.variantes || []).join(' ')).toLowerCase()) + '"><h3>' + esc(e.terme) + '</h3>' + rendre(e.definition) + '</div>').join('') + '</div>';
+  };
+  if (document.addEventListener) document.addEventListener('input', e => {
+    if (!e.target.classList || !e.target.classList.contains('lexique-recherche')) return;
+    const q = e.target.value.trim().toLowerCase();
+    let n = 0;
+    document.querySelectorAll('.lexique-def').forEach(d => { const ok = !q || d.dataset.cherche.includes(q); d.hidden = !ok; if (ok) n++; });
+    const c = document.querySelector('.lexique-compte'); if (c) c.textContent = n + ' terme' + (n > 1 ? 's' : '');
+  });
+
 
   /* ============================================================================================================
      Mise en page des leçons « façon polycopié » (comme les cours de prepa-entretiens), partagée PC / téléphone.
@@ -278,6 +414,7 @@ details.preuve[open] { padding-bottom: 6px; }
   if (typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => {
       if (document.querySelector('.lien-fiche:not([data-monte]), [data-ex][data-reponse]:not([data-monte])')) monter();
+      else if (document.querySelector(CIBLES_LEX.split(', ').map(c => c + ':not([data-lex])').join(', '))) monterLexique();
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();

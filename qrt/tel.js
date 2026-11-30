@@ -178,7 +178,7 @@ const mdInline = s => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
 const VUES = {};
 let quitter = null;
 const ONGLETS = [['accueil', 'Accueil', '◎'], ['fiches', 'Fiches', '❏'], ['qcm', 'QCM', '☑'], ['cours', 'Cours', '❖'], ['plus', 'Plus', '⋯']];
-const ONGLET_DE = { accueil: 'accueil', fiches: 'fiches', reviser: 'fiches', qcm: 'qcm', serie: 'qcm', cours: 'cours', lecon: 'cours', methodes: 'cours',
+const ONGLET_DE = { accueil: 'accueil', fiches: 'fiches', reviser: 'fiches', qcm: 'qcm', serie: 'qcm', cours: 'cours', lecon: 'cours', methodes: 'cours', lexique: 'cours',
   plus: 'plus', problemes: 'plus', probleme: 'plus', sprint: 'plus', progres: 'plus', reglages: 'plus', installer: 'plus' };
 function entete(titre, retour, droite = '') {
   return `<header class="entete">${retour ? `<button class="retour" data-retour="${esc(retour)}" aria-label="Retour">‹ Retour</button>` : ''}<span class="titre">${esc(titre)}</span>${droite}</header>`;
@@ -455,7 +455,13 @@ const PARTIES = [['test', 'Le test et la stratégie'], ['methode', 'Partir de z�
 VUES.cours = el => {
   el.innerHTML = entete('Cours') + `<main class="pile"><p class="chapo-liste">Des leçons écrites pour partir de zéro : définitions, exemples, démonstrations repliables et exercices vérifiés. Lis-les dans l’ordre.</p>
     <a class="lien-methodes" href="#methodes"><strong>Toutes les méthodes clés</strong><span>Les démarches à retenir de chaque chapitre, sur une seule page : à relire avant le test.</span></a>
+    <a class="lien-methodes" href="#lexique"><strong>Lexique</strong><span>Tous les mots techniques expliqués simplement. Dans les cours, les QCM et les fiches, touche un mot souligné en pointillés pour voir sa définition.</span></a>
     ${rendreListeCours(PARTIES, COURS_ORDONNES, { lien: c => '#lecon/' + c.id, numero: c => COURS_ORDONNES.indexOf(c) + 1, lu: c => !!(E.cours[c.id] && E.cours[c.id].lu) })}</main>`;
+};
+VUES.lexique = el => {
+  el.innerHTML = entete('Lexique', '#cours') + `<main class="pile"><article class="cours-article">
+    <p class="chapo">Chaque mot utilisé dans les cours, les QCM et les fiches, expliqué en langage simple. Dans l'appli, ces mots sont soulignés en pointillés : touche-les pour voir leur définition.</p>
+    ${rendreLexique()}</article></main>`;
 };
 VUES.methodes = el => {
   el.innerHTML = entete('Méthodes clés', '#cours') + `<main class="pile"><article class="cours-article">
@@ -549,6 +555,7 @@ VUES.plus = el => {
     <a class="item" href="#problemes"><span class="corps">Problèmes en lecture active<span class="sous">${n} / ${D.problemes.length} étudiés · reconnaître la technique</span></span><span class="chevron">›</span></a>
     <a class="item" href="#sprint"><span class="corps">Sprint QCM<span class="sous">23 questions en 35 minutes, comme le jour J</span></span><span class="chevron">›</span></a>
     <a class="item" href="#lecon/00-le-test"><span class="corps">Le test QRT<span class="sous">Format, notation, stratégie minute par minute</span></span><span class="chevron">›</span></a>
+    <a class="item" href="#lexique"><span class="corps">Lexique<span class="sous">Tous les mots techniques expliqués simplement</span></span><span class="chevron">›</span></a>
     <a class="item" href="#lecon/90-antiseche"><span class="corps">Antisèche finale<span class="sous">À relire la veille et le matin</span></span><span class="chevron">›</span></a>
     <a class="item" href="#progres"><span class="corps">Progrès<span class="sous">Temps, fiches, QCM, sprints</span></span><span class="chevron">›</span></a>
     <a class="item" href="#reglages"><span class="corps">Réglages<span class="sous">Thème, taille du texte, sauvegarde</span></span><span class="chevron">›</span></a>
