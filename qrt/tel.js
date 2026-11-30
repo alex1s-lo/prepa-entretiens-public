@@ -178,7 +178,7 @@ const mdInline = s => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
 const VUES = {};
 let quitter = null;
 const ONGLETS = [['accueil', 'Accueil', '◎'], ['fiches', 'Fiches', '❏'], ['qcm', 'QCM', '☑'], ['cours', 'Cours', '❖'], ['plus', 'Plus', '⋯']];
-const ONGLET_DE = { accueil: 'accueil', fiches: 'fiches', reviser: 'fiches', qcm: 'qcm', serie: 'qcm', cours: 'cours', lecon: 'cours', methodes: 'cours', lexique: 'cours',
+const ONGLET_DE = { accueil: 'accueil', fiches: 'fiches', reviser: 'fiches', qcm: 'qcm', serie: 'qcm', cours: 'cours', lecon: 'cours', methodes: 'cours', lexique: 'cours', consulter: 'plus',
   plus: 'plus', problemes: 'plus', probleme: 'plus', sprint: 'plus', progres: 'plus', reglages: 'plus', installer: 'plus' };
 function entete(titre, retour, droite = '') {
   return `<header class="entete">${retour ? `<button class="retour" data-retour="${esc(retour)}" aria-label="Retour">‹ Retour</button>` : ''}<span class="titre">${esc(titre)}</span>${droite}</header>`;
@@ -248,6 +248,7 @@ VUES.fiches = el => {
   const themes = [...new Set(D.fiches.map(f => f.theme))];
   const dues = fichesDues().length, nouv = fichesNouvelles().length;
   el.innerHTML = entete('Fiches de révision') + `<main class="pile">
+    <a class="btn large" href="#consulter">Consultation libre : fiches et QCM par chapitre</a>
     <p class="doux">Une question, tu réponds dans ta tête, tu retournes la fiche, tu te notes honnêtement. Une fiche ratée revient 10 minutes après ; une fiche sue revient dans 1 à plusieurs jours.</p>
     <div class="encadre info"><span class="titre-encadre">Fiches ou cours ?</span>Les <strong>cours</strong> servent à comprendre (tout y est expliqué depuis zéro), les <strong>fiches</strong> à mémoriser. Si une fiche parle de notions que tu ne connais pas, lis d’abord la leçon indiquée au verso. Les fiches <strong>essentielles</strong> passent en premier ; celles marquées « approfondissement » viennent ensuite.</div>
     <a class="btn principal large" href="#reviser">Réviser maintenant · ${dues} à revoir, ${nouv} nouvelles</a>
@@ -370,6 +371,7 @@ function enregistrerQcm(q, juste) {
 VUES.qcm = el => {
   const erreurs = D.qcm.filter(q => E.qcm[q.id] && E.qcm[q.id].vu && !E.qcm[q.id].dernier).length;
   el.innerHTML = entete('QCM') + `<main class="pile">
+    <a class="btn large" href="#consulter">Consultation libre : fiches et QCM par chapitre</a>
     <p class="doux">En anglais, comme le jour du test. Après chaque réponse : la correction, la raison de chaque option, et l’explication.</p>
     <div class="liste">${Object.entries(D.sections_qcm).map(([k, nom]) => {
       const qs = D.qcm.filter(q => q.section === k), ok = qs.filter(q => E.qcm[q.id] && E.qcm[q.id].dernier).length;
@@ -455,8 +457,15 @@ const PARTIES = [['test', 'Le test et la stratégie'], ['methode', 'Partir de z�
 VUES.cours = el => {
   el.innerHTML = entete('Cours') + `<main class="pile"><p class="chapo-liste">Des leçons écrites pour partir de zéro : définitions, exemples, démonstrations repliables et exercices vérifiés. Lis-les dans l’ordre.</p>
     <a class="lien-methodes" href="#methodes"><strong>Toutes les méthodes clés</strong><span>Les démarches à retenir de chaque chapitre, sur une seule page : à relire avant le test.</span></a>
+    <a class="lien-methodes" href="#consulter"><strong>Consultation libre : fiches et QCM par chapitre</strong><span>Choisis un chapitre et parcours toutes ses fiches et tous ses QCM, avec réponses et explications, sans être noté.</span></a>
     <a class="lien-methodes" href="#lexique"><strong>Lexique</strong><span>Tous les mots techniques expliqués simplement. Dans les cours, les QCM et les fiches, touche un mot souligné en pointillés pour voir sa définition.</span></a>
     ${rendreListeCours(PARTIES, COURS_ORDONNES, { lien: c => '#lecon/' + c.id, numero: c => COURS_ORDONNES.indexOf(c) + 1, lu: c => !!(E.cours[c.id] && E.cours[c.id].lu) })}</main>`;
+};
+VUES.consulter = (el, [id]) => {
+  const c = id && COURS_PAR_ID[id];
+  el.innerHTML = entete(c ? 'Chapitre ' + (COURS_ORDONNES.indexOf(c) + 1) : 'Consultation libre', c ? '#consulter' : '#plus') + `<main class="pile"><article class="cours-article">
+    ${c ? `<header class="tete-chapitre"><div class="tete-titre"><p class="tete-partie">Consultation libre</p><h1>${esc(c.titre)}</h1></div></header>` : ''}
+    ${rendreConsultation(id, { cours: COURS_ORDONNES, lien: x => '#consulter/' + x, numero: x => COURS_ORDONNES.indexOf(x) + 1, lecon: x => '#lecon/' + x, reviser: x => '#reviser/lecon:' + x })}</article></main>`;
 };
 VUES.lexique = el => {
   el.innerHTML = entete('Lexique', '#cours') + `<main class="pile"><article class="cours-article">
@@ -555,6 +564,7 @@ VUES.plus = el => {
     <a class="item" href="#problemes"><span class="corps">Problèmes en lecture active<span class="sous">${n} / ${D.problemes.length} étudiés · reconnaître la technique</span></span><span class="chevron">›</span></a>
     <a class="item" href="#sprint"><span class="corps">Sprint QCM<span class="sous">23 questions en 35 minutes, comme le jour J</span></span><span class="chevron">›</span></a>
     <a class="item" href="#lecon/00-le-test"><span class="corps">Le test QRT<span class="sous">Format, notation, stratégie minute par minute</span></span><span class="chevron">›</span></a>
+    <a class="item" href="#consulter"><span class="corps">Consultation libre<span class="sous">Fiches et QCM par chapitre, avec réponses et explications</span></span><span class="chevron">›</span></a>
     <a class="item" href="#lexique"><span class="corps">Lexique<span class="sous">Tous les mots techniques expliqués simplement</span></span><span class="chevron">›</span></a>
     <a class="item" href="#lecon/90-antiseche"><span class="corps">Antisèche finale<span class="sous">À relire la veille et le matin</span></span><span class="chevron">›</span></a>
     <a class="item" href="#progres"><span class="corps">Progrès<span class="sous">Temps, fiches, QCM, sprints</span></span><span class="chevron">›</span></a>

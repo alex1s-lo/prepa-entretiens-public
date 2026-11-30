@@ -292,6 +292,35 @@ pre.sortie::before { content: "Résultat affiché"; position: absolute; top: 5px
 .lexique-def h3 { margin: 0 0 4px; font-family: var(--poly-police); font-size: 1.12rem; }
 .lexique-def p { margin: .3em 0; line-height: 1.55; }
 
+/* Consultation libre (fiches et QCM par chapitre) */
+.consult { max-width: 46rem; }
+.consult-intro { color: var(--texte-doux); margin: 0 0 12px; }
+.consult-saut { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 6px; font-family: var(--police); font-size: .92rem; }
+.consult-tout { border: 1px solid var(--bord-fort); background: var(--surface); color: var(--texte); border-radius: 99px; padding: 4px 12px; font: inherit; cursor: pointer; }
+.consult-n { font-weight: 400; color: var(--texte-faible); font-size: .8em; }
+.consult-vide { color: var(--texte-faible); }
+.consult-item { border: 1px solid var(--bord); border-radius: 10px; background: var(--surface); margin: 8px 0; padding: 0 14px; font-family: var(--police); text-align: left; }
+.consult-item > summary { cursor: pointer; padding: 11px 0; font-weight: 600; line-height: 1.45; list-style: none; }
+.consult-item > summary::-webkit-details-marker { display: none; }
+.consult-item > summary::before { content: "▸ "; color: var(--texte-faible); }
+.consult-item[open] > summary::before { content: "▾ "; }
+.consult-num { display: inline-block; min-width: 1.6em; color: var(--texte-faible); font-weight: 700; }
+.consult-corps { padding: 0 0 12px; font-size: .97rem; line-height: 1.55; }
+.consult-corps h4 { margin: 12px 0 4px; font-size: .95rem; }
+.consult-en { margin: 6px 0 10px; }
+.consult-en > summary { cursor: pointer; color: var(--accent); font-size: .88rem; }
+.consult-options { list-style: none; padding: 0; margin: 8px 0; }
+.consult-options li { display: flex; gap: 8px; padding: 8px 10px; border-radius: 8px; margin: 5px 0; border: 1px solid var(--bord); }
+.consult-options li.juste { background: var(--succes-doux); border-color: color-mix(in srgb, var(--succes) 35%, transparent); }
+.consult-options li .pourquoi { display: block; margin-top: 4px; font-size: .88rem; color: var(--texte-doux); }
+.consult-marque { font-weight: 800; flex: none; }
+.consult-options li.juste .consult-marque { color: var(--succes); }
+.consult-options li.faux .consult-marque { color: var(--alerte); }
+.consult-chapitres { margin-top: 6px; }
+.cours-article .consult-options { padding-left: 0; }
+.cours-article .consult-options > li::before { content: none; }
+.cours-article .consult .ligne-toc { text-align: left; }
+
 @media (max-width: 760px) {
   .cours-article { font-size: 1.0625rem; text-align: left; }
   .tete-chapitre { gap: 12px; }
