@@ -110,7 +110,7 @@
      et le dos des fiches. Une bulle donne sa définition en langage simple. Seule la première apparition d'un terme
      dans un même encadré (ou une même section de leçon) est soulignée, pour ne pas surcharger la lecture.
      ============================================================================================================ */
-  const CIBLES_LEX = '.cours-article, .reponse.lecture, .encadre.info, .pourquoi, .lexique-def, .bulle-corps, .lecture';
+  const CIBLES_LEX = '.cours-article, .reponse.lecture, .encadre.info, .pourquoi, .lexique-def, .bulle-corps, .lecture, .consult-corps';
   let LEX = null, RE_I = null, RE_S = null, CIBLE = {};
   function preparerLexique() {
     LEX = {};
@@ -135,7 +135,7 @@
     }
     return best;
   }
-  const IGNORER = 'pre, code, .katex, a, .terme, h1, .animation, .anim, textarea, input, script, style, .question, .tete-numero, .tete-partie, .sommaire-chapitre, .cours-toc, .exo-reponse, .bloc-titre-cours';
+  const IGNORER = 'pre, code, .katex, a, .terme, h1, .animation, .anim, textarea, input, script, style, .question, .consult-en, summary, .tete-numero, .tete-partie, .sommaire-chapitre, .cours-toc, .exo-reponse, .bloc-titre-cours';
   function zoneDe(n, racine) {
     const z = n.parentElement.closest('.bloc, .encadre, .pourquoi, .methode-cle, details, .reponse, .lexique-def, .bulle-corps');
     if (z && racine.contains(z)) return z;
@@ -225,6 +225,66 @@
   }
 
   // Page « Lexique » : tous les termes, avec un champ de recherche.
+
+  /* ============================================================================================================
+     Consultation libre : les fiches et les QCM, chapitre par chapitre, en listes dépliables (sans effet sur la
+     répétition espacée ni sur les statistiques). Page « #consulter » (liste des chapitres) et « #consulter/<id> ».
+     o : { cours (dans l'ordre), lien(id), numero(c), reviser(id) facultatif : lien pour réviser ces fiches }
+     ============================================================================================================ */
+  window.rendreConsultation = function (id, o) {
+    const D = donnees();
+    const fiches = D.fiches || [], qcm = D.qcm || [];
+    const parChap = c => ({ f: fiches.filter(x => x.voir === c.id), q: qcm.filter(x => x.chapitre === c.id) });
+    if (!id) {
+      const lignes = o.cours.map(c => { const n = parChap(c); return { c, n }; }).filter(x => x.n.f.length || x.n.q.length);
+      return '<div class="consult cours-liste">' +
+        '<p class="consult-intro">Choisis un chapitre : tu verras toutes ses fiches et tous ses QCM, dépliables un par un, avec les réponses et les explications. Rien n’est noté : c’est de la consultation libre.</p>' +
+        '<ol class="toc-cours consult-chapitres">' + lignes.map(({ c, n }) =>
+          '<li><a class="ligne-toc" href="' + o.lien(c.id) + '"><span class="toc-num">' + o.numero(c) + '</span><span class="toc-texte"><span class="toc-titre">' + esc(c.titre) + '</span></span>' +
+          '<span class="toc-meta"><span>' + n.f.length + ' fiche' + (n.f.length > 1 ? 's' : '') + '</span><span>' + n.q.length + ' QCM</span></span></a></li>').join('') + '</ol></div>';
+    }
+    const c = o.cours.find(x => x.id === id);
+    if (!c) return '<p>Chapitre introuvable.</p>';
+    const { f, q } = parChap(c);
+    const section = (titre, ancre, n, html) => '<h2 class="section-cours consult-titre" id="' + ancre + '">' + titre + ' <span class="consult-n">(' + n + ')</span></h2>' + (n ? html : '<p class="consult-vide">Aucune pour ce chapitre.</p>');
+    const fichesHtml = f.map(x => '<details class="consult-item"><summary>' + rendreLigne(x.question) + '</summary><div class="consult-corps">' +
+      '<div class="bloc bloc-theoreme"><div class="bloc-titre-cours"><span class="libelle-bloc">À retenir</span></div>' + rendre(x.reponse) + '</div>' +
+      (x.comprendre ? '<h4>Comprendre</h4>' + rendre(x.comprendre) : '') +
+      (x.exemple ? '<div class="bloc bloc-exemple"><div class="bloc-titre-cours"><span class="libelle-bloc">Exemple</span></div>' + rendre(x.exemple) + '</div>' : '') +
+      (x.piege ? '<div class="bloc bloc-attention"><div class="bloc-titre-cours"><span class="libelle-bloc">Piège</span></div>' + rendre(x.piege) + '</div>' : '') +
+      '</div></details>').join('');
+    const lettre = k => String.fromCharCode(65 + k);
+    const qcmHtml = q.map((x, i) => {
+      const fr = x.fr || null;
+      const titre = fr ? fr.question : x.question;
+      let rep = '';
+      if (x.type === 'numerique') rep = '<p class="consult-rep"><strong>Réponse : ' + esc(String(+x.reponse.toFixed(4))) + '</strong></p>';
+      else rep = '<ul class="consult-options">' + x.options.map((op, k) => '<li class="' + (op.juste ? 'juste' : 'faux') + '"><span class="consult-marque">' + (op.juste ? '✓' : '✗') + '</span><div><strong>' + lettre(k) + '.</strong> ' +
+        rendreLigne(fr ? fr.options[k] : op.texte) + (op.pourquoi ? '<div class="pourquoi">' + rendreLigne(op.pourquoi) + '</div>' : '') + '</div></li>').join('') + '</ul>';
+      return '<details class="consult-item"><summary><span class="consult-num">' + (i + 1) + '</span>' + rendreLigne(titre.split('\n')[0]) +
+        (x.type === 'multiple' ? ' <span class="etiquette">plusieurs réponses</span>' : '') + '</summary><div class="consult-corps">' +
+        (titre.includes('\n') ? rendre(titre) : '') +
+        '<details class="consult-en"><summary>Énoncé en anglais (comme le jour J)</summary>' + rendre(x.question) + '</details>' + rep +
+        (x.explication ? '<div class="encadre info"><span class="titre-encadre">Explication</span>' + rendre(x.explication) + '</div>' : '') +
+        (x.retenir ? '<div class="bloc bloc-theoreme"><div class="bloc-titre-cours"><span class="libelle-bloc">À retenir</span></div>' + rendre(x.retenir) + '</div>' : '') +
+        '</div></details>';
+    }).join('');
+    return '<div class="consult">' +
+      '<nav class="consult-saut"><a href="#" data-ancre="c-fiches">Fiches (' + f.length + ')</a><a href="#" data-ancre="c-qcm">QCM (' + q.length + ')</a>' +
+      '<button type="button" class="consult-tout" data-etat="ferme">Tout déplier</button>' +
+      (o.reviser && f.length ? '<a href="' + o.reviser(c.id) + '">Réviser ces fiches (répétition espacée)</a>' : '') +
+      '<a href="' + o.lecon(c.id) + '">Relire la leçon</a></nav>' +
+      section('Les fiches', 'c-fiches', f.length, fichesHtml) + section('Les QCM', 'c-qcm', q.length, qcmHtml) + '</div>';
+  };
+  if (document.addEventListener) document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.consult-tout');
+    if (!b) return;
+    const ouvrir = b.dataset.etat === 'ferme';
+    document.querySelectorAll('.consult details.consult-item').forEach(d => { d.open = ouvrir; });
+    b.dataset.etat = ouvrir ? 'ouvert' : 'ferme';
+    b.textContent = ouvrir ? 'Tout replier' : 'Tout déplier';
+  });
+
   window.rendreLexique = function () {
     const L = (donnees().lexique || []).slice().sort((a, b) => a.terme.localeCompare(b.terme, 'fr', { sensitivity: 'base' }));
     return '<div class="lexique"><input type="search" class="lexique-recherche" placeholder="Chercher un mot (par exemple : biais, AUC, rang…)" aria-label="Chercher dans le lexique">' +
