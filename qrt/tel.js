@@ -243,15 +243,84 @@ VUES.accueil = el => {
   </main>`;
 };
 
+/* =====================================================================================================  Choix libre par chapitre */
+// Liste des chapitres (ordre de lecture conseillé) qui ont au moins un élément ; chaque ligne ouvre la liste de choix.
+function listeChapitres(chapitreDe, elements, base, resume) {
+  const lignes = COURS_ORDONNES.map(c => [c, elements.filter(x => chapitreDe(x) === c.id)]).filter(([, xs]) => xs.length);
+  return `<div class="liste">${lignes.map(([c, xs]) => `<a class="item" href="${base}${c.id}"><span class="corps">${esc(c.titre)}<span class="sous">${resume(xs, c)}</span></span><span class="chevron">›</span></a>`).join('')}</div>`;
+}
+// Liste à cocher des éléments d'un chapitre. o : { titre, retour, elements, texte(x), etat(x) -> [libellé, classe],
+// lancer(ids) -> lien, aide, boutons }. Toucher une ligne la coche ; « Ouvrir » lance cet élément seul.
+const SELECTION = {};
+function vueChoix(el, cle, o) {
+  const choisis = SELECTION[cle] || (SELECTION[cle] = new Set());
+  for (const id of [...choisis]) if (!o.elements.some(x => x.id === id)) choisis.delete(id);
+  function dessiner() {
+    const n = choisis.size, tous = n === o.elements.length;
+    el.innerHTML = entete(o.titre, o.retour) + `<main class="pile">
+      <p class="doux">${o.aide}</p>
+      ${o.boutons}
+      <div class="ligne choix-outils"><span class="faible" style="flex:1">${n ? pluriel(n, 'élément choisi', 'éléments choisis') : 'Coche ceux que tu veux'}</span><button class="btn" data-a="tous">${tous ? 'Tout décocher' : 'Tout cocher'}</button></div>
+      <div class="liste choix">${o.elements.map((x, k) => {
+        const [lib, cls] = o.etat(x);
+        return `<div class="item choix-ligne${choisis.has(x.id) ? ' coche' : ''}" data-choix="${esc(x.id)}" role="checkbox" aria-checked="${choisis.has(x.id)}" tabindex="0">
+          <span class="case" aria-hidden="true">${choisis.has(x.id) ? '☑' : '☐'}</span>
+          <span class="corps"><span class="choix-num">${k + 1}.</span> <span class="choix-texte">${o.texte(x)}</span><span class="sous"><span class="pastille ${cls}">${lib}</span></span></span>
+          <a class="btn petit" href="${o.lancer([x.id])}" data-ouvrir>Ouvrir</a></div>`;
+      }).join('')}</div>
+      <div class="barre-choix"><a class="btn principal large${n ? '' : ' inactif'}" ${n ? `href="${o.lancer(o.elements.filter(x => choisis.has(x.id)).map(x => x.id))}"` : 'aria-disabled="true"'}>${n ? 'Lancer ma sélection (' + n + ')' : 'Coche au moins un élément'}</a></div>
+    </main>`;
+  }
+  el.onclick = e => {
+    if (e.target.closest('[data-ouvrir]') || e.target.closest('a[href]')) return;
+    if (e.target.closest('[data-a="tous"]')) { if (choisis.size === o.elements.length) choisis.clear(); else o.elements.forEach(x => choisis.add(x.id)); dessiner(); return; }
+    const l = e.target.closest('[data-choix]'); if (!l) return;
+    const id = l.dataset.choix; choisis.has(id) ? choisis.delete(id) : choisis.add(id);
+    const y = window.scrollY; dessiner(); window.scrollTo(0, y);
+  };
+  el.onkeydown = e => { const l = e.target.closest && e.target.closest('[data-choix]'); if (l && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); l.click(); } };
+  dessiner();
+}
+const lienSel = (base, ids) => base + 'sel:' + ids.map(encodeURIComponent).join(',');
+function vueChoixFiches(el, chap) {
+  const c = COURS_PAR_ID[chap], fs = D.fiches.filter(f => f.voir === chap);
+  if (!c || !fs.length) { el.innerHTML = entete('Fiches', '#fiches') + '<main><p class="doux">Aucune fiche pour ce chapitre.</p></main>'; return; }
+  vueChoix(el, 'f:' + chap, {
+    titre: c.titre, retour: '#fiches', elements: fs, texte: f => mdInline(f.question),
+    etat: f => { const st = E.fiches[f.id]; return !st ? ['nouvelle', ''] : estDue(st) ? ['à revoir', 'alerte'] : st.succes >= 1 ? ['retenue', 'ok'] : ['vue', 'accent']; },
+    lancer: ids => lienSel('#reviser/', ids),
+    aide: 'Toutes les fiches de ce chapitre. Coche celles que tu veux réviser (touche la ligne), puis « Lancer ma sélection ». « Ouvrir » révise une seule fiche.',
+    boutons: `<div class="ligne"><a class="btn large" style="flex:1" href="${lienSel('#reviser/', fs.map(f => f.id))}">Tout, dans l’ordre</a><a class="btn large" style="flex:1" href="#reviser/lecon:${chap}">Tout, mélangé</a></div>
+      <a class="btn large" href="#lecon/${chap}">Relire la leçon</a>`,
+  });
+}
+function vueChoixQcm(el, chap) {
+  const c = COURS_PAR_ID[chap], qs = D.qcm.filter(q => q.chapitre === chap);
+  if (!c || !qs.length) { el.innerHTML = entete('QCM', '#qcm') + '<main><p class="doux">Aucune question pour ce chapitre.</p></main>'; return; }
+  const erreurs = qs.filter(q => E.qcm[q.id] && E.qcm[q.id].vu && !E.qcm[q.id].dernier);
+  vueChoix(el, 'q:' + chap, {
+    titre: c.titre, retour: '#qcm', elements: qs, texte: q => mdInline((q.fr && q.fr.question) || q.question),
+    etat: q => { const st = E.qcm[q.id]; return !st || !st.vu ? ['jamais faite', ''] : st.dernier ? ['juste', 'ok'] : ['fausse', 'ko']; },
+    lancer: ids => lienSel('#serie/', ids),
+    aide: 'Toutes les questions de ce chapitre (énoncé traduit ici ; en anglais pendant la question). Coche celles que tu veux faire, puis « Lancer ma sélection ». « Ouvrir » fait une seule question.',
+    boutons: `<div class="ligne"><a class="btn large" style="flex:1" href="${lienSel('#serie/', qs.map(q => q.id))}">Tout, dans l’ordre</a><a class="btn large" style="flex:1" href="${lienSel('#serie/', melanger(qs).slice(0, 10).map(q => q.id))}">10 au hasard</a></div>
+      ${erreurs.length ? `<a class="btn large" href="${lienSel('#serie/', erreurs.map(q => q.id))}">Refaire mes erreurs du chapitre (${erreurs.length})</a>` : ''}
+      <a class="btn large" href="#lecon/${chap}">Relire la leçon</a>`,
+  });
+}
+
 /* =====================================================================================================  Fiches */
-VUES.fiches = el => {
+VUES.fiches = (el, [chap]) => {
+  if (chap) return vueChoixFiches(el, chap);
   const themes = [...new Set(D.fiches.map(f => f.theme))];
   const dues = fichesDues().length, nouv = fichesNouvelles().length;
   el.innerHTML = entete('Fiches de révision') + `<main class="pile">
-    <a class="btn large" href="#consulter">Consultation libre : fiches et QCM par chapitre</a>
     <p class="doux">Une question, tu réponds dans ta tête, tu retournes la fiche, tu te notes honnêtement. Une fiche ratée revient 10 minutes après ; une fiche sue revient dans 1 à plusieurs jours.</p>
     <div class="encadre info"><span class="titre-encadre">Fiches ou cours ?</span>Les <strong>cours</strong> servent à comprendre (tout y est expliqué depuis zéro), les <strong>fiches</strong> à mémoriser. Si une fiche parle de notions que tu ne connais pas, lis d’abord la leçon indiquée au verso. Les fiches <strong>essentielles</strong> passent en premier ; celles marquées « approfondissement » viennent ensuite.</div>
     <a class="btn principal large" href="#reviser">Réviser maintenant · ${dues} à revoir, ${nouv} nouvelles</a>
+    <div class="groupe-titre">Par chapitre : choisis tes fiches</div>
+    <p class="faible">Ouvre un chapitre pour voir la liste de ses fiches, puis révise celles que tu veux.</p>
+    ${listeChapitres(f => f.voir, D.fiches, '#fiches/', (fs, ch) => `${pluriel(fs.length, 'fiche')} · ${fs.filter(f => E.fiches[f.id] && E.fiches[f.id].succes >= 1).length} retenue(s)`)}
     <div class="groupe-titre">Par thème</div>
     <div class="liste">${themes.map(t => {
       const fs = D.fiches.filter(f => f.theme === t), sues = fs.filter(f => E.fiches[f.id] && E.fiches[f.id].succes >= 1).length;
@@ -279,7 +348,10 @@ VUES.reviser = (el, [theme]) => {
   let file;
   // « lecon:<id> » : les fiches rattachées à une leçon ; sinon un thème.
   const garder = f => theme.startsWith('lecon:') ? f.voir === theme.slice(6) : f.theme === theme;
-  if (theme) file = melanger(D.fiches.filter(garder)).sort((a, b) => (estDue(E.fiches[b.id]) ? 1 : 0) - (estDue(E.fiches[a.id]) ? 1 : 0));
+  const choisies = theme && theme.startsWith('sel:') ? theme.slice(4).split(',').map(id => FICHE_PAR_ID[id]).filter(Boolean) : null;
+  const retour = choisies && choisies.length ? '#fiches/' + choisies[0].voir : '#fiches';
+  if (choisies) file = choisies;
+  else if (theme) file = melanger(D.fiches.filter(garder)).sort((a, b) => (estDue(E.fiches[b.id]) ? 1 : 0) - (estDue(E.fiches[a.id]) ? 1 : 0));
   else {
     const dues = fichesDues().sort((a, b) => E.fiches[a.id].due - E.fiches[b.id].due);
     const nouvelles = fichesNouvelles().slice(0, Math.max(0, NOUVELLES_PAR_JOUR - j.nouvelles));
@@ -289,12 +361,12 @@ VUES.reviser = (el, [theme]) => {
   const total = file.length;
   function dessiner() {
     if (i >= file.length) {
-      el.innerHTML = entete('Révision terminée', '#fiches') + `<main class="pile"><div class="carte centre"><div class="grand-nombre">${faites}</div><p class="doux">${faites ? 'fiches révisées. Les ratées reviennent dans 10 minutes.' : 'Rien à réviser pour l’instant.'}</p></div>
-        <a class="btn principal large" href="#qcm">Enchaîner sur des QCM</a><a class="btn large" href="#accueil">Accueil</a></main>`;
+      el.innerHTML = entete('Révision terminée', retour) + `<main class="pile"><div class="carte centre"><div class="grand-nombre">${faites}</div><p class="doux">${faites ? 'fiches révisées. Les ratées reviennent dans 10 minutes.' : 'Rien à réviser pour l’instant.'}</p></div>
+        ${choisies ? `<a class="btn principal large" href="${retour}">Choisir d’autres fiches</a>` : ''}<a class="btn ${choisies ? '' : 'principal '}large" href="#qcm">Enchaîner sur des QCM</a><a class="btn large" href="#accueil">Accueil</a></main>`;
       return;
     }
     const f = file[i], st = E.fiches[f.id];
-    el.innerHTML = entete(theme ? (theme.startsWith('lecon:') ? (COURS_PAR_ID[theme.slice(6)] || {}).titre || 'Révision' : theme) : 'Révision', '#fiches', `<span class="compteur">${i + 1} / ${total}</span>`) + `<main class="pile">
+    el.innerHTML = entete(choisies ? 'Ma sélection' : theme ? (theme.startsWith('lecon:') ? (COURS_PAR_ID[theme.slice(6)] || {}).titre || 'Révision' : theme) : 'Révision', retour, `<span class="compteur">${i + 1} / ${total}</span>`) + `<main class="pile">
       <div class="carte fiche">
         <div class="ligne"><span class="pastille accent">${esc(f.theme)}</span>${f.niveau === 'approfondissement' ? '<span class="pastille">approfondissement</span>' : ''}${!st ? '<span class="pastille">nouvelle</span>' : estDue(st) ? '<span class="pastille alerte">à revoir</span>' : ''}</div>
         <div class="question lecture">${md(f.question)}</div>
@@ -368,11 +440,15 @@ function enregistrerQcm(q, juste) {
   const j = aujourdhui(); j.qcm++; if (juste) j.justes++;
   sauver();
 }
-VUES.qcm = el => {
+VUES.qcm = (el, [chap]) => {
+  if (chap) return vueChoixQcm(el, chap);
   const erreurs = D.qcm.filter(q => E.qcm[q.id] && E.qcm[q.id].vu && !E.qcm[q.id].dernier).length;
   el.innerHTML = entete('QCM') + `<main class="pile">
-    <a class="btn large" href="#consulter">Consultation libre : fiches et QCM par chapitre</a>
     <p class="doux">En anglais, comme le jour du test. Après chaque réponse : la correction, la raison de chaque option, et l’explication.</p>
+    <div class="groupe-titre">Par chapitre : choisis tes questions</div>
+    <p class="faible">Ouvre un chapitre pour voir la liste de ses QCM, puis fais ceux que tu veux, dans l’ordre que tu veux.</p>
+    ${listeChapitres(q => q.chapitre, D.qcm, '#qcm/', qs => `${pluriel(qs.length, 'question')} · ${qs.filter(q => E.qcm[q.id] && E.qcm[q.id].dernier).length} juste(s) à la dernière réponse`)}
+    <div class="groupe-titre">Par section, au hasard</div>
     <div class="liste">${Object.entries(D.sections_qcm).map(([k, nom]) => {
       const qs = D.qcm.filter(q => q.section === k), ok = qs.filter(q => E.qcm[q.id] && E.qcm[q.id].dernier).length;
       return `<a class="item" href="#serie/${k}"><span class="corps">${esc(nom)}<span class="sous">${ok} / ${qs.length} justes à la dernière réponse</span></span><span class="chevron">›</span></a>`;
@@ -382,17 +458,19 @@ VUES.qcm = el => {
   </main>`;
 };
 VUES.serie = (el, [section, mode]) => {
-  const qs = choisirQcm(section || 'tout', 10, mode);
-  if (!qs.length) { el.innerHTML = entete('QCM', '#qcm') + '<main><p class="doux">Aucune question ici.</p></main>'; return; }
+  const choisies = section && section.startsWith('sel:') ? section.slice(4).split(',').map(id => QCM_PAR_ID[id]).filter(Boolean) : null;
+  const qs = choisies || choisirQcm(section || 'tout', 10, mode);
+  const retour = choisies && choisies.length ? '#qcm/' + choisies[0].chapitre : '#qcm';
+  if (!qs.length) { el.innerHTML = entete('QCM', retour) + '<main><p class="doux">Aucune question ici.</p></main>'; return; }
   let i = 0, rep = null, corrige = false, justes = 0;
   function dessiner() {
     if (i >= qs.length) {
-      el.innerHTML = entete('Série terminée', '#qcm') + `<main class="pile"><div class="carte centre"><div class="grand-nombre">${justes} / ${qs.length}</div><p class="doux">Les erreurs reviennent dans « Refaire mes erreurs ».</p></div>
-        <button class="btn principal large" data-a="encore">Nouvelle série</button><a class="btn large" href="#qcm">Toutes les sections</a></main>`;
+      el.innerHTML = entete('Série terminée', retour) + `<main class="pile"><div class="carte centre"><div class="grand-nombre">${justes} / ${qs.length}</div><p class="doux">Les erreurs reviennent dans « Refaire mes erreurs ».</p></div>
+        ${choisies ? `<a class="btn principal large" href="${retour}">Choisir d’autres questions</a>` : '<button class="btn principal large" data-a="encore">Nouvelle série</button>'}<a class="btn large" href="#qcm">Toutes les sections</a></main>`;
       return;
     }
     const q = qs[i];
-    el.innerHTML = entete(D.sections_qcm[q.section] || 'QCM', '#qcm', `<span class="compteur">${i + 1} / ${qs.length}</span>`) + `<main class="pile"><div class="carte">
+    el.innerHTML = entete(choisies ? 'Ma sélection' : D.sections_qcm[q.section] || 'QCM', retour, `<span class="compteur">${i + 1} / ${qs.length}</span>`) + `<main class="pile"><div class="carte">
       ${corrige ? `<div class="verdict ${corriger(q, rep) ? 'ok' : 'ko'}">${corriger(q, rep) ? '✔ Juste' : '✗ Faux'}</div>` : ''}
       ${htmlQcm(q, rep, corrige)}</div>
       ${corrige ? '<button class="btn principal large" data-a="suivante">Suivante</button>' : '<button class="btn principal large" data-a="valider">Valider</button>'}</main>`;

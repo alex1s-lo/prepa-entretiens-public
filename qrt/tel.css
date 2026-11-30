@@ -199,3 +199,16 @@ main { padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(var(--barre
 .parcours .etape-tete { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .parcours .etape-liens { display: flex; flex-wrap: wrap; gap: 6px; }
 .parcours .etape-liens a { text-decoration: none; }
+
+/* Choix libre des fiches et QCM d'un chapitre */
+.choix-outils { align-items: center; }
+.choix-ligne { cursor: pointer; align-items: flex-start; -webkit-user-select: none; user-select: none; }
+.choix-ligne .case { font-size: 1.35rem; line-height: 1.2; color: var(--texte-faible); flex: none; }
+.choix-ligne.coche { background: var(--accent-doux); }
+.choix-ligne.coche .case { color: var(--accent-fort); }
+.choix-ligne .corps { line-height: 1.4; }
+.choix-ligne .sous { margin-top: 4px; }
+.choix-num { color: var(--texte-faible); font-weight: 700; }
+.choix-ligne .btn.petit { flex: none; align-self: center; }
+.barre-choix { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 8px 0; background: linear-gradient(transparent, var(--fond) 30%); }
+.btn.inactif { opacity: .55; pointer-events: none; }
