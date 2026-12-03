@@ -206,6 +206,16 @@ s'installe sur l'écran d'accueil et marche hors connexion (son propre `sw.js`).
 personnelle. Le dossier est **généré** depuis l'outil d'entraînement (`python -m entrainement telephone
 ../prepa-entretiens-public/qrt` dans l'autre dépôt) : ne pas le modifier à la main.
 
+### Prépa Squarepoint (dossier `squarepoint/`)
+
+Une troisième appli, autonome, pour l'entretien oral Squarepoint (Quant Research, 2 h : probabilités, logique et code,
+puis statistiques, maths et intuition financière) : 312 questions orales dont 76 rapportées par des candidats, réponses
+chiffrées vérifiées, relances de l'intervieweur, lecture à voix haute et enregistrement au micro, 39 exercices de code
+exécutés dans le navigateur, entretien blanc chronométré, 13 leçons, 92 fiches, calcul mental. Adresse :
+`https://<ton-compte>.github.io/prepa-entretiens-public/squarepoint/`, installable et hors connexion (son propre `sw.js`).
+Aucune donnée personnelle. Le dossier est **généré** (`python -m squarepoint publier ../prepa-entretiens-public/squarepoint`
+dans l'autre dépôt) : ne pas le modifier à la main.
+
 ### Sur téléphone avec GitHub Pages
 
 Dans ce dépôt : Settings → Pages → « Deploy from a branch », branche `main`, dossier `/`. L'application est alors accessible à l'adresse `https://<ton-compte>.github.io/prepa-entretiens/`. Servie ainsi, l'application s'**installe** sur l'écran d'accueil du téléphone (menu du navigateur → « Ajouter à l'écran d'accueil ») et fonctionne **hors connexion** grâce à son service worker (`sw.js`, généré par `construire.py`). La page ne contient aucune donnée personnelle (ta progression reste dans chaque navigateur) ; mais si le dépôt est public, les fiches « Projets types » et le profil par défaut sont des exemples génériques, sans donnée personnelle. Pour passer ta progression du PC au téléphone : Réglages → Exporter, puis Importer sur le téléphone.
