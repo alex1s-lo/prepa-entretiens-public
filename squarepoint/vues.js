@@ -7,17 +7,20 @@ const PLAN = {
   7: { titre: 'Comprendre l’épreuve, premières questions', taches: [
     { lib: 'Lire « L’entretien Squarepoint »', cours: '00-entretien' },
     { lib: 'Lire « Répondre à l’oral »', cours: '01-methode-oral' },
+    { lib: 'QCM', qcm: 15, lien: '#qcm/rapportes' },
     { lib: 'Questions rapportées chez Squarepoint', rapportees: 8, lien: '#session/rapportees' },
     { lib: 'Exercices de code en direct', code: 2, lien: '#code' },
     { lib: 'Fiches', fiches: 15, lien: '#fiches' }] },
   6: { titre: 'Probabilités et logique', taches: [
     { lib: 'Leçon « Probabilités : la boîte à outils »', cours: '10-probabilites' },
+    { lib: 'QCM', qcm: 20, lien: '#qcm/partie1' },
     { lib: 'Questions de probabilités', cats: ['proba'], n: 10, lien: '#session/cat-proba' },
     { lib: 'Casse-têtes de logique', cats: ['logique'], n: 4, lien: '#session/cat-logique' },
     { lib: 'Exercices de code', code: 2, lien: '#code' },
     { lib: 'Calcul mental (une série)', calcul: 1, lien: '#calcul' }] },
   5: { titre: 'Statistiques, régression, finance', taches: [
     { lib: 'Leçon « Régression linéaire »', cours: '31-regression' },
+    { lib: 'QCM', qcm: 20, lien: '#qcm/partie2' },
     { lib: 'Questions de statistiques', cats: ['stats'], n: 8, lien: '#session/cat-stats' },
     { lib: 'Questions d’intuition financière', cats: ['finance'], n: 6, lien: '#session/cat-finance' },
     { lib: 'Exercices de code', code: 2, lien: '#code' },
@@ -26,20 +29,24 @@ const PLAN = {
     { lib: 'Entretien blanc : partie 1 (1 h)', blanc: 1, lien: '#blanc' },
     { lib: 'Revoir les questions ratées', dues: true, lien: '#session/dues' },
     { lib: 'Questions de maths', cats: ['maths'], n: 6, lien: '#session/cat-maths' },
+    { lib: 'QCM', qcm: 15, lien: '#qcm/jour' },
     { lib: 'Calcul mental', calcul: 1, lien: '#calcul' }] },
   3: { titre: 'Recherche quant et finance', taches: [
     { lib: 'Leçon « Construire et valider un signal »', cours: '51-recherche-signal' },
+    { lib: 'QCM', qcm: 20, lien: '#qcm/partie2' },
     { lib: 'Questions d’intuition financière', cats: ['finance'], n: 8, lien: '#session/cat-finance' },
     { lib: 'Questions de statistiques', cats: ['stats'], n: 6, lien: '#session/cat-stats' },
     { lib: 'Exercices de code', code: 2, lien: '#code' },
     { lib: 'Fiches', fiches: 15, lien: '#fiches' }] },
   2: { titre: 'Entretien blanc complet (2 h)', taches: [
     { lib: 'Entretien blanc complet', blanc: 1, lien: '#blanc' },
+    { lib: 'Examen QCM chronométré (partie 1 ou 2)', qcm: 20, lien: '#qcm' },
     { lib: 'Revoir les questions ratées', dues: true, lien: '#session/dues' },
     { lib: 'Parcours et motivation', cats: ['perso'], n: 4, lien: '#session/cat-perso' }] },
   1: { titre: 'Consolider, sans s’épuiser', taches: [
     { lib: 'Lire l’antisèche', cours: '90-antiseche' },
     { lib: 'Questions rapportées (dernier passage)', rapportees: 10, lien: '#session/rapportees' },
+    { lib: 'QCM', qcm: 20, lien: '#qcm/erreurs' },
     { lib: 'Revoir les questions ratées', dues: true, lien: '#session/dues' },
     { lib: 'Préparer sa présentation et ses questions', cats: ['perso'], n: 4, lien: '#session/cat-perso' },
     { lib: 'Calcul mental', calcul: 1, lien: '#calcul' }] },
@@ -58,6 +65,7 @@ function avancementTache(t, j) {
   if (t.cats) { const n = t.cats.reduce((s, c) => s + (j.questions[c] || 0), 0); return { fait: n >= t.n, txt: Math.min(n, t.n) + ' / ' + t.n }; }
   if (t.rapportees) { const n = j.rapportees || 0; return { fait: n >= t.rapportees, txt: Math.min(n, t.rapportees) + ' / ' + t.rapportees }; }
   if (t.echauffement) { const n = Object.values(j.questions).reduce((s, x) => s + x, 0); return { fait: n >= t.echauffement, txt: Math.min(n, t.echauffement) + ' / ' + t.echauffement }; }
+  if (t.qcm) { const n = j.qcm || 0; return { fait: n >= t.qcm, txt: Math.min(n, t.qcm) + ' / ' + t.qcm }; }
   if (t.code) return { fait: j.code >= t.code, txt: Math.min(j.code, t.code) + ' / ' + t.code };
   if (t.fiches) return { fait: j.fiches >= t.fiches, txt: Math.min(j.fiches, t.fiches) + ' / ' + t.fiches };
   if (t.calcul) return { fait: j.calcul >= t.calcul, txt: Math.min(j.calcul, t.calcul) + ' / ' + t.calcul };
@@ -168,7 +176,7 @@ VUES.entrainer = main => {
     <div class="cats">${carte('partie1', 'Partie 1')}${carte('partie2', 'Partie 2')}${carte('rapportees', 'Les vraies questions')}${carte('difficiles', 'Niveau 3')}</div>
     <h2>Par épreuve</h2>
     <div class="cats">${ORDRE_CATS.map(c => carte('cat-' + c, (CATS[c] && CATS[c].partie ? 'Partie ' + CATS[c].partie : 'Présentation et fin d’entretien'))).join('')}</div>
-    <p class="mt"><a href="#questions">Parcourir la banque de questions</a> · <a href="#blanc">Lancer un entretien blanc chronométré</a></p>`;
+    <p class="mt"><a href="#qcm">Réviser en QCM (${D.qcm.length})</a> · <a href="#questions">Parcourir la banque de questions</a> · <a href="#blanc">Lancer un entretien blanc chronométré</a></p>`;
 };
 
 /* ======================================================================  Banque de questions */
@@ -339,7 +347,7 @@ VUES.session = (main, [cle]) => {
 
 /* ======================================================================  Cours */
 VUES.cours = main => {
-  main.innerHTML = `<h1>Cours</h1><p class="doux">Des leçons courtes et denses, dans l’ordre de l’entretien. Chacune se termine par ses fiches ; « S’entraîner » lance les questions du chapitre.</p>
+  main.innerHTML = `<h1>Cours</h1><p class="doux">Le cours complet, dans l’ordre de l’entretien : définitions, démonstrations dépliables, exemples chiffrés, exercices corrigés. Chaque leçon se termine par ses fiches, ses questions d’oral et ses QCM. Les mots soulignés en pointillés ouvrent leur définition ; tous sont dans le <a href="#lexique">lexique</a>.</p>
     <ul class="liste">${D.cours.map(c => { const lu = E.cours[c.id] && E.cours[c.id].lu; const n = D.questions.filter(q => q.voir === c.id).length; return `<li><a href="#lecon/${c.id}"><span class="pt ${lu ? 's2' : ''}"></span><span class="t">${esc(c.titre)}<small>${esc(c.resume || '')}</small></span><span class="d"><span class="puce">${c.duree} min</span>${n ? `<span class="puce bleu">${n} questions</span>` : ''}</span></a></li>`; }).join('')}</ul>`;
 };
 VUES.lecon = (main, [id]) => {
@@ -347,9 +355,10 @@ VUES.lecon = (main, [id]) => {
   if (!c) { main.innerHTML = '<h1>Leçon introuvable</h1><a href="#cours">Retour</a>'; return; }
   const k = D.cours.indexOf(c);
   const n = D.questions.filter(q => q.voir === id).length;
+  const nq = (D.qcm || []).filter(q => q.voir === id).length;
   main.innerHTML = `<div class="ligne entre"><a href="#cours">‹ Cours</a><span class="faible">${c.duree} min de lecture</span></div>
     <article class="lecon">${md(c.texte)}</article>
-    <div class="ligne mt2">${n ? `<a class="btn principal" href="#session/voir-${id}">S’entraîner sur ce chapitre (${n})</a>` : ''}${k < D.cours.length - 1 ? `<a class="btn" href="#lecon/${D.cours[k + 1].id}">Leçon suivante ›</a>` : ''}</div>`;
+    <div class="ligne mt2">${n ? `<a class="btn principal" href="#session/voir-${id}">S’entraîner à l’oral sur ce chapitre (${n})</a>` : ''}${nq ? `<a class="btn" href="#qcm/chap-${id}">QCM de ce chapitre (${nq})</a>` : ''}${k < D.cours.length - 1 ? `<a class="btn" href="#lecon/${D.cours[k + 1].id}">Leçon suivante ›</a>` : ''}</div>`;
   marquerLu(id);
 };
 
@@ -407,12 +416,15 @@ VUES.progres = main => {
     <div class="chiffres">
       <div class="chiffre"><b>${vues.length}</b><span>questions travaillées sur ${D.questions.length}</span></div>
       <div class="chiffre"><b>${vues.filter(q => etatQ(q.id).note >= 2).length}</b><span>réussies à la dernière tentative</span></div>
+      <div class="chiffre"><b>${D.qcm.filter(q => E.qcm[q.id]).length}</b><span>QCM travaillés sur ${D.qcm.length} (${pct(D.qcm.filter(q => E.qcm[q.id] && E.qcm[q.id].ok).length, Math.max(1, D.qcm.filter(q => E.qcm[q.id]).length))} % justes)</span></div>
       <div class="chiffre"><b>${codeOk}</b><span>exercices de code réussis</span></div>
       <div class="chiffre"><b>${E.blancs.length}</b><span>entretiens blancs</span></div>
       <div class="chiffre"><b>${duree(Object.values(E.temps).reduce((a, b) => a + b, 0))}</b><span>de travail au total</span></div>
     </div>
     <h2>Maîtrise par épreuve</h2>
     <div class="jauges">${ORDRE_CATS.map(c => { const m = maitrise(D.questions.filter(q => q.categorie === c)); return `<div class="jauge"><span>${esc(CATS[c].nom)}</span><span class="rail"><i style="width:${pct(m.sues, m.total)}%"></i></span><span class="val">${m.sues}/${m.total}</span></div>`; }).join('')}</div>
+    <h2>QCM par épreuve</h2>
+    <div class="jauges">${ORDRE_CATS.filter(c => D.qcm.some(q => q.categorie === c)).map(c => { const l = D.qcm.filter(q => q.categorie === c); const v = l.filter(q => E.qcm[q.id]); const ok = v.filter(q => E.qcm[q.id].ok).length; return `<a class="jauge" href="#qcm/cat-${c}" style="text-decoration:none;color:inherit"><span>${esc(CATS[c].nom)} <span class="faible">· ${v.length} vus</span></span><span class="rail"><i style="width:${pct(ok, l.length)}%"></i></span><span class="val">${ok}/${l.length}</span></a>`; }).join('')}</div>
     <h2>Temps de travail (14 derniers jours)</h2>
     ${jours.length ? `<div class="jauges">${jours.map(k => `<div class="jauge"><span>${new Date(k + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</span><span class="rail"><i style="width:${pct(E.temps[k], maxT)}%"></i></span><span class="val">${duree(E.temps[k])}</span></div>`).join('')}</div>` : '<p class="faible">Pas encore de données.</p>'}
     <h2>Entretiens blancs</h2>
