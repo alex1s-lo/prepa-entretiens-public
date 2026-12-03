@@ -211,7 +211,7 @@ personnelle. Le dossier est **généré** depuis l'outil d'entraînement (`pytho
 Une troisième appli, autonome, pour l'entretien oral Squarepoint (Quant Research, 2 h : probabilités, logique et code,
 puis statistiques, maths et intuition financière) : 393 questions orales dont 77 rapportées par des candidats, réponses
 chiffrées vérifiées, relances de l'intervieweur, lecture à voix haute et enregistrement au micro, 39 exercices de code
-exécutés dans le navigateur, entretien blanc chronométré, 15 leçons rédigées comme un cours complet (136 exercices corrigés), 92 fiches, calcul mental. Adresse :
+exécutés dans le navigateur, 737 QCM organisés par chapitre (dont 104 rapportés ; choix puis correction de chaque option, traduction française repliable, examens blancs, répétition espacée), un lexique de 507 termes touchables dans les leçons et explications, entretien blanc chronométré, 15 leçons rédigées comme un cours complet (136 exercices corrigés), 92 fiches, calcul mental. Adresse :
 `https://<ton-compte>.github.io/prepa-entretiens-public/squarepoint/`, installable et hors connexion (son propre `sw.js`).
 Aucune donnée personnelle. Le dossier est **généré** (`python -m squarepoint publier ../prepa-entretiens-public/squarepoint`
 dans l'autre dépôt) : ne pas le modifier à la main.

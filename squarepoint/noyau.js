@@ -38,7 +38,7 @@ function demander(message, oui = 'Confirmer') {
 const CLE = 'prepa-squarepoint-v1';
 function etatVide() {
   return { version: 1, maj: 0, reglages: { theme: 'auto', taille: 'normal', entretien: D.entretien || '', langue: 'en', voix: true },
-    questions: {}, code: {}, fiches: {}, cours: {}, notes: {}, jours: {}, temps: {}, blancs: [], calculs: [], brouillons: {} };
+    questions: {}, code: {}, fiches: {}, cours: {}, notes: {}, jours: {}, temps: {}, blancs: [], calculs: [], brouillons: {}, qcm: {}, qcmSessions: [] };
 }
 let E = etatVide();
 function charger() {
@@ -51,7 +51,7 @@ function sauver() { E.maj = maintenant(); try { localStorage.setItem(CLE, JSON.s
 function aujourdhui() {
   const k = jourCle();
   const j = E.jours[k] || (E.jours[k] = {});
-  for (const c of ['questions', 'code', 'fiches', 'calcul', 'blanc', 'cours']) if (j[c] === undefined) j[c] = c === 'questions' ? {} : 0;
+  for (const c of ['questions', 'code', 'fiches', 'calcul', 'blanc', 'cours', 'qcm']) if (j[c] === undefined) j[c] = c === 'questions' ? {} : 0;
   return j;
 }
 function compterQuestion(cat) { const j = aujourdhui(); j.questions[cat] = (j.questions[cat] || 0) + 1; }
@@ -262,24 +262,25 @@ function lireAVoixHaute(texte, langue = 'en-GB') {
 const VUES = {};
 let quitter = null;
 const MENU = [
-  ['accueil', 'Aujourd’hui', '◎'], ['entretien', 'L’entretien', '▤'], ['entrainer', 'S’entraîner', '?'], ['questions', 'Banque de questions', '☰'],
-  ['code', 'Code en direct', '⌨'], ['blanc', 'Entretien blanc', '◷'], ['cours', 'Cours', '❖'], ['fiches', 'Fiches', '❏'],
+  ['accueil', 'Aujourd’hui', '◎'], ['entretien', 'L’entretien', '▤'], ['entrainer', 'S’entraîner à l’oral', '?'], ['questions', 'Banque de questions', '☰'],
+  ['qcm', 'QCM', '✓'], ['code', 'Code en direct', '⌨'], ['blanc', 'Entretien blanc', '◷'], ['cours', 'Cours', '❖'], ['lexique', 'Lexique', 'Aa'], ['fiches', 'Fiches', '❏'],
   ['calcul', 'Calcul mental', '±'], ['progres', 'Progrès', '↗'], ['claude', 'Oral avec Claude', '☏'], ['reglages', 'Réglages', '⚙'],
 ];
-const ONGLETS = [['accueil', 'Accueil', '◎'], ['entrainer', 'Questions', '?'], ['code', 'Code', '⌨'], ['blanc', 'Blanc', '◷'], ['plus', 'Plus', '⋯']];
+const ONGLETS = [['accueil', 'Accueil', '◎'], ['entrainer', 'Oral', '?'], ['qcm', 'QCM', '✓'], ['code', 'Code', '⌨'], ['plus', 'Plus', '⋯']];
 const RUBRIQUE = { accueil: 'accueil', entretien: 'entretien', entrainer: 'entrainer', session: 'entrainer', q: 'questions', questions: 'questions',
-  code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', fiches: 'fiches', calcul: 'calcul', progres: 'progres',
+  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres',
   claude: 'claude', reglages: 'reglages', plus: 'plus' };
-const ONGLET_DE = { accueil: 'accueil', entrainer: 'entrainer', questions: 'entrainer', code: 'code', blanc: 'blanc' };
+const ONGLET_DE = { accueil: 'accueil', entrainer: 'entrainer', questions: 'entrainer', qcm: 'qcm', code: 'code' };
 function aller(h) { if (location.hash === h) router(); else location.hash = h; }
 function dessinerNavigation(vue) {
   const rub = RUBRIQUE[vue] || 'accueil';
   const dues = questionsDues().length;
-  const badge = k => (k === 'entrainer' && dues) ? `<span class="badge">${dues}</span>` : '';
+  const duesQcm = typeof qcmDues === 'function' ? qcmDues().length : 0;
+  const badge = k => (k === 'entrainer' && dues) ? `<span class="badge">${dues}</span>` : (k === 'qcm' && duesQcm) ? `<span class="badge">${duesQcm}</span>` : '';
   const lat = $('#lateral');
   if (lat) {
     lat.innerHTML = `<a class="marque" href="#accueil"><span class="logo" aria-hidden="true"></span><span><b>Prépa Squarepoint</b><small>Quant Research Intern</small></span></a>` +
-      MENU.map(([k, nom, ico], i) => (i === 4 || i === 9 ? '<div class="sep"></div>' : '') + `<a class="nav ${k === rub ? 'actif' : ''}" href="#${k}" ${k === rub ? 'aria-current="page"' : ''}><span aria-hidden="true">${ico}</span>${nom}${badge(k)}</a>`).join('') +
+      MENU.map(([k, nom, ico], i) => (i === 4 || i === 11 ? '<div class="sep"></div>' : '') + `<a class="nav ${k === rub ? 'actif' : ''}" href="#${k}" ${k === rub ? 'aria-current="page"' : ''}><span aria-hidden="true">${ico}</span>${nom}${badge(k)}</a>`).join('') +
       `<div class="pied">Progression enregistrée dans ce navigateur.</div>`;
   }
   const actif = ONGLET_DE[rub] || 'plus';
