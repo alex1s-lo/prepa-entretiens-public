@@ -216,6 +216,18 @@ exécutés dans le navigateur, 737 QCM organisés par chapitre (dont 104 rapport
 Aucune donnée personnelle. Le dossier est **généré** (`python -m squarepoint publier ../prepa-entretiens-public/squarepoint`
 dans l'autre dépôt) : ne pas le modifier à la main.
 
+### Prépa Goldman Sachs (dossier `goldman/`)
+
+Une quatrième appli, autonome, pour le test en ligne Goldman Sachs (HackerRank Engineering, 97 min) : **Software
+Fundamentals** (109 problèmes d'algorithmique exécutés dans le navigateur, tests cachés et de performance, indices),
+**Software Diagnostics** (35 projets à déboguer en Django, Node.js/Express et Spring Boot : ticket en anglais, fichiers
+de tests verrouillés, indices, ligne du bug à désigner, correction ligne à ligne ; Django tourne via Pyodide, Express
+dans un Worker, Spring Boot avec Java sur le PC), **Math** (425 QCM avec indices et corrections pas à pas), test blanc
+chronométré des trois parties, 29 leçons, lexique de 566 termes, calcul mental. Aucune vraie question de Goldman Sachs.
+Adresse : `https://<ton-compte>.github.io/prepa-entretiens-public/goldman/`, installable et hors connexion. Le dossier est
+**généré** (`python -m goldman publier ../prepa-entretiens-public/goldman` dans l'autre dépôt) : ne pas le modifier à
+la main.
+
 ### Sur téléphone avec GitHub Pages
 
 Dans ce dépôt : Settings → Pages → « Deploy from a branch », branche `main`, dossier `/`. L'application est alors accessible à l'adresse `https://<ton-compte>.github.io/prepa-entretiens/`. Servie ainsi, l'application s'**installe** sur l'écran d'accueil du téléphone (menu du navigateur → « Ajouter à l'écran d'accueil ») et fonctionne **hors connexion** grâce à son service worker (`sw.js`, généré par `construire.py`). La page ne contient aucune donnée personnelle (ta progression reste dans chaque navigateur) ; mais si le dépôt est public, les fiches « Projets types » et le profil par défaut sont des exemples génériques, sans donnée personnelle. Pour passer ta progression du PC au téléphone : Réglages → Exporter, puis Importer sur le téléphone.

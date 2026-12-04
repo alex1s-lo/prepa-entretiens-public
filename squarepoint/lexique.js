@@ -7,8 +7,8 @@
 const LEXIQUE = D.lexique || [];
 const LEX_PAR_ID = Object.fromEntries(LEXIQUE.map(e => [e.id, e]));
 // Zones où l'on souligne les termes ; ce qu'on ne touche jamais (énoncés en anglais, formules, code, liens, boutons).
-const CIBLES_LEX = '.lecon, .bloc, .pourquoi, details.repli, .encadre, .lexique-def, .bulle-corps, .corr-corps, .consult-corps, .carte-texte';
-const IGNORER_LEX = 'pre, code, .katex, a, .terme, h1, h2, h3, summary, textarea, input, select, script, style, .enonce, .opt .txt, .tete, .lib, .titre-encadre, .notation';
+const CIBLES_LEX = '.cours-article, .lecon, .bloc, .pourquoi, details.repli, .encadre, .lexique-def, .bulle-corps, .corr-corps, .consult-corps, .carte-texte';
+const IGNORER_LEX = 'pre, code, .katex, a, .terme, h1, h2, h3, summary, textarea, input, select, script, style, .enonce, .opt .txt, .tete, .lib, .titre-encadre, .notation, .tete-numero, .tete-partie, .sommaire-chapitre, .cours-toc, .exo-reponse, .bloc-titre-cours';
 let RE_LEX_I = null, RE_LEX_S = null;
 const CIBLE_LEX = {};
 (function preparer() {
@@ -31,11 +31,11 @@ function prochainTerme(texte, depuis) {
   return best;
 }
 function zoneLex(n, racine) {
-  const z = n.parentElement.closest('.bloc, .encadre, .pourquoi, details, .lexique-def, .bulle-corps, li');
+  const z = n.parentElement.closest('.bloc, .indice-ex, .solution-ex, .encadre, .pourquoi, details, .lexique-def, .bulle-corps, li');
   if (z && racine.contains(z) && z !== racine) return z;
   let e = n.parentElement;                         // texte libre d'une leçon : la section (h2) qui précède
   while (e && e.parentElement !== racine) e = e.parentElement;
-  while (e && e.tagName !== 'H2') e = e.previousElementSibling;
+  while (e && e.tagName !== 'H2' && !(e.classList && e.classList.contains('cours-article'))) e = e.previousElementSibling;
   return e || racine;
 }
 const DEJA_LEX = new WeakMap();

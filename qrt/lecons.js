@@ -101,7 +101,7 @@
     const exos = document.querySelectorAll('[data-ex][data-reponse]:not([data-monte])');
     exos.forEach(monterExercice);
     if (exos.length) bilan(exos[0]);
-    monterLexique();
+    if (!window.LEXIQUE_EXTERNE) monterLexique();
   }
   window.monterLecons = monter;
 
@@ -309,12 +309,12 @@
   const LIBELLES = {
     definition: 'Définition', retenir: 'À retenir', preuve: 'Démonstration', exemple: 'Exemple', methode: 'Méthode',
     astuce: 'Astuce', intuition: 'Intuition', remarque: 'Remarque', info: 'À savoir', attention: 'Attention', piege: 'Piège',
-    probleme: 'Problème', python: 'Le code', exercice: 'Exercice'
+    probleme: 'Problème', python: 'Le code', exercice: 'Exercice', theoreme: 'Théorème', propriete: 'Propriété'
   };
   const STYLE = {
     definition: 'definition', retenir: 'theoreme', preuve: 'preuve', exemple: 'exemple', python: 'exemple', methode: 'methode',
     astuce: 'methode', intuition: 'intuition', remarque: 'intuition', info: 'intuition', attention: 'attention', piege: 'attention',
-    probleme: 'propriete', exercice: 'exercice'
+    probleme: 'propriete', exercice: 'exercice', theoreme: 'theoreme', propriete: 'propriete'
   };
   const NUMEROTES = { definition: 'definition', exemple: 'exemple', probleme: 'probleme', exercice: 'exercice' };
   const enLigne = t => rendreLigne(t);
@@ -355,10 +355,14 @@
       const lignes = b.lignes.slice(), att = {};
       while (lignes.length && /^(reponse|tolerance):/.test(lignes[0])) { const [k, ...v] = lignes.shift().split(':'); att[k] = v.join(':').trim(); }
       const k = lignes.findIndex(x => /^---\s*$/.test(x));
-      const enonce = k < 0 ? lignes : lignes.slice(0, k), solution = k < 0 ? [] : lignes.slice(k + 1);
+      const avant = k < 0 ? lignes : lignes.slice(0, k), solution = k < 0 ? [] : lignes.slice(k + 1);
+      // Indices : lignes « ?> texte » de l'énoncé, dévoilés un par un avant la solution.
+      const indices = avant.filter(x => /^\?>\s?/.test(x)).map(x => x.replace(/^\?>\s?/, ''));
+      const enonce = avant.filter(x => !/^\?>\s?/.test(x));
+      const htmlIndices = indices.map((x, i) => '<details class="indice-ex"><summary>Indice ' + (i + 1) + (indices.length > 1 ? ' / ' + indices.length : '') + '</summary>' + rendre(x) + '</details>').join('');
       return '<div class="' + classe + '" data-ex="' + esc(b.titre) + '"' + (att.reponse ? ' data-reponse="' + esc(att.reponse) + '"' : '') +
         (att.tolerance ? ' data-tolerance="' + esc(att.tolerance) + '"' : '') + '><div class="bloc-titre-cours">' + tete +
-        '<span class="etiquette" data-statut-ex>' + (att.reponse ? 'à faire' : 'à chercher') + '</span></div>' + rendre(enonce.join('\n')) +
+        '<span class="etiquette" data-statut-ex>' + (att.reponse ? 'à faire' : 'à chercher') + '</span></div>' + rendre(enonce.join('\n')) + htmlIndices +
         (solution.length ? '<details class="solution-ex"><summary>Voir la solution détaillée</summary>' + rendre(solution.join('\n')) + '</details>' : '') + '</div>';
     }
     if (b.genre === 'preuve') {
@@ -468,13 +472,16 @@ details.preuve[open] { padding-bottom: 6px; }
 .fiche-inline > summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
 .fiche-inline[open] { padding-bottom: 10px; }
 .fiche-etiquette { display: inline-block; font-size: .7em; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border-radius: 99px; background: var(--accent-doux, #e2f2ee); color: var(--accent-fort, #0a5246); margin-right: 4px; vertical-align: middle; }
+.indice-ex { margin: 6px 0; border-left: 3px solid var(--alerte, #9a5a00); padding: 2px 10px; background: var(--alerte-doux, #fbf0dc); border-radius: 0 8px 8px 0; }
+.indice-ex > summary { cursor: pointer; font-weight: 700; color: var(--alerte, #9a5a00); padding: 4px 0; }
+.indice-ex + .indice-ex:not([open]) { opacity: .85; }
 .fiche-plus > summary { cursor: pointer; color: var(--accent, #0f6b5c); font-weight: 600; padding: 4px 0; }`;
   document.head.appendChild(style);
 
   if (typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => {
       if (document.querySelector('.lien-fiche:not([data-monte]), [data-ex][data-reponse]:not([data-monte])')) monter();
-      else if (document.querySelector(CIBLES_LEX.split(', ').map(c => c + ':not([data-lex])').join(', '))) monterLexique();
+      else if (!window.LEXIQUE_EXTERNE && document.querySelector(CIBLES_LEX.split(', ').map(c => c + ':not([data-lex])').join(', '))) monterLexique();
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();

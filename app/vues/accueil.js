@@ -155,6 +155,11 @@
       '<div class="carte"><div class="legende" style="margin-bottom:6px">Révisions prévues cette semaine</div><div class="histogramme" style="height:50px">' +
       prev.map(function (v) { const m = Math.max.apply(null, prev.concat([1])); return '<span class="' + (v ? '' : 'vide') + '" style="height:' + Math.max(4, Math.round(100 * v / m)) + '%" title="' + v + '"></span>'; }).join('') +
       '</div><div class="axe"><span>auj.</span><span></span><span></span><span></span><span></span><span></span><span>+6</span></div></div></div>';
+    // Les prépas ciblées publiées à côté (dossiers frères sur GitHub Pages).
+    html += '<div class="carte"><div class="entete-carte"><h2>Prépas ciblées</h2></div><ul class="liens-prepas">' +
+      '<li><a href="./goldman/">Goldman Sachs</a> · test HackerRank : algorithmique, débogage Django / Express / Spring Boot, QCM de maths, test blanc de 97 min</li>' +
+      '<li><a href="./squarepoint/">Squarepoint</a> · entretien oral de recherche quantitative : probabilités, statistiques, code en direct</li>' +
+      '<li><a href="./qrt/">QRT</a> · test en ligne : fiches, QCM, leçons et problèmes de code</li></ul></div>';
     main.innerHTML = html;
     const mg = main.querySelector('[data-masquer-guide]');
     if (mg) mg.addEventListener('click', function () { etat.reglages.guideMasque = true; A.sauver(); mg.closest('.carte').remove(); });

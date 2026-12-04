@@ -158,7 +158,7 @@ function corrigerQcm(q, rep) {
   return q.options.every((o, k) => o.juste === ch.has(k));
 }
 // Corps d'une question : énoncé, traduction, options (ou champ), et si corrigée : verdict, raisons, à retenir, explication.
-function htmlQcm(q, rep, corrige, examen = false) {
+function htmlQcm(q, rep, corrige, examen = false, nIndices = 0) {
   let h = `<div class="enonce">${md(q.question)}</div><div class="corps">${examen && !corrige ? '' : htmlTraductionQcm(q)}`;
   if (q.type === 'multiple') h += '<p class="faible">Plusieurs réponses possibles : coche toutes les bonnes.</p>';
   if (q.type === 'numerique') {
@@ -166,6 +166,11 @@ function htmlQcm(q, rep, corrige, examen = false) {
     if (corrige) h += `<p><strong>Réponse attendue : ${esc(q.reponse)}</strong></p>`;
   }
   h += '</div>';
+  const ind = q.indices || [];
+  if (ind.length && !examen && !corrige) {          // indices dévoilés un par un, avant de répondre
+    h += ind.slice(0, nIndices).map((x, k) => `<div class="bloc indice"><div class="lib">Indice ${k + 1}${ind.length > 1 ? ' / ' + ind.length : ''}</div>${md(x)}</div>`).join('');
+    if (nIndices < ind.length) h += `<p><button class="btn petit indice-btn" data-a="indice">💡 ${nIndices ? 'Indice suivant' : 'Un indice'} (${nIndices + 1}/${ind.length})</button></p>`;
+  }
   if (q.type !== 'numerique') {
     h += '<ol class="options">' + q.options.map((o, k) => {
       const ch = (rep || []).includes(k);
@@ -176,6 +181,8 @@ function htmlQcm(q, rep, corrige, examen = false) {
     }).join('') + '</ol>';
   }
   if (corrige) {
+    if (ind.length && nIndices) h += `<p class="faible">Tu as utilisé ${pluriel(nIndices, 'indice')}.</p>`;
+    if (ind.length && !nIndices) h += `<details class="repli"><summary>Les indices</summary>${ind.map((x, k) => `<p><b>Indice ${k + 1}.</b> ${mdInline(x)}</p>`).join('')}</details>`;
     if (q.retenir) h += `<div class="bloc retenir"><div class="lib">À retenir</div>${md(q.retenir)}</div>`;
     h += `<div class="bloc explication"><div class="lib">Explication détaillée</div>${md(q.explication)}</div>`;
     h += `<div class="bloc"><span class="faible">${q.rapportee ? 'Rapportée : ' + esc(q.source) + ' · ' : q.source ? 'Source : ' + esc(q.source) + ' · ' : ''}${q.origine === 'qrt' ? 'banque QRT · ' : ''}${q.voir && COURS_PAR_ID[q.voir] ? `cours : <a href="#lecon/${q.voir}">${esc(COURS_PAR_ID[q.voir].titre)}</a>` : ''}</span></div>`;
@@ -192,7 +199,7 @@ function sessionQcm(main, mode, cle) {
   }
   const examen = !!mode.examen;
   const reps = file.map(() => null), corr = file.map(() => null);
-  let i = 0, corrige = false, debut = maintenant(), minuteur = null;
+  let i = 0, corrige = false, debut = maintenant(), minuteur = null, nIndices = 0;
   const fin = examen ? maintenant() + file.length * 60 * 1000 : 0;
   const retour = cle.startsWith('sel:') && file[0].voir && file.length > 1 ? '#qcm/chap-' + (file.every(q => q.rapportee) && !file.every(q => q.voir === file[0].voir) ? 'rapportes' : file[0].voir) : '#qcm';
   quitter = () => { if (minuteur) clearInterval(minuteur); toucheGlobale = null; };
@@ -205,7 +212,7 @@ function sessionQcm(main, mode, cle) {
       <article class="question qcm" aria-live="polite">
         <div class="tete"><span class="puce">${i + 1} / ${file.length}</span><span class="puce">${esc(CATS[q.categorie].nom)}</span><span class="puce">${D.niveaux[q.niveau]}</span>${q.rapportee ? '<span class="puce rouge">Squarepoint</span>' : ''}${examen ? '<span class="chrono" id="chrono-qcm"></span>' : ''}</div>
         ${corrige ? `<div class="verdict-qcm ${ok ? 'ok' : 'ko'}">${ok ? '✔ Juste' : '✗ Faux : la bonne réponse est ' + bonneReponseQcm(q)}</div>` : ''}
-        ${htmlQcm(q, reps[i], corrige, examen)}
+        ${htmlQcm(q, reps[i], corrige, examen, nIndices)}
         <div class="actions">${corrige
           ? `<button class="btn principal" data-a="suivante">${i + 1 < file.length ? 'Suivante ›' : 'Voir le bilan'}</button>`
           : examen ? `<button class="btn principal" data-a="suivante">${i + 1 < file.length ? (reps[i] && reps[i].length ? 'Suivante ›' : 'Passer ›') : 'Rendre la copie'}</button>`
@@ -226,7 +233,7 @@ function sessionQcm(main, mode, cle) {
   }
   function suivante() {
     if (examen) corr[i] = reps[i] != null && reps[i] !== '' ? corrigerQcm(file[i], reps[i]) : false;
-    i++; corrige = false;
+    i++; corrige = false; nIndices = 0;
     if (i < file.length) { dessiner(); window.scrollTo(0, 0); } else terminer();
   }
   function terminer() {
@@ -270,6 +277,7 @@ function sessionQcm(main, mode, cle) {
     const a = e.target.closest('[data-a]');
     if (!a) return;
     if (a.dataset.a === 'valider') valider();
+    else if (a.dataset.a === 'indice') { nIndices++; dessiner(); }
     else if (a.dataset.a === 'suivante') suivante();
   };
   main.onsubmit = e => { e.preventDefault(); if (examen) suivante(); else if (!corrige) valider(); };
