@@ -1,0 +1,1 @@
+CodeMirror 5.65.18 (MIT), paquet npm codemirror@5.65.18 (sha256 de l'archive 775b7a711166c3f39899e56179a7fc8b5b755c3a043ee973c54ae5838023400f) : mode/javascript/javascript.js + mode/clike/clike.js, concaténés tels quels (coloration JavaScript et Java de l'écran Débogage).

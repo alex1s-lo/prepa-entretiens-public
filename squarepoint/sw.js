@@ -1,16 +1,18 @@
 // Généré par « python -m squarepoint construire » : ne pas modifier à la main.
 // Hors connexion quand la page est servie en http(s). « Réseau d'abord » : en ligne, la dernière version.
-const VERSION = 'prepa-squarepoint-7328b3d9d346';
+const VERSION = 'prepa-squarepoint-1d29da95a482';
 const FICHIERS = [
 "./blanc.js",
 "./calcul.js",
 "./code.js",
+"./cours.css",
 "./demarrage.js",
 "./donnees.js",
 "./icone-192.png",
 "./icone-512.png",
 "./icone-masquable-512.png",
 "./index.html",
+"./lecons.js",
 "./lexique.js",
 "./manifest.webmanifest",
 "./noyau.js",

@@ -346,19 +346,25 @@ VUES.session = (main, [cle]) => {
 };
 
 /* ======================================================================  Cours */
+const PARTIES_COURS = [['methode', 'L’entretien et la méthode'], ['partie1', 'Partie 1 · probabilités, logique, programmation'],
+  ['partie2', 'Partie 2 · statistiques, maths, intuition financière'], ['fin', 'La veille de l’entretien']];
+const partieDe = c => PARTIES_COURS.some(([k]) => k === c.partie) ? c.partie : 'partie2';
 VUES.cours = main => {
-  main.innerHTML = `<h1>Cours</h1><p class="doux">Le cours complet, dans l’ordre de l’entretien : définitions, démonstrations dépliables, exemples chiffrés, exercices corrigés. Chaque leçon se termine par ses fiches, ses questions d’oral et ses QCM. Les mots soulignés en pointillés ouvrent leur définition ; tous sont dans le <a href="#lexique">lexique</a>.</p>
-    <ul class="liste">${D.cours.map(c => { const lu = E.cours[c.id] && E.cours[c.id].lu; const n = D.questions.filter(q => q.voir === c.id).length; return `<li><a href="#lecon/${c.id}"><span class="pt ${lu ? 's2' : ''}"></span><span class="t">${esc(c.titre)}<small>${esc(c.resume || '')}</small></span><span class="d"><span class="puce">${c.duree} min</span>${n ? `<span class="puce bleu">${n} questions</span>` : ''}</span></a></li>`; }).join('')}</ul>`;
+  const cours = D.cours.map(c => Object.assign({}, c, { partie: partieDe(c) }));
+  main.innerHTML = `<h1>Cours</h1><p class="doux">Un cours écrit pour partir de zéro, dans l’ordre de l’entretien : définitions, raisonnements pas à pas, démonstrations dépliables, exemples chiffrés avec <strong>tous les calculs</strong>, exercices avec <strong>indices</strong> et réponse vérifiée. Les mots soulignés en pointillés ouvrent leur définition ; tous sont dans le <a href="#lexique">lexique</a>.</p>
+    ${window.rendreListeCours ? rendreListeCours(PARTIES_COURS, cours, { lien: c => '#lecon/' + c.id, numero: c => D.cours.findIndex(x => x.id === c.id) + 1, lu: c => !!(E.cours[c.id] && E.cours[c.id].lu) }) : ''}`;
 };
-VUES.lecon = (main, [id]) => {
+VUES.lecon = (main, [id, ancre]) => {
   const c = COURS_PAR_ID[id];
   if (!c) { main.innerHTML = '<h1>Leçon introuvable</h1><a href="#cours">Retour</a>'; return; }
   const k = D.cours.indexOf(c);
   const n = D.questions.filter(q => q.voir === id).length;
   const nq = (D.qcm || []).filter(q => q.voir === id).length;
-  main.innerHTML = `<div class="ligne entre"><a href="#cours">‹ Cours</a><span class="faible">${c.duree} min de lecture</span></div>
-    <article class="lecon">${md(c.texte)}</article>
-    <div class="ligne mt2">${n ? `<a class="btn principal" href="#session/voir-${id}">S’entraîner à l’oral sur ce chapitre (${n})</a>` : ''}${nq ? `<a class="btn" href="#qcm/chap-${id}">QCM de ce chapitre (${nq})</a>` : ''}${k < D.cours.length - 1 ? `<a class="btn" href="#lecon/${D.cours[k + 1].id}">Leçon suivante ›</a>` : ''}</div>`;
+  const fin = `<div class="ligne mt2">${nq ? `<a class="btn principal" href="#qcm/chap-${id}">QCM de ce chapitre (${nq})</a>` : ''}${n ? `<a class="btn" href="#session/voir-${id}">S’entraîner à l’oral sur ce chapitre (${n})</a>` : ''}${k < D.cours.length - 1 ? `<a class="btn" href="#lecon/${D.cours[k + 1].id}">Chapitre suivant ›</a>` : ''}</div>`;
+  const nomPartie = (PARTIES_COURS.find(([p]) => p === partieDe(c)) || [, ''])[1];
+  main.innerHTML = `<div class="ligne entre"><a href="#cours">‹ Cours</a></div>` +
+    rendreLecon(c, { numero: k + 1, partie: nomPartie, fin, lienSection: j => '#lecon/' + id + '/s-' + j });
+  if (ancre) setTimeout(() => { const el = document.getElementById(ancre); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
   marquerLu(id);
 };
 
