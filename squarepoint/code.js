@@ -163,6 +163,7 @@ VUES.exercice = (main, [id]) => {
       ${p.indices.slice(0, indices).map((x, i) => `<div class="bloc indice" style="border-radius:8px"><div class="lib">Indice ${i + 1}</div>${md(x)}</div>`).join('')}
       <div class="ligne">${indices < p.indices.length ? `<button class="btn petit" data-a="indice">Indice ${indices + 1}/${p.indices.length}</button>` : ''}
         <button class="btn petit" data-a="solution">${voirSolution ? 'Cacher la solution' : 'Voir la solution'}</button></div>
+      ${(p.relances || []).length && (s.reussi || voirSolution) ? `<div class="carte relances-code"><h3 style="margin-top:0">L’intervieweur enchaîne</h3><p class="faible">Ton code passe ? En entretien, ce n’est que la moitié : réponds à voix haute à chaque relance avant de déplier la réponse.</p>${p.relances.map(r => `<details class="repli"><summary>${mdInline(r.q)}</summary>${md(r.r || '')}</details>`).join('')}</div>` : (p.relances || []).length ? `<p class="faible">${pluriel(p.relances.length, 'relance')} de l’intervieweur s’affichera quand tous les tests passeront.</p>` : ''}
       ${voirSolution ? `<div class="carte"><h3 style="margin-top:0">Solution de référence</h3><pre><code>${colorerPython(p.solution)}</code></pre>${md(p.explication)}${p.retenir ? `<div class="encadre retenir"><span class="titre-encadre">À retenir</span>${md(p.retenir)}</div>` : ''}</div>` : ''}`;
   };
   main.innerHTML = `<div class="ligne entre"><a href="#code">‹ Code en direct</a><span class="faible" id="chrono-code"></span></div>
@@ -190,7 +191,7 @@ VUES.exercice = (main, [id]) => {
     resultat = r;
     $('#resultats').innerHTML = rendreResultats(r, quoi === 'tous' ? p : Object.assign({}, p, { tests: p.tests.filter(t => t.visible).length ? p.tests.filter(t => t.visible) : p.tests.slice(0, 1) }));
     if (quoi === 'tous' && !r.erreur_globale && r.resultats.length && r.resultats.every(x => x.ok)) {
-      if (!s.reussi) { s.reussi = maintenant(); s.temps = Math.round((maintenant() - t0) / 1000); aujourdhui().code++; }
+      if (!s.reussi) { s.reussi = maintenant(); s.temps = Math.round((maintenant() - t0) / 1000); aujourdhui().code++; dessinerGauche(); }
       s.essais = (s.essais || 0) + 1; sauver(); toast('Tous les tests passent. Explique maintenant la complexité à voix haute.');
     } else if (quoi === 'tous') { s.essais = (s.essais || 0) + 1; sauver(); }
   }

@@ -363,3 +363,19 @@ kbd { font-family: var(--mono); font-size: .8em; border: 1px solid var(--bord-fo
 .bloc.indice { border-left: 3px solid var(--alerte); background: var(--alerte-doux); border-radius: 0 8px 8px 0; margin: 8px 0; }
 .bloc.indice .lib { color: var(--alerte); }
 .indice-btn { border-color: var(--alerte); color: var(--alerte); }
+
+/* ---------- Grille de l'intervieweur (auto-évaluation des réponses orales) ---------- */
+.bloc.grille { background: var(--ardoise-doux); }
+.grille-liste { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.grille-liste label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.grille-liste label:hover { background: var(--survol); }
+.grille-liste input { margin-top: .35em; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.grille-liste .essentiel { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--rouge); margin-right: 4px; }
+.notation .btn.suggere { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Bilan : chantiers prioritaires ---------- */
+.chantiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.chantier { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.chantier .rail { height: 6px; border-radius: 3px; background: var(--panneau-2); overflow: hidden; }
+.chantier .rail i { display: block; height: 100%; background: var(--accent); }
+.chantier p { margin: 0; }

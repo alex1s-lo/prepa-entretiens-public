@@ -264,11 +264,11 @@ let quitter = null;
 const MENU = [
   ['accueil', 'Aujourd’hui', '◎'], ['entretien', 'L’entretien', '▤'], ['entrainer', 'S’entraîner à l’oral', '?'], ['questions', 'Banque de questions', '☰'],
   ['qcm', 'QCM', '✓'], ['code', 'Code en direct', '⌨'], ['blanc', 'Entretien blanc', '◷'], ['cours', 'Cours', '❖'], ['lexique', 'Lexique', 'Aa'], ['fiches', 'Fiches', '❏'],
-  ['calcul', 'Calcul mental', '±'], ['progres', 'Progrès', '↗'], ['claude', 'Oral avec Claude', '☏'], ['reglages', 'Réglages', '⚙'],
+  ['calcul', 'Calcul mental', '±'], ['progres', 'Progrès', '↗'], ['bilan', 'Bilan et priorités', '◈'], ['claude', 'Oral avec Claude', '☏'], ['reglages', 'Réglages', '⚙'],
 ];
 const ONGLETS = [['accueil', 'Accueil', '◎'], ['entrainer', 'Oral', '?'], ['qcm', 'QCM', '✓'], ['code', 'Code', '⌨'], ['plus', 'Plus', '⋯']];
 const RUBRIQUE = { accueil: 'accueil', entretien: 'entretien', entrainer: 'entrainer', session: 'entrainer', q: 'questions', questions: 'questions',
-  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres',
+  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres', bilan: 'bilan',
   claude: 'claude', reglages: 'reglages', plus: 'plus' };
 const ONGLET_DE = { accueil: 'accueil', entrainer: 'entrainer', questions: 'entrainer', qcm: 'qcm', code: 'code' };
 function aller(h) { if (location.hash === h) router(); else location.hash = h; }

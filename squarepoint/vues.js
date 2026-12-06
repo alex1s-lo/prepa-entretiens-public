@@ -116,6 +116,7 @@ VUES.accueil = main => {
         <p class="faible">Les tâches se cochent toutes seules. Temps de travail aujourd’hui : ${duree(E.temps[jourCle()] || 0)}.</p>
       </section>
     </div>
+    ${typeof chantiersPrioritaires === 'function' ? `<div class="ligne entre"><h2>Tes 3 chantiers prioritaires</h2><a href="#bilan">Tout le bilan ›</a></div><div class="chantiers">${chantiersPrioritaires(3).map(x => carteChantier(x)).join('')}</div>` : ''}
     <h2>Ta maîtrise, par épreuve</h2>
     <div class="jauges">${ORDRE_CATS.map(c => { const m = maitrise(D.questions.filter(q => q.categorie === c)); return `<a class="jauge" href="#questions/${c}" style="text-decoration:none;color:inherit"><span>${esc(CATS[c] ? CATS[c].nom : c)} <span class="faible">· ${CATS[c] && CATS[c].partie ? 'partie ' + CATS[c].partie : 'présentation'}</span></span><span class="rail"><i style="width:${pct(m.sues, m.total)}%"></i></span><span class="val">${m.sues}/${m.total}</span></a>`; }).join('')}</div>
     ${duJour ? `<h2>Question rapportée du jour</h2><a class="carte" href="#q/${duJour.id}" style="display:block;text-decoration:none;color:inherit"><span class="puce rouge">Rapportée chez Squarepoint</span> <span class="puce">${esc(CATS[duJour.categorie].nom)}</span><div class="mt">${md(duJour.question)}</div><span class="faible">${esc(duJour.source)}</span></a>` : ''}
@@ -231,7 +232,7 @@ function arreterEnregistrement() { if (enregistreur.actif) { try { enregistreur.
 /* ======================================================================  Carte de question */
 // mode « libre » : solution puis relances ; mode « blanc » : on répond, l'intervieweur relance, puis le corrigé.
 function carteQuestion(zone, q, opts = {}) {
-  const st = { fr: E.reglages.langue === 'fr', indices: 0, solution: false, relances: 0, verdict: null, saisie: '', fin: false, debut: maintenant() };
+  const st = { fr: E.reglages.langue === 'fr', indices: 0, solution: false, relances: 0, verdict: null, saisie: '', fin: false, debut: maintenant(), coches: new Set() };
   const blanc = opts.mode === 'blanc';
   let minuteur = null;
   const cible = (q.duree || 8) * 60;
@@ -256,6 +257,9 @@ function carteQuestion(zone, q, opts = {}) {
       ${blanc && !st.solution ? relancesVisibles.map(r => `<div class="bloc relance"><div class="lib">L’intervieweur relance</div>${md(r.q)}</div>`).join('') : ''}
       ${!blanc && !st.solution ? `<div class="actions"><button class="btn principal" data-a="solution">Voir la réponse modèle <span class="faible">(espace)</span></button></div>` : ''}
       ${st.solution ? `
+        ${(q.grille || []).length ? `<div class="bloc grille"><div class="lib">Grille de l’intervieweur : coche ce que ta réponse <em>disait vraiment</em></div>
+          <ul class="grille-liste">${q.grille.map((g, k) => `<li><label><input type="checkbox" data-g="${k}" ${st.coches.has(k) ? 'checked' : ''} ${st.fin ? 'disabled' : ''}> <span>${g.essentiel ? '<b class="essentiel" title="Point indispensable">indispensable</b> ' : ''}${mdInline(g.t)}</span></label></li>`).join('')}</ul>
+          <div class="grille-bilan faible" aria-live="polite"></div></div>` : ''}
         <div class="bloc solution"><div class="lib">Réponse modèle${q.reponse ? ' · ' + esc(q.reponse) : ''}</div>${md(q.solution)}</div>
         ${q.piege ? `<div class="bloc piege"><div class="lib">Le piège</div>${md(q.piege)}</div>` : ''}
         ${q.relances.length ? `<div class="bloc relance"><div class="lib">Relances probables de l’intervieweur</div>${q.relances.map(r => `<details class="repli"><summary>${mdInline(r.q)}</summary>${md(r.r || '')}</details>`).join('')}</div>` : ''}
@@ -267,6 +271,22 @@ function carteQuestion(zone, q, opts = {}) {
           <button class="btn ok" data-note="2">Réussi<small>touche 3</small></button><button class="btn ok" data-note="3">Facile<small>touche 4</small></button></div>`}` : ''}
     </div>`;
     chrono();
+    majGrille();
+  }
+  // Grille : couverture des points attendus → note suggérée (un point indispensable oublié = au mieux « Partiel »).
+  function suggestionGrille() {
+    const g = q.grille || []; if (!g.length) return null;
+    const ess = g.map((x, k) => [x, k]).filter(([x]) => x.essentiel);
+    const manque = ess.filter(([, k]) => !st.coches.has(k)).length;
+    const p = st.coches.size / g.length;
+    const n = p < 0.4 ? 0 : manque ? 1 : p >= 0.999 && (maintenant() - st.debut) / 1000 <= (q.duree || 8) * 60 ? 3 : p >= 0.7 ? 2 : 1;
+    return { n, p, manque };
+  }
+  function majGrille() {
+    const z = zone.querySelector('.grille-bilan'); if (!z) return;
+    const s = suggestionGrille();
+    z.innerHTML = `${st.coches.size} / ${q.grille.length} points${s.manque ? ` · <b>${pluriel(s.manque, 'point indispensable oublié', 'points indispensables oubliés')}</b>` : ''} · note suggérée : <b>${NOM_NOTE[s.n]}</b>`;
+    zone.querySelectorAll('[data-note]').forEach(b => b.classList.toggle('suggere', +b.dataset.note === s.n));
   }
   function action(a) {
     if (a === 'fr') { st.fr = !st.fr; dessiner(); }
@@ -285,6 +305,7 @@ function carteQuestion(zone, q, opts = {}) {
     st.fin = n + 1;
     const extra = { indices: st.indices, temps: Math.round((maintenant() - st.debut) / 1000) };
     if (st.verdict === true || st.verdict === false) extra.juste = st.verdict;
+    if ((q.grille || []).length) extra.grille = Math.round(100 * st.coches.size / q.grille.length);
     noterQuestion(q, n, extra);
     if (q.rapportee) { aujourdhui().rapportees = (aujourdhui().rapportees || 0) + 1; sauver(); }
     if (opts.onNote) opts.onNote(n, extra); else dessiner();
@@ -294,6 +315,7 @@ function carteQuestion(zone, q, opts = {}) {
     const n = e.target.closest('[data-note]'); if (n) noter(+n.dataset.note);
   };
   zone.oninput = e => { if (e.target.classList.contains('notes-perso')) { E.notes[q.id] = e.target.value; sauver(); } };
+  zone.onchange = e => { const c = e.target.closest('[data-g]'); if (c) { if (c.checked) st.coches.add(+c.dataset.g); else st.coches.delete(+c.dataset.g); majGrille(); } };
   zone.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.reponse-chiffree input')) { e.preventDefault(); action('verifier'); } };
   dessiner();
   minuteur = setInterval(chrono, 1000);
@@ -446,6 +468,7 @@ VUES.claude = main => {
   const p1 = melanger(D.questions.filter(q => ['proba', 'logique'].includes(q.categorie) && q.rapportee)).slice(0, 4).concat(melanger(D.questions.filter(q => q.categorie === 'code')).slice(0, 1));
   const p2 = melanger(D.questions.filter(q => q.categorie === 'stats')).slice(0, 2).concat(melanger(D.questions.filter(q => q.categorie === 'maths')).slice(0, 1), melanger(D.questions.filter(q => q.categorie === 'finance')).slice(0, 2));
   const plain = s => String(s).replace(/\$([^$]+)\$/g, '$1');
+  const ligneQ = q => '- ' + plain(q.question).replace(/\n+/g, ' ') + ((q.grille || []).length ? '\n  Rubric: ' + q.grille.map(g => plain(g.t) + (g.essentiel ? ' (essential)' : '')).join(' | ') : '');
   const consigne = `You are a quantitative researcher at Squarepoint Capital, a systematic multi-strategy hedge fund. You are interviewing me for a Quant Research Intern position. The interview lasts 2 hours on Teams, in English.
 Part 1 (about 1 hour): probability, logic (brainteasers) and programming (I will describe my code out loud, as if typing in a shared editor).
 Part 2 (about 1 hour): statistics (regression, hypothesis testing, estimation), mathematics, and financial intuition (Sharpe ratio, signals, backtests, risk, markets).
@@ -460,9 +483,11 @@ Rules:
 Start with a brief introduction, then: "Tell me about yourself" (2 minutes), then Part 1.
 You may use these questions (in any order), plus your own of the same level:
 Part 1:
-${p1.map(q => '- ' + plain(q.question).replace(/\n+/g, ' ')).join('\n')}
+${p1.map(ligneQ).join('\n')}
 Part 2:
-${p2.map(q => '- ' + plain(q.question).replace(/\n+/g, ' ')).join('\n')}`;
+${p2.map(ligneQ).join('\n')}
+
+Grading: for questions that come with a rubric ("Rubric", written in French), use it to grade my answer: tell me which points I covered and which I missed; points marked (essential) are required for a correct answer. Never read the rubric out before I have answered.`;
   main.innerHTML = `<h1>Oral avec Claude</h1>
     <p class="doux">Le meilleur entraînement pour un entretien oral reste de parler à quelqu’un. Dans l’application Claude (téléphone ou ordinateur), ouvre une conversation en <strong>mode vocal</strong>, colle ces consignes, et réponds à voix haute, en anglais. Les questions changent à chaque visite de cette page.</p>
     <div class="ligne"><button class="btn principal" data-a="copier">Copier les consignes</button><a class="btn" href="#claude" onclick="setTimeout(()=>router(),0)">Autres questions</a></div>
