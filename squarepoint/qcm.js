@@ -78,7 +78,7 @@ VUES.qcm = (main, [cle]) => {
   const resume = qs => { const m = maitriseQcm(qs); return `${pluriel(qs.length, 'question')} · ${m.justes} juste${m.justes > 1 ? 's' : ''} à la dernière réponse`; };
   const hist = (E.qcmSessions || []).slice(-5).reverse();
   main.innerHTML = `<h1>QCM</h1>
-    <p class="doux">En anglais, comme le jour J (la traduction est dans le volet « En français »). Choisis ta réponse, puis <strong>Valider</strong> : seulement alors la correction, la raison de <strong>chaque</strong> option (les mauvaises sont les pièges classiques) et l’explication détaillée. Les mots soulignés en pointillés ouvrent le <a href="#lexique">lexique</a>.</p>
+    <p class="doux">En anglais, comme le jour J (la traduction est dans le volet « En français »). Choisis ta réponse, puis <strong>Valider</strong> (ou <strong>Je ne sais pas</strong> plutôt que deviner) : seulement alors la correction, la raison de <strong>chaque</strong> option (les mauvaises sont les pièges classiques) et l’explication détaillée. Les mots soulignés en pointillés ouvrent le <a href="#lexique">lexique</a>.</p>
     <div class="chiffres">
       <div class="chiffre"><b>${D.qcm.length}</b><span>questions, dont ${D.qcm.filter(q => q.rapportee).length} rapportées chez Squarepoint</span></div>
       <div class="chiffre"><b>${tot.vus}</b><span>déjà faites</span></div>
@@ -198,7 +198,7 @@ function sessionQcm(main, mode, cle) {
     return;
   }
   const examen = !!mode.examen;
-  const reps = file.map(() => null), corr = file.map(() => null);
+  const reps = file.map(() => null), corr = file.map(() => null), passe = file.map(() => false);
   let i = 0, corrige = false, debut = maintenant(), minuteur = null, nIndices = 0;
   const fin = examen ? maintenant() + file.length * 60 * 1000 : 0;
   const retour = cle.startsWith('sel:') && file[0].voir && file.length > 1 ? '#qcm/chap-' + (file.every(q => q.rapportee) && !file.every(q => q.voir === file[0].voir) ? 'rapportes' : file[0].voir) : '#qcm';
@@ -211,12 +211,12 @@ function sessionQcm(main, mode, cle) {
       <div class="progression"><i style="width:${pct(i, file.length)}%"></i></div>
       <article class="question qcm" aria-live="polite">
         <div class="tete"><span class="puce">${i + 1} / ${file.length}</span><span class="puce">${esc(CATS[q.categorie].nom)}</span><span class="puce">${D.niveaux[q.niveau]}</span>${q.rapportee ? '<span class="puce rouge">Squarepoint</span>' : ''}${examen ? '<span class="chrono" id="chrono-qcm"></span>' : ''}</div>
-        ${corrige ? `<div class="verdict-qcm ${ok ? 'ok' : 'ko'}">${ok ? '✔ Juste' : '✗ Faux : la bonne réponse est ' + bonneReponseQcm(q)}</div>` : ''}
+        ${corrige ? `<div class="verdict-qcm ${ok ? 'ok' : 'ko'}">${ok ? '✔ Juste' : (passe[i] ? '? Pas répondu' : '✗ Faux') + ' : la bonne réponse est ' + bonneReponseQcm(q)}</div>` : ''}
         ${htmlQcm(q, reps[i], corrige, examen, nIndices)}
         <div class="actions">${corrige
           ? `<button class="btn principal" data-a="suivante">${i + 1 < file.length ? 'Suivante ›' : 'Voir le bilan'}</button>`
           : examen ? `<button class="btn principal" data-a="suivante">${i + 1 < file.length ? (reps[i] && reps[i].length ? 'Suivante ›' : 'Passer ›') : 'Rendre la copie'}</button>`
-          : `<button class="btn principal" data-a="valider">Valider</button>${q.voir && COURS_PAR_ID[q.voir] ? `<a class="btn" href="#lecon/${q.voir}" target="_blank" rel="noopener">Voir le cours d’abord</a>` : ''}`}</div>
+          : `<button class="btn principal" data-a="valider">Valider</button><button class="btn" data-a="jesaispas" title="Compte comme une erreur : la question reviendra bientôt">Je ne sais pas · voir la solution <span class="faible">(?)</span></button>${q.voir && COURS_PAR_ID[q.voir] ? `<a class="btn" href="#lecon/${q.voir}" target="_blank" rel="noopener">Voir le cours d’abord</a>` : ''}`}</div>
       </article>`;
     const num = $('#rep-qcm');
     if (num && !corrige) { num.oninput = e => { reps[i] = e.target.value; }; num.focus(); }
@@ -228,6 +228,16 @@ function sessionQcm(main, mode, cle) {
     if (q.type === 'numerique' && lireNombre(reps[i]) === null) { toast('Réponse illisible : écris un nombre, une fraction (5/54) ou un pourcentage.'); return; }
     corr[i] = corrigerQcm(q, reps[i]);
     noterQcm(q, corr[i]);
+    corrige = true;
+    dessiner();
+  }
+  // « Je ne sais pas » : pas de devinette au hasard ; on voit tout de suite la correction, comptée comme une erreur
+  // (la question revient donc vite dans « À revoir » et « Refaire mes erreurs »).
+  function jeSaisPas() {
+    const q = file[i];
+    reps[i] = null; passe[i] = true;
+    corr[i] = false;
+    noterQcm(q, false);
     corrige = true;
     dessiner();
   }
@@ -277,6 +287,7 @@ function sessionQcm(main, mode, cle) {
     const a = e.target.closest('[data-a]');
     if (!a) return;
     if (a.dataset.a === 'valider') valider();
+    else if (a.dataset.a === 'jesaispas' && !corrige) jeSaisPas();
     else if (a.dataset.a === 'indice') { nIndices++; dessiner(); }
     else if (a.dataset.a === 'suivante') suivante();
   };
@@ -285,6 +296,7 @@ function sessionQcm(main, mode, cle) {
     if (e.ctrlKey || e.metaKey || e.altKey || i >= file.length) return;
     const q = file[i];
     if (/^[1-8]$/.test(e.key) && !corrige && q.type !== 'numerique') { const k = +e.key - 1; const b = main.querySelector(`[data-o="${k}"]`); if (b) { e.preventDefault(); b.click(); } }
+    else if (e.key === '?' && !corrige && !examen) { e.preventDefault(); jeSaisPas(); }
     else if (e.key === 'Enter') { const b = main.querySelector('[data-a="suivante"]') || main.querySelector('[data-a="valider"]'); if (b) { e.preventDefault(); b.click(); } }
   };
   dessiner();
