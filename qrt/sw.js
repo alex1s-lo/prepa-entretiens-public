@@ -1,7 +1,7 @@
 // Généré par « python -m entrainement construire » : ne pas modifier à la main.
 // Hors connexion quand la page est servie en http(s) (GitHub Pages…). « Réseau d'abord » : en ligne, toujours
 // la dernière version ; hors ligne, la copie en cache.
-const VERSION = 'revisions-qrt-7bfa30dc107c';
+const VERSION = 'revisions-qrt-eb4a74b8e455';
 const FICHIERS = [
 "./animations.js",
 "./cours.css",

@@ -264,13 +264,21 @@ let quitter = null;
 const MENU = [
   ['accueil', 'Aujourd’hui', '◎'], ['entretien', 'L’entretien', '▤'], ['entrainer', 'S’entraîner à l’oral', '?'], ['questions', 'Banque de questions', '☰'],
   ['qcm', 'QCM', '✓'], ['code', 'Code en direct', '⌨'], ['blanc', 'Entretien blanc', '◷'], ['cours', 'Cours', '❖'], ['lexique', 'Lexique', 'Aa'], ['fiches', 'Fiches', '❏'],
-  ['calcul', 'Calcul mental', '±'], ['progres', 'Progrès', '↗'], ['bilan', 'Bilan et priorités', '◈'], ['claude', 'Oral avec Claude', '☏'], ['reglages', 'Réglages', '⚙'],
+  ['calcul', 'Calcul mental', '±'], ['progres', 'Progrès', '↗'], ['bilan', 'Bilan et priorités', '◈'], ['mafiche', 'Ma fiche', '✎'], ['claude', 'Oral avec Claude', '☏'], ['reglages', 'Réglages', '⚙'],
 ];
 const ONGLETS = [['accueil', 'Accueil', '◎'], ['entrainer', 'Oral', '?'], ['qcm', 'QCM', '✓'], ['code', 'Code', '⌨'], ['plus', 'Plus', '⋯']];
 const RUBRIQUE = { accueil: 'accueil', entretien: 'entretien', entrainer: 'entrainer', session: 'entrainer', q: 'questions', questions: 'questions',
-  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres', bilan: 'bilan',
+  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres', bilan: 'bilan', mafiche: 'mafiche',
   claude: 'claude', reglages: 'reglages', plus: 'plus' };
 const ONGLET_DE = { accueil: 'accueil', entrainer: 'entrainer', questions: 'entrainer', qcm: 'qcm', code: 'code' };
+// « M'expliquer autrement » : ouvre Claude dans un nouvel onglet avec l'énoncé, la solution du site et une consigne
+// d'explication pas à pas, déjà remplis (rien à copier-coller). Le texte est tronqué pour rester dans une URL raisonnable.
+function lienExpliquer(enonce, solution, quoi = 'cette question') {
+  const coupe = (t, n) => { t = String(t || '').trim(); return t.length > n ? t.slice(0, n) + ' […]' : t; };
+  const consigne = `Je prépare un entretien de stage en recherche quantitative (Squarepoint). Explique-moi ${quoi} pas à pas, en français, comme à un étudiant qui bloque : d'où vient l'idée, chaque étape justifiée, un petit exemple chiffré, puis ce que je dois dire à l'oral en anglais. Termine par une question pour vérifier que j'ai compris.`;
+  const texte = `${consigne}\n\nÉnoncé :\n${coupe(enonce, 1800)}\n\nSolution donnée par mon site de révision :\n${coupe(solution, 3500)}\n\nCe que je ne comprends pas : `;
+  return `<a class="btn petit expliquer" href="https://claude.ai/new?q=${encodeURIComponent(texte)}" target="_blank" rel="noopener" title="Ouvre Claude avec la question et la solution déjà remplies">M’expliquer autrement ↗</a>`;
+}
 function aller(h) { if (location.hash === h) router(); else location.hash = h; }
 function dessinerNavigation(vue) {
   const rub = RUBRIQUE[vue] || 'accueil';
