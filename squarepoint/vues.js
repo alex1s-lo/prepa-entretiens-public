@@ -55,9 +55,44 @@ const PLAN = {
     { lib: 'Calcul mental (une série)', calcul: 1, lien: '#calcul' },
     { lib: 'Relire l’antisèche et la check-list Teams', cours: '90-antiseche' }] },
 };
+// Plan de rattrapage : pour qui commence (ou reprend) à trois jours ou moins de l'entretien. Chaque journée se suffit à
+// elle-même et va droit à ce qui tombe le plus (questions rapportées, régression, code), avec une durée par tâche.
+const PLAN_EXPRESS = {
+  3: { titre: 'Rattrapage 1/3 : l’essentiel qui tombe à coup sûr', taches: [
+    { lib: 'Lire « L’entretien Squarepoint » (format, ce qui est valorisé)', cours: '00-entretien', min: 20 },
+    { lib: 'Diagnostic express : 24 QCM pour savoir où tu en es', diag: 20, min: 25 },
+    { lib: 'Leçon « Probabilités » : encadré À retenir + méthodes clés', cours: '10-probabilites', min: 40 },
+    { lib: 'Questions rapportées chez Squarepoint, à voix haute', rapportees: 10, lien: '#session/rapportees', min: 60 },
+    { lib: 'Leçon « Régression linéaire » : À retenir + méthodes clés', cours: '31-regression', min: 40 },
+    { lib: 'Questions de statistiques', cats: ['stats'], n: 6, lien: '#session/cat-stats', min: 45 },
+    { lib: 'Exercices de code en direct (commence par les rapportés)', code: 2, lien: '#code', min: 50 }] },
+  2: { titre: 'Rattrapage 2/3 : code, probas, finance, premier blanc', taches: [
+    { lib: 'Leçon « Coder en direct » : la méthode en 5 étapes', cours: '20-code-direct', min: 25 },
+    { lib: 'Exercices de code (DP, trading)', code: 2, lien: '#code', min: 50 },
+    { lib: 'Questions de probabilités', cats: ['proba'], n: 8, lien: '#session/cat-proba', min: 50 },
+    { lib: 'Leçon « Construire et valider un signal »', cours: '51-recherche-signal', min: 35 },
+    { lib: 'Questions d’intuition financière', cats: ['finance'], n: 5, lien: '#session/cat-finance', min: 35 },
+    { lib: 'Entretien blanc (au moins la partie 1)', blanc: 1, lien: '#blanc', min: 60 },
+    { lib: 'Revoir les questions ratées', dues: true, lien: '#session/dues', min: 20 }] },
+  1: { titre: 'Rattrapage 3/3 : répéter l’oral, puis dormir', taches: [
+    { lib: 'Leçon « Parler en anglais pendant l’entretien »', cours: '02-anglais-oral', min: 30 },
+    { lib: 'Écrire tes réponses perso dans « Ma fiche » (mots-clés, chiffres)', mafiche: 6, lien: '#mafiche', min: 30 },
+    { lib: 'Les dire à voix haute : présentation, motivation, questions à poser', cats: ['perso'], n: 4, lien: '#session/cat-perso', min: 30 },
+    { lib: 'Questions rapportées (deuxième passage)', rapportees: 10, lien: '#session/rapportees', min: 60 },
+    { lib: 'Questions de statistiques et régression', cats: ['stats'], n: 6, lien: '#session/cat-stats', min: 45 },
+    { lib: 'QCM : tes erreurs, puis du neuf', qcm: 20, lien: '#qcm/erreurs', min: 25 },
+    { lib: 'Un exercice de code, chronométré, à voix haute', code: 1, lien: '#code', min: 30 },
+    { lib: 'Lire l’antisèche, puis te coucher tôt', cours: '90-antiseche', min: 15 }] },
+};
+function planExpressActif(k) {
+  if (k === null || k < 1 || k > 3) return false;
+  if (E.reglages.express !== undefined) return !!E.reglages.express;
+  return Object.keys(E.questions).length < 40;      // peu de travail fait : on propose d'office le rattrapage
+}
 function planDuJour(k) {
   if (k === null) return null;
   if (k < 0) return { titre: 'L’entretien est passé', taches: [{ lib: 'Noter les questions posées dans Réglages → Notes, pour la suite', lien: '#reglages' }] };
+  if (planExpressActif(k)) return Object.assign({ express: true }, PLAN_EXPRESS[k]);
   return PLAN[Math.min(k, 7)];
 }
 function avancementTache(t, j) {
@@ -65,6 +100,8 @@ function avancementTache(t, j) {
   if (t.cats) { const n = t.cats.reduce((s, c) => s + (j.questions[c] || 0), 0); return { fait: n >= t.n, txt: Math.min(n, t.n) + ' / ' + t.n }; }
   if (t.rapportees) { const n = j.rapportees || 0; return { fait: n >= t.rapportees, txt: Math.min(n, t.rapportees) + ' / ' + t.rapportees }; }
   if (t.echauffement) { const n = Object.values(j.questions).reduce((s, x) => s + x, 0); return { fait: n >= t.echauffement, txt: Math.min(n, t.echauffement) + ' / ' + t.echauffement }; }
+  if (t.mafiche) { const n = D.questions.filter(q => q.categorie === 'perso' && (E.notes[q.id] || '').trim()).length; return { fait: n >= t.mafiche, txt: Math.min(n, t.mafiche) + ' / ' + t.mafiche }; }
+  if (t.diag) { const n = j.qcm || 0; return { fait: n >= t.diag, txt: Math.min(n, t.diag) + ' / ' + t.diag, lien: typeof diagnosticExpress === 'function' ? lienSel(diagnosticExpress()) : '#qcm' }; }
   if (t.qcm) { const n = j.qcm || 0; return { fait: n >= t.qcm, txt: Math.min(n, t.qcm) + ' / ' + t.qcm }; }
   if (t.code) return { fait: j.code >= t.code, txt: Math.min(j.code, t.code) + ' / ' + t.code };
   if (t.fiches) return { fait: j.fiches >= t.fiches, txt: Math.min(j.fiches, t.fiches) + ' / ' + t.fiches };
@@ -106,14 +143,16 @@ VUES.accueil = main => {
         </div>
         <div class="ligne mt">
           ${suivante ? `<a class="btn principal" href="${suivante.lien}">Continuer : ${esc(suivante.lib)}</a>` : `<a class="btn principal" href="#session/mix">Session libre (10 questions)</a>`}
+          <a class="btn" href="#session/sprint" title="5 questions orales sur tes chantiers prioritaires">Sprint 15 min</a>
           <a class="btn" href="#blanc">Entretien blanc</a>
           ${dues ? `<a class="btn" href="#session/dues">${pluriel(dues, 'question')} à revoir</a>` : ''}
         </div>
       </section>
       <section class="carte teinte">
         <div class="ligne entre"><h2 style="margin:0">${plan ? (k > 7 ? 'J−7 et avant' : k >= 0 ? 'J−' + k : '') + ' · ' + esc(plan.titre) : 'Programme'}</h2></div>
-        <ul class="taches">${etats.map(x => `<li class="${x.fait ? 'fait' : ''}"><span class="coche" aria-hidden="true">${x.fait ? '✓' : ''}</span><a class="lib" href="${x.lien}">${esc(x.lib)}</a><span class="compte">${esc(x.txt)}</span></li>`).join('')}</ul>
-        <p class="faible">Les tâches se cochent toutes seules. Temps de travail aujourd’hui : ${duree(E.temps[jourCle()] || 0)}.</p>
+        ${k !== null && k >= 1 && k <= 3 ? `<div class="bascule-plan"><span>${plan.express ? '<b>Plan de rattrapage</b> : l’essentiel en 3 jours, dans l’ordre.' : 'Plan normal de la semaine.'}</span><button class="btn petit" data-a="express">${plan.express ? 'Revenir au plan normal' : 'Je suis en retard : plan de rattrapage'}</button></div>` : ''}
+        <ul class="taches">${etats.map(x => `<li class="${x.fait ? 'fait' : ''}"><span class="coche" aria-hidden="true">${x.fait ? '✓' : ''}</span><a class="lib" href="${x.lien}">${esc(x.lib)}${x.min ? ` <span class="faible">· ${x.min} min</span>` : ''}</a><span class="compte">${esc(x.txt)}</span></li>`).join('')}</ul>
+        <p class="faible">Les tâches se cochent toutes seules.${plan && plan.express ? ` Reste aujourd’hui : environ ${dureeTexte(etats.filter(x => !x.fait).reduce((s, x) => s + (x.min || 0), 0))}.` : ''} Temps de travail aujourd’hui : ${duree(E.temps[jourCle()] || 0)}.</p>
       </section>
     </div>
     ${typeof chantiersPrioritaires === 'function' ? `<div class="ligne entre"><h2>Tes 3 chantiers prioritaires</h2><a href="#bilan">Tout le bilan ›</a></div><div class="chantiers">${chantiersPrioritaires(3).map(x => carteChantier(x)).join('')}</div>` : ''}
@@ -121,8 +160,13 @@ VUES.accueil = main => {
     <div class="jauges">${ORDRE_CATS.map(c => { const m = maitrise(D.questions.filter(q => q.categorie === c)); return `<a class="jauge" href="#questions/${c}" style="text-decoration:none;color:inherit"><span>${esc(CATS[c] ? CATS[c].nom : c)} <span class="faible">· ${CATS[c] && CATS[c].partie ? 'partie ' + CATS[c].partie : 'présentation'}</span></span><span class="rail"><i style="width:${pct(m.sues, m.total)}%"></i></span><span class="val">${m.sues}/${m.total}</span></a>`; }).join('')}</div>
     ${duJour ? `<h2>Question rapportée du jour</h2><a class="carte" href="#q/${duJour.id}" style="display:block;text-decoration:none;color:inherit"><span class="puce rouge">Rapportée chez Squarepoint</span> <span class="puce">${esc(CATS[duJour.categorie].nom)}</span><div class="mt">${md(duJour.question)}</div><span class="faible">${esc(duJour.source)}</span></a>` : ''}
     <h2>La semaine</h2>
-    <div class="jours">${[7, 6, 5, 4, 3, 2, 1, 0].map(n => { const d = t ? new Date(t - n * JOUR) : null; return `<div class="jour ${k === n ? 'aujourdhui' : k !== null && n > k ? 'passe' : ''}"><b>J−${n}${d ? ' · ' + d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) : ''}</b>${esc(PLAN[n].titre)}</div>`; }).join('')}</div>`;
+    <div class="jours">${[7, 6, 5, 4, 3, 2, 1, 0].map(n => { const d = t ? new Date(t - n * JOUR) : null; const p = planExpressActif(k) && PLAN_EXPRESS[n] ? PLAN_EXPRESS[n] : PLAN[n]; return `<div class="jour ${k === n ? 'aujourdhui' : k !== null && n > k ? 'passe' : ''}"><b>J−${n}${d ? ' · ' + d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) : ''}</b>${esc(p.titre)}</div>`; }).join('')}</div>`;
+  main.onclick = e => {
+    const b = e.target.closest('[data-a="express"]'); if (!b) return;
+    E.reglages.express = !planExpressActif(joursAvant()); sauver(); router();
+  };
 };
+function dureeTexte(min) { const h = Math.floor(min / 60), m = min % 60; return h ? h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : '') : m + ' min'; }
 
 /* ======================================================================  L'entretien (leçon 00 + repères) */
 VUES.entretien = main => {
@@ -152,7 +196,14 @@ const MODES = {
   echauffement: { nom: 'Échauffement', filtre: q => q.niveau === 1 && q.categorie !== 'perso' },
   difficiles: { nom: 'Questions difficiles', filtre: q => q.niveau === 3 },
 };
+// Sprint : 5 questions orales (~15 min) tirées des 3 chantiers prioritaires du bilan, rapportées d'abord. Pensé pour
+// démarrer sans réfléchir, y compris sur téléphone, quand on n'a qu'un quart d'heure.
+function modeSprint() {
+  const ids = typeof chantiersPrioritaires === 'function' ? chantiersPrioritaires(3).map(x => x.c.id) : [];
+  return { nom: 'Sprint 15 minutes', filtre: q => q.categorie !== 'perso' && (ids.includes(q.voir) || (!ids.length && q.rapportee)) };
+}
 function modeDe(cle) {
+  if (cle === 'sprint') return modeSprint();
   if (MODES[cle]) return MODES[cle];
   if (cle && cle.startsWith('cat-')) { const c = cle.slice(4); return { nom: CATS[c] ? CATS[c].nom : c, filtre: q => q.categorie === c }; }
   if (cle && cle.startsWith('voir-')) { const l = cle.slice(5); return { nom: 'Chapitre : ' + (COURS_PAR_ID[l] ? COURS_PAR_ID[l].titre : l), filtre: q => q.voir === l }; }
@@ -260,7 +311,7 @@ function carteQuestion(zone, q, opts = {}) {
         ${(q.grille || []).length ? `<div class="bloc grille"><div class="lib">Grille de l’intervieweur : coche ce que ta réponse <em>disait vraiment</em></div>
           <ul class="grille-liste">${q.grille.map((g, k) => `<li><label><input type="checkbox" data-g="${k}" ${st.coches.has(k) ? 'checked' : ''} ${st.fin ? 'disabled' : ''}> <span>${g.essentiel ? '<b class="essentiel" title="Point indispensable">indispensable</b> ' : ''}${mdInline(g.t)}</span></label></li>`).join('')}</ul>
           <div class="grille-bilan faible" aria-live="polite"></div></div>` : ''}
-        <div class="bloc solution"><div class="lib">Réponse modèle${q.reponse ? ' · ' + esc(q.reponse) : ''}</div>${md(q.solution)}</div>
+        <div class="bloc solution"><div class="lib">Réponse modèle${q.reponse ? ' · ' + esc(q.reponse) : ''}</div>${md(q.solution)}<div class="ligne mt">${lienExpliquer(q.question, q.solution)}</div></div>
         ${q.piege ? `<div class="bloc piege"><div class="lib">Le piège</div>${md(q.piege)}</div>` : ''}
         ${q.relances.length ? `<div class="bloc relance"><div class="lib">Relances probables de l’intervieweur</div>${q.relances.map(r => `<details class="repli"><summary>${mdInline(r.q)}</summary>${md(r.r || '')}</details>`).join('')}</div>` : ''}
         ${q.retenir ? `<div class="bloc retenir"><div class="lib">À retenir</div>${md(q.retenir)}</div>` : ''}
@@ -346,7 +397,7 @@ VUES.q = (main, [id]) => {
 /* ======================================================================  Session de questions */
 VUES.session = (main, [cle]) => {
   const mode = cle === 'selection' ? { nom: 'Sélection de la banque', filtre: q => sessionPerso.includes(q.id) } : modeDe(cle);
-  const file = cle === 'selection' ? sessionPerso.slice(0, 15).map(id => Q_PAR_ID[id]).filter(Boolean) : fileSession(mode, cle === 'echauffement' ? 5 : 10);
+  const file = cle === 'selection' ? sessionPerso.slice(0, 15).map(id => Q_PAR_ID[id]).filter(Boolean) : fileSession(mode, cle === 'echauffement' || cle === 'sprint' ? 5 : 10);
   if (!file.length) { main.innerHTML = `<h1>${esc(mode.nom)}</h1><div class="carte">Rien à revoir pour le moment. <a href="#entrainer">Choisir une autre session</a>.</div>`; return; }
   const notes = [];
   let i = 0, carte = null;
@@ -384,8 +435,12 @@ VUES.lecon = (main, [id, ancre]) => {
   const nq = (D.qcm || []).filter(q => q.voir === id).length;
   const fin = `<div class="ligne mt2">${nq ? `<a class="btn principal" href="#qcm/chap-${id}">QCM de ce chapitre (${nq})</a>` : ''}${n ? `<a class="btn" href="#session/voir-${id}">S’entraîner à l’oral sur ce chapitre (${n})</a>` : ''}${k < D.cours.length - 1 ? `<a class="btn" href="#lecon/${D.cours[k + 1].id}">Chapitre suivant ›</a>` : ''}</div>`;
   const nomPartie = (PARTIES_COURS.find(([p]) => p === partieDe(c)) || [, ''])[1];
-  main.innerHTML = `<div class="ligne entre"><a href="#cours">‹ Cours</a></div>` +
+  main.innerHTML = `<div class="ligne entre"><a href="#cours">‹ Cours</a><label class="lecture-rapide"><input type="checkbox" id="rapide" ${E.reglages.rapide ? 'checked' : ''}> Lecture rapide : seulement l’essentiel</label></div>` +
     rendreLecon(c, { numero: k + 1, partie: nomPartie, fin, lienSection: j => '#lecon/' + id + '/s-' + j });
+  const article = main.querySelector('.cours-article');
+  const appliquer = () => { if (article) article.classList.toggle('rapide', !!E.reglages.rapide); };
+  appliquer();
+  main.onchange = e => { if (e.target.id === 'rapide') { E.reglages.rapide = e.target.checked; sauver(); appliquer(); if (e.target.checked) toast('Lecture rapide : à retenir, méthodes, définitions, théorèmes et pièges. Démonstrations, exemples et exercices masqués.'); } };
   if (ancre) setTimeout(() => { const el = document.getElementById(ancre); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
   marquerLu(id);
 };
@@ -505,6 +560,25 @@ Grading: for questions that come with a rubric ("Rubric", written in French), us
 VUES.plus = main => {
   main.innerHTML = `<h1>Plus</h1><ul class="liste">${MENU.map(([k, nom, ico]) => `<li><a href="#${k}"><span aria-hidden="true">${ico}</span><span class="t">${nom}</span><span class="d"></span></a></li>`).join('')}</ul>`;
 };
+
+/* ======================================================================  Ma fiche : réponses perso et notes */
+// Une seule page à relire la veille : tes réponses aux questions de présentation (écrites ici, une fois) et toutes
+// les notes prises sur les autres questions. Les champs sont les mêmes que « Mes notes » de chaque carte.
+VUES.mafiche = main => {
+  const perso = D.questions.filter(q => q.categorie === 'perso');
+  const autres = D.questions.filter(q => q.categorie !== 'perso' && (E.notes[q.id] || '').trim());
+  const rempli = perso.filter(q => (E.notes[q.id] || '').trim()).length;
+  main.innerHTML = `<h1>Ma fiche</h1>
+    <p class="doux">Écris ici, une fois pour toutes, <b>tes</b> réponses aux questions de présentation : des mots-clés et des chiffres, pas un texte à réciter. Relis la fiche la veille et le matin. Tout reste dans ce navigateur.</p>
+    <div class="carte teinte"><b>${rempli} / ${perso.length}</b> réponses préparées · <a href="#session/cat-perso">s’entraîner à les dire à voix haute</a></div>
+    ${perso.map(q => `<div class="carte fiche-perso"><div class="ligne entre"><b>${esc(q.titre)}</b><a class="faible" href="#q/${q.id}">question et réponse modèle ›</a></div>
+      ${q.indices && q.indices.length ? `<p class="faible">Plan : ${q.indices.map(x => enLigneSimple(x)).join(' · ')}</p>` : ''}
+      <textarea class="notes-perso" data-id="${q.id}" aria-label="${esc(q.titre)}" placeholder="Mes mots-clés, mes chiffres, mon exemple…">${esc(E.notes[q.id] || '')}</textarea></div>`).join('')}
+    <h2>Mes notes sur les autres questions</h2>
+    ${autres.length ? `<ul class="liste">${autres.map(q => `<li><a href="#q/${q.id}"><span class="t">${esc(q.titre || q.id)}<small>${esc(E.notes[q.id])}</small></span><span class="d"><span class="puce">${esc(CATS[q.categorie].nom)}</span></span></a></li>`).join('')}</ul>` : '<p class="faible">Aucune pour l’instant : après chaque question ratée, note en une ligne ce qui t’a manqué.</p>'}`;
+  main.oninput = e => { const t = e.target.closest('textarea[data-id]'); if (t) { E.notes[t.dataset.id] = t.value; sauver(); } };
+};
+function enLigneSimple(x) { return esc(x).replace(/\$([^$]+)\$/g, '$1'); }
 
 /* ======================================================================  Réglages */
 VUES.reglages = main => {

@@ -379,3 +379,8 @@ kbd { font-family: var(--mono); font-size: .8em; border: 1px solid var(--bord-fo
 .chantier .rail { height: 6px; border-radius: 3px; background: var(--panneau-2); overflow: hidden; }
 .chantier .rail i { display: block; height: 100%; background: var(--accent); }
 .chantier p { margin: 0; }
+.bascule-plan { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0 2px; font-size: .88rem; }
+.lecture-rapide { display: inline-flex; gap: 6px; align-items: center; font-size: .88rem; cursor: pointer; }
+/* Lecture rapide : on ne garde que les titres et les encadrés essentiels de la leçon. */
+.cours-article.rapide > :not(header, .chapo, nav, h2, .bloc-theoreme, .bloc-cles, .bloc-attention, .bloc-methode, .bloc-definition, .ligne) { display: none; }
+.fiche-perso textarea { width: 100%; min-height: 84px; margin-top: 6px; }

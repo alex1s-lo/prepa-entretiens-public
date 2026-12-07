@@ -184,7 +184,7 @@ function htmlQcm(q, rep, corrige, examen = false, nIndices = 0) {
     if (ind.length && nIndices) h += `<p class="faible">Tu as utilisé ${pluriel(nIndices, 'indice')}.</p>`;
     if (ind.length && !nIndices) h += `<details class="repli"><summary>Les indices</summary>${ind.map((x, k) => `<p><b>Indice ${k + 1}.</b> ${mdInline(x)}</p>`).join('')}</details>`;
     if (q.retenir) h += `<div class="bloc retenir"><div class="lib">À retenir</div>${md(q.retenir)}</div>`;
-    h += `<div class="bloc explication"><div class="lib">Explication détaillée</div>${md(q.explication)}</div>`;
+    h += `<div class="bloc explication"><div class="lib">Explication détaillée</div>${md(q.explication)}<div class="ligne mt">${lienExpliquer(q.question + '\n' + (q.options || []).map((o, k) => LETTRES[k] + ') ' + o.texte + (o.juste ? ' [bonne réponse]' : '')).join('\n'), q.explication, 'ce QCM')}</div></div>`;
     h += `<div class="bloc"><span class="faible">${q.rapportee ? 'Rapportée : ' + esc(q.source) + ' · ' : q.source ? 'Source : ' + esc(q.source) + ' · ' : ''}${q.origine === 'qrt' ? 'banque QRT · ' : ''}${q.voir && COURS_PAR_ID[q.voir] ? `cours : <a href="#lecon/${q.voir}">${esc(COURS_PAR_ID[q.voir].titre)}</a>` : ''}</span></div>`;
   }
   return h;
