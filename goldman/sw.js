@@ -1,6 +1,6 @@
 // Généré par « python -m goldman construire » : ne pas modifier à la main.
 // Hors connexion quand la page est servie en http(s). « Réseau d'abord » : en ligne, la dernière version.
-const VERSION = 'prepa-goldman-d63280a3be93';
+const VERSION = 'prepa-goldman-201ec1ad4457';
 const FICHIERS = [
 "./blanc.js",
 "./calcul.js",
