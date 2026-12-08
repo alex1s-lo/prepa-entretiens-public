@@ -384,3 +384,8 @@ kbd { font-family: var(--mono); font-size: .8em; border: 1px solid var(--bord-fo
 /* Lecture rapide : on ne garde que les titres et les encadrés essentiels de la leçon. */
 .cours-article.rapide > :not(header, .chapo, nav, h2, .bloc-theoreme, .bloc-cles, .bloc-attention, .bloc-methode, .bloc-definition, .ligne) { display: none; }
 .fiche-perso textarea { width: 100%; min-height: 84px; margin-top: 6px; }
+.grille-exos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.exo-type { display: block; text-decoration: none; color: inherit; min-width: 0; }
+.exo-type h2 { margin: 8px 0 4px; }
+.titres-exos { margin: 6px 0 0; padding-left: 18px; font-size: .88rem; }
+.apprendre-code ol { margin: 6px 0 0; padding-left: 20px; }

@@ -67,8 +67,9 @@ const PLAN_EXPRESS = {
     { lib: 'Questions de statistiques', cats: ['stats'], n: 6, lien: '#session/cat-stats', min: 45 },
     { lib: 'Exercices de code en direct (commence par les rapportés)', code: 2, lien: '#code', min: 50 }] },
   2: { titre: 'Rattrapage 2/3 : code, probas, finance, premier blanc', taches: [
-    { lib: 'Leçon « Coder en direct » : la méthode en 5 étapes', cours: '20-code-direct', min: 25 },
-    { lib: 'Exercices de code (DP, trading)', code: 2, lien: '#code', min: 50 },
+    { lib: 'Leçon « Python depuis zéro » (lecture rapide si tu es à l’aise)', cours: '21-python-zero', min: 40 },
+    { lib: 'Exercices types de programmation : lis-en au moins 6', cours: '22-exos-types-code', min: 50 },
+    { lib: 'Exercices de code (DP, trading)', code: 2, lien: '#code', min: 40 },
     { lib: 'Questions de probabilités', cats: ['proba'], n: 8, lien: '#session/cat-proba', min: 50 },
     { lib: 'Leçon « Construire et valider un signal »', cours: '51-recherche-signal', min: 35 },
     { lib: 'Questions d’intuition financière', cats: ['finance'], n: 5, lien: '#session/cat-finance', min: 35 },
@@ -80,7 +81,8 @@ const PLAN_EXPRESS = {
     { lib: 'Les dire à voix haute : présentation, motivation, questions à poser', cats: ['perso'], n: 4, lien: '#session/cat-perso', min: 30 },
     { lib: 'Questions rapportées (deuxième passage)', rapportees: 10, lien: '#session/rapportees', min: 60 },
     { lib: 'Questions de statistiques et régression', cats: ['stats'], n: 6, lien: '#session/cat-stats', min: 45 },
-    { lib: 'QCM : tes erreurs, puis du neuf', qcm: 20, lien: '#qcm/erreurs', min: 25 },
+    { lib: 'Exercices types : probabilités (relis les méthodes)', cours: '13-exos-types-probas', min: 30 },
+    { lib: 'Exercices types : statistiques et régression', cours: '34-exos-types-stats', min: 30 },
     { lib: 'Un exercice de code, chronométré, à voix haute', code: 1, lien: '#code', min: 30 },
     { lib: 'Lire l’antisèche, puis te coucher tôt', cours: '90-antiseche', min: 15 }] },
 };
@@ -559,6 +561,25 @@ Grading: for questions that come with a rubric ("Rubric", written in French), us
 /* ======================================================================  Plus (téléphone) */
 VUES.plus = main => {
   main.innerHTML = `<h1>Plus</h1><ul class="liste">${MENU.map(([k, nom, ico]) => `<li><a href="#${k}"><span aria-hidden="true">${ico}</span><span class="t">${nom}</span><span class="d"></span></a></li>`).join('')}</ul>`;
+};
+
+/* ======================================================================  Exercices types */
+// Les exercices à savoir refaire, regroupés par épreuve : ce sont des leçons (exercices avec indices, réponse à taper et
+// solution rédigée), listées ici pour y aller directement.
+const EXOS_TYPES = [['13-exos-types-probas', 'Partie 1'], ['22-exos-types-code', 'Partie 1'], ['34-exos-types-stats', 'Partie 2'], ['53-exos-types-finance', 'Partie 2']];
+VUES.exostypes = main => {
+  const cartes = EXOS_TYPES.map(([id, partie]) => {
+    const c = COURS_PAR_ID[id]; if (!c) return '';
+    const titres = (c.texte.match(/^:::exercice .+$/gm) || []).map(x => x.slice(12).trim());
+    const lu = E.cours[id] && E.cours[id].lu;
+    return `<a class="carte exo-type" href="#lecon/${id}"><span class="puce">${partie}</span>${lu ? ' <span class="puce vert">ouverte</span>' : ''}<h2>${esc(c.titre.replace(/^Exercices types : /, ''))}</h2>
+      <p class="faible">${pluriel(titres.length, 'exercice')} corrigé${titres.length > 1 ? 's' : ''} · ${c.duree || 60} min</p>
+      <ul class="titres-exos">${titres.slice(0, 6).map(t => `<li>${esc(t.replace(/^\d+\.\s*/, ''))}</li>`).join('')}${titres.length > 6 ? `<li class="faible">et ${titres.length - 6} autres…</li>` : ''}</ul></a>`;
+  }).join('');
+  main.innerHTML = `<h1>Exercices types</h1>
+    <p class="doux">Les exercices à savoir refaire les yeux fermés : typiques chez Squarepoint, ou porteurs d’une méthode indispensable. Chacun : comment reconnaître le type, la méthode, la solution rédigée étape par étape, le piège, la relance de l’intervieweur et la phrase à dire en anglais. <b>Cherche d’abord</b> (les indices sont là), puis ouvre la solution.</p>
+    <div class="grille-exos">${cartes}</div>
+    <p class="faible mt">Pour la programmation, commence par <a href="#lecon/21-python-zero">Python depuis zéro</a> si le langage te freine.</p>`;
 };
 
 /* ======================================================================  Ma fiche : réponses perso et notes */
