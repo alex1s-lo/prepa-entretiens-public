@@ -4,7 +4,11 @@
 'use strict';
 
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
-const FACTEUR_NAVIGATEUR = 3;
+// Sans WebAssembly (iPhone en mode Isolement, Edge en « sécurité renforcée », navigateur verrouillé), Pyodide ne peut pas
+// tourner : on se rabat sur Brython, un Python écrit en JavaScript, plus lent mais sans WebAssembly.
+const SANS_WASM = typeof WebAssembly === 'undefined';
+const BRYTHON_URL = 'https://cdn.jsdelivr.net/npm/brython@3.12.4/';
+const FACTEUR_NAVIGATEUR = SANS_WASM ? 15 : 3;
 const NOM_PATTERN = Object.fromEntries((D.patterns || []).map(p => [p.id, p.nom]));
 
 function construireJob(p, code, quoi, exprPerso) {
@@ -45,10 +49,32 @@ coureur.executer(json.loads(JOB_JSON), _emit)
     self.postMessage({ ligne: JSON.stringify({ fin: true }) });
   }
 };`;
+const CODE_WORKER_BRYTHON = `
+let charge = false;
+self.onmessage = (ev) => {
+  const m = ev.data;
+  try {
+    if (!charge) {
+      importScripts(m.url + 'brython.min.js', m.url + 'brython_stdlib.js');
+      charge = true;
+      self.postMessage({ etat: 'pret-python' });
+    }
+    self.emit_js = (s) => self.postMessage({ ligne: s });
+    // Le coureur est exécuté comme module principal : on neutralise son main() (qui lirait l'entrée standard).
+    const coureur = m.coureur.replace('if __name__ == "__main__":', 'if False:');
+    const src = coureur + '\\n\\nimport json as _json\\nfrom browser import self as _W\\n' +
+      'def _emit(d):\\n    _W.emit_js(_json.dumps(d, ensure_ascii=False, default=str))\\n' +
+      'executer(_json.loads(' + JSON.stringify(JSON.stringify(m.job)) + '), _emit)\\n';
+    __BRYTHON__.runPythonSource(src);
+  } catch (e) {
+    self.postMessage({ ligne: JSON.stringify({ erreur_globale: (charge ? 'Python de secours (Brython) : ' : 'Impossible de charger le Python de secours (Brython, depuis cdn.jsdelivr.net) : ') + String(e && (e.message || e.__class__ && e.args) || e) }) });
+    self.postMessage({ ligne: JSON.stringify({ fin: true }) });
+  }
+};`;
 let worker = null, workerPret = false;
 function nouveauWorker() {
   if (worker) worker.terminate();
-  worker = new Worker(URL.createObjectURL(new Blob([CODE_WORKER], { type: 'text/javascript' })));
+  worker = new Worker(URL.createObjectURL(new Blob([SANS_WASM ? CODE_WORKER_BRYTHON : CODE_WORKER], { type: 'text/javascript' })));
   workerPret = false;
   return worker;
 }
@@ -108,8 +134,8 @@ function executerNavigateur(job) {
         }
       };
       armer(workerPret ? 60000 : 180000, depasse);
-      if (!workerPret) signalerEtat('Chargement de Python dans le navigateur (10 à 30 s la première fois)…');
-      worker.postMessage({ url: PYODIDE_URL, coureur: D.coureur, job: Object.assign({}, job, { debut }) });
+      if (!workerPret) signalerEtat(SANS_WASM ? 'Ce navigateur bloque WebAssembly : chargement du Python de secours (Brython, plus lent)…' : 'Chargement de Python dans le navigateur (10 à 30 s la première fois)…');
+      worker.postMessage({ url: SANS_WASM ? BRYTHON_URL : PYODIDE_URL, coureur: D.coureur, job: Object.assign({}, job, { debut }) });
     }
     lancer(0);
   });
@@ -142,6 +168,12 @@ VUES.code = main => {
   };
   main.innerHTML = `<h1>Code en direct</h1>
     <p class="doux">Dans l’entretien, la partie programmation se fait en direct : un problème de niveau « LeetCode medium » (souvent de la programmation dynamique, des tableaux, du parsing), en Python, en <strong>parlant pendant que tu codes</strong>. Ici, ton code tourne vraiment sur des tests cachés et des tests de performance.</p>
+    ${SANS_WASM ? `<div class="encadre attention"><span class="titre-encadre">Ton navigateur bloque WebAssembly</span><p>Le Python rapide (Pyodide) en a besoin. Le site passe donc sur un <b>Python de secours</b> (Brython) : les exercices marchent, mais en plus lent, et les tests de vitesse sont plus tolérants. Causes habituelles : <b>iPhone/iPad en mode Isolement</b> (Réglages › Confidentialité et sécurité › Mode Isolement › Configurer la navigation web : exclure Safari ou ce site), <b>Edge</b> avec « Améliorer votre sécurité sur le web » en mode strict (Paramètres › Confidentialité : ajoute une exception pour ce site), ou un ordinateur verrouillé par une entreprise. Sinon, utilise Chrome ou Firefox sur un ordinateur.</p></div>` : ''}
+    <div class="carte teinte apprendre-code"><b>Apprendre la programmation, dans l’ordre</b>
+      <ol class="mt"><li><a href="#lecon/21-python-zero">Python depuis zéro</a> : le langage, les structures, les pièges (avec exercices).</li>
+      <li><a href="#lecon/20-code-direct">Coder en direct</a> : la méthode en 5 étapes et les gabarits (deux pointeurs, fenêtre, DP…).</li>
+      <li><a href="#lecon/22-exos-types-code">Exercices types</a> : les exercices à savoir refaire, corrigés pas à pas.</li>
+      <li><a href="#qcm/voir-21-python-zero">QCM Python</a> · <a href="#qcm/voir-22-exos-types-code">QCM « quelle technique ? »</a> · <a href="#qcm/voir-20-code-direct">QCM du chapitre</a>, puis les exercices ci-dessous.</li></ol></div>
     <div class="encadre methode"><span class="titre-encadre">La routine en 5 étapes (à dire à voix haute)</span><ol><li>Reformuler, demander les contraintes (taille, valeurs négatives, doublons, cas vide).</li><li>Donner un exemple à la main, puis l’idée naïve et sa complexité.</li><li>Proposer mieux (structure de données, DP, deux pointeurs…) et annoncer la complexité visée.</li><li>Coder proprement, en nommant bien, en commentant ce qu’on fait.</li><li>Tester soi-même : l’exemple, un cas limite, puis donner la complexité finale.</li></ol></div>
     <div class="filtres" id="filtres-code"><button data-f="sqp">Prépa Squarepoint</button><button data-f="rapportes">Rapportés chez Squarepoint</button><button data-f="qrt">Banque QRT</button><button data-f="tous">Tous</button></div>
     <div id="liste-code"></div>`;

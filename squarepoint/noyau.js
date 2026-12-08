@@ -263,12 +263,12 @@ const VUES = {};
 let quitter = null;
 const MENU = [
   ['accueil', 'Aujourd’hui', '◎'], ['entretien', 'L’entretien', '▤'], ['entrainer', 'S’entraîner à l’oral', '?'], ['questions', 'Banque de questions', '☰'],
-  ['qcm', 'QCM', '✓'], ['code', 'Code en direct', '⌨'], ['blanc', 'Entretien blanc', '◷'], ['cours', 'Cours', '❖'], ['lexique', 'Lexique', 'Aa'], ['fiches', 'Fiches', '❏'],
+  ['qcm', 'QCM', '✓'], ['code', 'Code en direct', '⌨'], ['blanc', 'Entretien blanc', '◷'], ['cours', 'Cours', '❖'], ['exostypes', 'Exercices types', '★'], ['lexique', 'Lexique', 'Aa'], ['fiches', 'Fiches', '❏'],
   ['calcul', 'Calcul mental', '±'], ['progres', 'Progrès', '↗'], ['bilan', 'Bilan et priorités', '◈'], ['mafiche', 'Ma fiche', '✎'], ['claude', 'Oral avec Claude', '☏'], ['reglages', 'Réglages', '⚙'],
 ];
 const ONGLETS = [['accueil', 'Accueil', '◎'], ['entrainer', 'Oral', '?'], ['qcm', 'QCM', '✓'], ['code', 'Code', '⌨'], ['plus', 'Plus', '⋯']];
 const RUBRIQUE = { accueil: 'accueil', entretien: 'entretien', entrainer: 'entrainer', session: 'entrainer', q: 'questions', questions: 'questions',
-  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres', bilan: 'bilan', mafiche: 'mafiche',
+  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres', bilan: 'bilan', mafiche: 'mafiche', exostypes: 'exostypes',
   claude: 'claude', reglages: 'reglages', plus: 'plus' };
 const ONGLET_DE = { accueil: 'accueil', entrainer: 'entrainer', questions: 'entrainer', qcm: 'qcm', code: 'code' };
 // « M'expliquer autrement » : ouvre Claude dans un nouvel onglet avec l'énoncé, la solution du site et une consigne
@@ -288,7 +288,7 @@ function dessinerNavigation(vue) {
   const lat = $('#lateral');
   if (lat) {
     lat.innerHTML = `<a class="marque" href="#accueil"><span class="logo" aria-hidden="true"></span><span><b>Prépa Squarepoint</b><small>Quant Research Intern</small></span></a>` +
-      MENU.map(([k, nom, ico], i) => (i === 4 || i === 11 ? '<div class="sep"></div>' : '') + `<a class="nav ${k === rub ? 'actif' : ''}" href="#${k}" ${k === rub ? 'aria-current="page"' : ''}><span aria-hidden="true">${ico}</span>${nom}${badge(k)}</a>`).join('') +
+      MENU.map(([k, nom, ico], i) => (i === 4 || i === 12 ? '<div class="sep"></div>' : '') + `<a class="nav ${k === rub ? 'actif' : ''}" href="#${k}" ${k === rub ? 'aria-current="page"' : ''}><span aria-hidden="true">${ico}</span>${nom}${badge(k)}</a>`).join('') +
       `<div class="pied">Progression enregistrée dans ce navigateur.</div>`;
   }
   const actif = ONGLET_DE[rub] || 'plus';
