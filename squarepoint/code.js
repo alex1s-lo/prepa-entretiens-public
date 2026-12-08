@@ -186,6 +186,10 @@ VUES.exercice = (main, [id]) => {
   const p = CODE_PAR_ID[id];
   if (!p) { main.innerHTML = '<h1>Exercice introuvable</h1><a href="#code">Retour</a>'; return; }
   const s = E.code[p.id] || (E.code[p.id] = {});
+  // « Comprendre l'énoncé » : la première partie du corrigé (reformulation, exemple à la main, cas limites), sans l'idée.
+  const mComprendre = /\*\*Comprendre l['’]énoncé\*\*\s*:?([\s\S]*?)(?=\n\s*\*\*Comment trouver|$)/.exec(p.explication || '');
+  const comprendre = mComprendre && mComprendre[1].trim().length > 40 ? mComprendre[1].trim() : '';
+  let voirComprendre = false;
   let indices = 0, voirSolution = false, fr = false, resultat = null, cm = null, enCours = false;
   const t0 = maintenant();
   const code = () => cm ? cm.getValue() : ($('#zone-code') ? $('#zone-code').value : (E.brouillons[p.id] || p.depart));
@@ -193,10 +197,11 @@ VUES.exercice = (main, [id]) => {
     $('#gauche').innerHTML = `<div class="ligne">${p.squarepoint ? '<span class="puce rouge">Rapporté chez Squarepoint</span>' : ''}<span class="puce bleu">${esc(NOM_PATTERN[p.pattern] || p.pattern)}</span><span class="puce">~${p.duree} min</span>${p.source ? `<span class="faible">${esc(p.source)}</span>` : ''}</div>
       <div class="carte">${md(fr && p.fr ? p.fr : p.enonce)}${p.fr ? `<button class="btn petit" data-a="fr">${fr ? 'English' : 'Résumé en français'}</button>` : ''}</div>
       ${p.indices.slice(0, indices).map((x, i) => `<div class="bloc indice" style="border-radius:8px"><div class="lib">Indice ${i + 1}</div>${md(x)}</div>`).join('')}
-      <div class="ligne">${indices < p.indices.length ? `<button class="btn petit" data-a="indice">Indice ${indices + 1}/${p.indices.length}</button>` : ''}
+      ${voirComprendre && comprendre ? `<div class="bloc explication comprendre"><div class="lib">Comprendre l’énoncé</div>${md(comprendre)}</div>` : ''}
+      <div class="ligne">${comprendre && !voirComprendre && !voirSolution ? `<button class="btn petit" data-a="comprendre" title="Reformulation, exemple calculé à la main et cas limites, sans donner l’idée">Comprendre l’énoncé</button>` : ''}${indices < p.indices.length ? `<button class="btn petit" data-a="indice">Indice ${indices + 1}/${p.indices.length}</button>` : ''}
         <button class="btn petit" data-a="solution">${voirSolution ? 'Cacher la solution' : 'Voir la solution'}</button></div>
       ${(p.relances || []).length && (s.reussi || voirSolution) ? `<div class="carte relances-code"><h3 style="margin-top:0">L’intervieweur enchaîne</h3><p class="faible">Ton code passe ? En entretien, ce n’est que la moitié : réponds à voix haute à chaque relance avant de déplier la réponse.</p>${p.relances.map(r => `<details class="repli"><summary>${mdInline(r.q)}</summary>${md(r.r || '')}</details>`).join('')}</div>` : (p.relances || []).length ? `<p class="faible">${pluriel(p.relances.length, 'relance')} de l’intervieweur s’affichera quand tous les tests passeront.</p>` : ''}
-      ${voirSolution ? `<div class="carte"><h3 style="margin-top:0">Solution de référence</h3><pre><code>${colorerPython(p.solution)}</code></pre>${md(p.explication)}<div class="ligne mt">${lienExpliquer(p.enonce, 'Code :\n' + p.solution + '\n\nExplication :\n' + p.explication, 'cet exercice de code')}</div>${p.retenir ? `<div class="encadre retenir"><span class="titre-encadre">À retenir</span>${md(p.retenir)}</div>` : ''}</div>` : ''}`;
+      ${voirSolution ? `<div class="carte"><h3 style="margin-top:0">Solution de référence, commentée</h3><pre><code>${colorerPython(p.solution)}</code></pre><div class="bloc explication"><div class="lib">Corrigé détaillé</div>${md(p.explication)}</div><div class="ligne mt">${lienExpliquer(p.enonce, 'Code :\n' + p.solution + '\n\nExplication :\n' + p.explication, 'cet exercice de code')}</div>${p.retenir ? `<div class="encadre retenir"><span class="titre-encadre">À retenir</span>${md(p.retenir)}</div>` : ''}</div>` : ''}`;
   };
   main.innerHTML = `<div class="ligne entre"><a href="#code">‹ Code en direct</a><span class="faible" id="chrono-code"></span></div>
     <h1 style="font-size:1.7rem">${esc(p.titre)}</h1>
@@ -233,6 +238,7 @@ VUES.exercice = (main, [id]) => {
     if (a === 'executer') lancer('exemples');
     else if (a === 'soumettre') lancer('tous');
     else if (a === 'indice') { indices++; dessinerGauche(); }
+    else if (a === 'comprendre') { voirComprendre = true; dessinerGauche(); }
     else if (a === 'fr') { fr = !fr; dessinerGauche(); }
     else if (a === 'solution') {
       if (!voirSolution && !s.reussi && (maintenant() - t0) < 5 * 60000 && !(await demander('Tu as cherché moins de 5 minutes. En entretien, l’intervieweur attend que tu cherches et que tu parles. Voir quand même la solution ?', 'Voir la solution'))) return;
