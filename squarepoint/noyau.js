@@ -38,7 +38,7 @@ function demander(message, oui = 'Confirmer') {
 const CLE = 'prepa-squarepoint-v1';
 function etatVide() {
   return { version: 1, maj: 0, reglages: { theme: 'auto', taille: 'normal', entretien: D.entretien || '', langue: 'en', voix: true },
-    questions: {}, code: {}, fiches: {}, cours: {}, notes: {}, jours: {}, temps: {}, blancs: [], calculs: [], brouillons: {}, qcm: {}, qcmSessions: [] };
+    questions: {}, code: {}, fiches: {}, cours: {}, notes: {}, jours: {}, temps: {}, blancs: [], calculs: [], brouillons: {}, qcm: {}, qcmSessions: [], gabarits: {} };
 }
 let E = etatVide();
 function charger() {
@@ -268,7 +268,7 @@ const MENU = [
 ];
 const ONGLETS = [['accueil', 'Accueil', '◎'], ['entrainer', 'Oral', '?'], ['qcm', 'QCM', '✓'], ['code', 'Code', '⌨'], ['plus', 'Plus', '⋯']];
 const RUBRIQUE = { accueil: 'accueil', entretien: 'entretien', entrainer: 'entrainer', session: 'entrainer', q: 'questions', questions: 'questions',
-  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres', bilan: 'bilan', mafiche: 'mafiche', exostypes: 'exostypes',
+  qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres', bilan: 'bilan', mafiche: 'mafiche', exostypes: 'exostypes', gabarits: 'code', gabarit: 'code',
   claude: 'claude', reglages: 'reglages', plus: 'plus' };
 const ONGLET_DE = { accueil: 'accueil', entrainer: 'entrainer', questions: 'entrainer', qcm: 'qcm', code: 'code' };
 // « M'expliquer autrement » : ouvre Claude dans un nouvel onglet avec l'énoncé, la solution du site et une consigne
