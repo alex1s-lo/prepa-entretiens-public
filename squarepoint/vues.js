@@ -69,7 +69,7 @@ const PLAN_EXPRESS = {
   2: { titre: 'Rattrapage 2/3 : code, probas, finance, premier blanc', taches: [
     { lib: 'Leçon « Python depuis zéro » (lecture rapide si tu es à l’aise)', cours: '21-python-zero', min: 40 },
     { lib: 'Exercices types de programmation : lis-en au moins 6', cours: '22-exos-types-code', min: 50 },
-    { lib: 'Exercices de code (DP, trading)', code: 2, lien: '#code', min: 40 },
+    { lib: 'Code : parcours prioritaire, exercices 1 à 9 (corrigé lu, puis refait de mémoire)', prio: [0, 9], lien: '#code', min: 70 },
     { lib: 'Questions de probabilités', cats: ['proba'], n: 8, lien: '#session/cat-proba', min: 50 },
     { lib: 'Leçon « Construire et valider un signal »', cours: '51-recherche-signal', min: 35 },
     { lib: 'Questions d’intuition financière', cats: ['finance'], n: 5, lien: '#session/cat-finance', min: 35 },
@@ -80,10 +80,11 @@ const PLAN_EXPRESS = {
     { lib: 'Écrire tes réponses perso dans « Ma fiche » (mots-clés, chiffres)', mafiche: 6, lien: '#mafiche', min: 30 },
     { lib: 'Les dire à voix haute : présentation, motivation, questions à poser', cats: ['perso'], n: 4, lien: '#session/cat-perso', min: 30 },
     { lib: 'Questions rapportées (deuxième passage)', rapportees: 10, lien: '#session/rapportees', min: 60 },
-    { lib: 'Questions de statistiques et régression', cats: ['stats'], n: 6, lien: '#session/cat-stats', min: 45 },
     { lib: 'Exercices types : probabilités (relis les méthodes)', cours: '13-exos-types-probas', min: 30 },
     { lib: 'Exercices types : statistiques et régression', cours: '34-exos-types-stats', min: 30 },
-    { lib: 'Un exercice de code, chronométré, à voix haute', code: 1, lien: '#code', min: 30 },
+    { lib: 'Code : parcours prioritaire, exercices 1 à 9 (si pas faits hier)', prio: [0, 9], lien: '#code', min: 60 },
+    { lib: 'Code : parcours prioritaire, exercices 10 à 18, à voix haute', prio: [9, 18], lien: '#code', min: 70 },
+    { lib: 'Gabarits à trous : retaper de mémoire au moins 8 gabarits sans faute', gabarits: 8, lien: '#gabarits', min: 30 },
     { lib: 'Lire l’antisèche, puis te coucher tôt', cours: '90-antiseche', min: 15 }] },
 };
 function planExpressActif(k) {
@@ -105,6 +106,8 @@ function avancementTache(t, j) {
   if (t.mafiche) { const n = D.questions.filter(q => q.categorie === 'perso' && (E.notes[q.id] || '').trim()).length; return { fait: n >= t.mafiche, txt: Math.min(n, t.mafiche) + ' / ' + t.mafiche }; }
   if (t.diag) { const n = j.qcm || 0; return { fait: n >= t.diag, txt: Math.min(n, t.diag) + ' / ' + t.diag, lien: typeof diagnosticExpress === 'function' ? lienSel(diagnosticExpress()) : '#qcm' }; }
   if (t.qcm) { const n = j.qcm || 0; return { fait: n >= t.qcm, txt: Math.min(n, t.qcm) + ' / ' + t.qcm }; }
+  if (t.gabarits) { const n = Object.values(E.gabarits || {}).filter(x => x.parfait).length; return { fait: n >= t.gabarits, txt: Math.min(n, t.gabarits) + ' / ' + t.gabarits }; }
+  if (t.prio) { const ids = (typeof PARCOURS_PRIO !== 'undefined' ? PARCOURS_PRIO : []).slice(t.prio[0], t.prio[1]); const n = ids.filter(i => E.code[i] && (E.code[i].reussi || E.code[i].solutionVue)).length; return { fait: ids.length > 0 && n >= ids.length, txt: n + ' / ' + ids.length }; }
   if (t.code) return { fait: j.code >= t.code, txt: Math.min(j.code, t.code) + ' / ' + t.code };
   if (t.fiches) return { fait: j.fiches >= t.fiches, txt: Math.min(j.fiches, t.fiches) + ' / ' + t.fiches };
   if (t.calcul) return { fait: j.calcul >= t.calcul, txt: Math.min(j.calcul, t.calcul) + ' / ' + t.calcul };
