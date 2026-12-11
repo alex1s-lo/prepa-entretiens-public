@@ -44,7 +44,8 @@ const PLAN = {
     { lib: 'Revoir les questions ratées', dues: true, lien: '#session/dues' },
     { lib: 'Parcours et motivation', cats: ['perso'], n: 4, lien: '#session/cat-perso' }] },
   1: { titre: 'Consolider, sans s’épuiser', taches: [
-    { lib: 'Lire l’antisèche', cours: '90-antiseche' },
+    { lib: 'Lire la page « Juste avant » (méthode, chiffres, questions rapportées en flash)', avant: 1, lien: '#avant' },
+    { lib: 'Lire l’antisèche complète', cours: '90-antiseche' },
     { lib: 'Questions rapportées (dernier passage)', rapportees: 10, lien: '#session/rapportees' },
     { lib: 'QCM', qcm: 20, lien: '#qcm/erreurs' },
     { lib: 'Revoir les questions ratées', dues: true, lien: '#session/dues' },
@@ -53,7 +54,7 @@ const PLAN = {
   0: { titre: 'Jour J : s’échauffer 20 minutes', taches: [
     { lib: 'Échauffement : 5 questions faciles', echauffement: 5, lien: '#session/echauffement' },
     { lib: 'Calcul mental (une série)', calcul: 1, lien: '#calcul' },
-    { lib: 'Relire l’antisèche et la check-list Teams', cours: '90-antiseche' }] },
+    { lib: 'Page « Juste avant » : méthode, chiffres, flash des questions rapportées, check-list Teams', avant: 1, lien: '#avant' }] },
 };
 // Plan de rattrapage : pour qui commence (ou reprend) à trois jours ou moins de l'entretien. Chaque journée se suffit à
 // elle-même et va droit à ce qui tombe le plus (questions rapportées, régression, code), avec une durée par tâche.
@@ -85,7 +86,7 @@ const PLAN_EXPRESS = {
     { lib: 'Code : parcours prioritaire, exercices 1 à 9 (si pas faits hier)', prio: [0, 9], lien: '#code', min: 60 },
     { lib: 'Code : parcours prioritaire, exercices 10 à 18, à voix haute', prio: [9, 18], lien: '#code', min: 70 },
     { lib: 'Gabarits à trous : retaper de mémoire au moins 8 gabarits sans faute', gabarits: 8, lien: '#gabarits', min: 30 },
-    { lib: 'Lire l’antisèche, puis te coucher tôt', cours: '90-antiseche', min: 15 }] },
+    { lib: 'Lire la page « Juste avant », puis te coucher tôt', avant: 1, lien: '#avant', min: 15 }] },
 };
 function planExpressActif(k) {
   if (k === null || k < 1 || k > 3) return false;
@@ -99,6 +100,7 @@ function planDuJour(k) {
   return PLAN[Math.min(k, 7)];
 }
 function avancementTache(t, j) {
+  if (t.avant) return { fait: !!j.avant, txt: j.avant ? 'lu' : '' };
   if (t.cours) { const lu = E.cours[t.cours] && E.cours[t.cours].lu; return { fait: !!lu, txt: lu ? 'lu' : '', lien: '#lecon/' + t.cours }; }
   if (t.cats) { const n = t.cats.reduce((s, c) => s + (j.questions[c] || 0), 0); return { fait: n >= t.n, txt: Math.min(n, t.n) + ' / ' + t.n }; }
   if (t.rapportees) { const n = j.rapportees || 0; return { fait: n >= t.rapportees, txt: Math.min(n, t.rapportees) + ' / ' + t.rapportees }; }
@@ -130,7 +132,10 @@ VUES.accueil = main => {
   const rapportees = D.questions.filter(q => q.rapportee);
   const duJour = (() => { const pool = rapportees.filter(q => !etatQ(q.id)); const l = pool.length ? pool : rapportees; return l.length ? l[Math.floor(maintenant() / JOUR) % l.length] : null; })();
   const dues = questionsDues().length;
-  main.innerHTML = `
+  main.innerHTML = `${k !== null && k >= 0 && k <= 1 ? `
+    <a class="carte bandeau-avant" href="#avant"><b>${k === 0 ? 'C’est aujourd’hui.' : 'C’est demain.'} Lis la page « Juste avant » (15 min)</b><span>Règles, méthode et phrases anglaises, les chiffres qui tombent, les questions rapportées en flash, la check-list technique. ›</span></a>` : ''}${k !== null && k < 0 ? `
+    <div class="carte teinte"><b>Ton entretien a été décalé ?</b> Indique la nouvelle date : le compte à rebours et le programme du jour se remettent à jour.
+      <div class="ligne mt"><input type="datetime-local" id="date-accueil" aria-label="Nouvelle date de l’entretien"><a class="btn petit" href="#avant">Juste avant (15 min)</a></div></div>` : ''}
     <div class="une">
       <section>
         <span class="onglet-rouge">Entretien Squarepoint · Teams · 2 heures</span>
@@ -150,6 +155,7 @@ VUES.accueil = main => {
           ${suivante ? `<a class="btn principal" href="${suivante.lien}">Continuer : ${esc(suivante.lib)}</a>` : `<a class="btn principal" href="#session/mix">Session libre (10 questions)</a>`}
           <a class="btn" href="#session/sprint" title="5 questions orales sur tes chantiers prioritaires">Sprint 15 min</a>
           <a class="btn" href="#blanc">Entretien blanc</a>
+          <a class="btn" href="#avant" title="La page à relire dans l’heure qui précède l’entretien">Juste avant (15 min)</a>
           ${dues ? `<a class="btn" href="#session/dues">${pluriel(dues, 'question')} à revoir</a>` : ''}
         </div>
       </section>
@@ -166,6 +172,10 @@ VUES.accueil = main => {
     ${duJour ? `<h2>Question rapportée du jour</h2><a class="carte" href="#q/${duJour.id}" style="display:block;text-decoration:none;color:inherit"><span class="puce rouge">Rapportée chez Squarepoint</span> <span class="puce">${esc(CATS[duJour.categorie].nom)}</span><div class="mt">${md(duJour.question)}</div><span class="faible">${esc(duJour.source)}</span></a>` : ''}
     <h2>La semaine</h2>
     <div class="jours">${[7, 6, 5, 4, 3, 2, 1, 0].map(n => { const d = t ? new Date(t - n * JOUR) : null; const p = planExpressActif(k) && PLAN_EXPRESS[n] ? PLAN_EXPRESS[n] : PLAN[n]; return `<div class="jour ${k === n ? 'aujourdhui' : k !== null && n > k ? 'passe' : ''}"><b>J−${n}${d ? ' · ' + d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) : ''}</b>${esc(p.titre)}</div>`; }).join('')}</div>`;
+  main.onchange = e => {
+    if (e.target.id !== 'date-accueil' || !e.target.value) return;
+    E.reglages.entretien = new Date(e.target.value).toISOString(); sauver(); toast('Date enregistrée.'); router();
+  };
   main.onclick = e => {
     const b = e.target.closest('[data-a="express"]'); if (!b) return;
     E.reglages.express = !planExpressActif(joursAvant()); sauver(); router();

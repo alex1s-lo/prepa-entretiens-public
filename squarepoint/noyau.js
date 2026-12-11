@@ -262,12 +262,12 @@ function lireAVoixHaute(texte, langue = 'en-GB') {
 const VUES = {};
 let quitter = null;
 const MENU = [
-  ['accueil', 'Aujourd’hui', '◎'], ['entretien', 'L’entretien', '▤'], ['entrainer', 'S’entraîner à l’oral', '?'], ['questions', 'Banque de questions', '☰'],
+  ['accueil', 'Aujourd’hui', '◎'], ['avant', 'Juste avant (15 min)', '⚑'], ['entretien', 'L’entretien', '▤'], ['entrainer', 'S’entraîner à l’oral', '?'], ['questions', 'Banque de questions', '☰'],
   ['qcm', 'QCM', '✓'], ['code', 'Code en direct', '⌨'], ['blanc', 'Entretien blanc', '◷'], ['cours', 'Cours', '❖'], ['exostypes', 'Exercices types', '★'], ['lexique', 'Lexique', 'Aa'], ['fiches', 'Fiches', '❏'],
   ['calcul', 'Calcul mental', '±'], ['progres', 'Progrès', '↗'], ['bilan', 'Bilan et priorités', '◈'], ['mafiche', 'Ma fiche', '✎'], ['claude', 'Oral avec Claude', '☏'], ['reglages', 'Réglages', '⚙'],
 ];
 const ONGLETS = [['accueil', 'Accueil', '◎'], ['entrainer', 'Oral', '?'], ['qcm', 'QCM', '✓'], ['code', 'Code', '⌨'], ['plus', 'Plus', '⋯']];
-const RUBRIQUE = { accueil: 'accueil', entretien: 'entretien', entrainer: 'entrainer', session: 'entrainer', q: 'questions', questions: 'questions',
+const RUBRIQUE = { accueil: 'accueil', avant: 'avant', entretien: 'entretien', entrainer: 'entrainer', session: 'entrainer', q: 'questions', questions: 'questions',
   qcm: 'qcm', code: 'code', exercice: 'code', blanc: 'blanc', cours: 'cours', lecon: 'cours', lexique: 'lexique', fiches: 'fiches', calcul: 'calcul', progres: 'progres', bilan: 'bilan', mafiche: 'mafiche', exostypes: 'exostypes', gabarits: 'code', gabarit: 'code',
   claude: 'claude', reglages: 'reglages', plus: 'plus' };
 const ONGLET_DE = { accueil: 'accueil', entrainer: 'entrainer', questions: 'entrainer', qcm: 'qcm', code: 'code' };
