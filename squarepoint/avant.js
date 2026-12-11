@@ -69,7 +69,7 @@ VUES.avant = main => {
       <ul class="check-avant">${CHECK_AVANT.map((t, i) => `<li><label><input type="checkbox" data-c="${i}" ${E.avant.coches[i] ? 'checked' : ''}> <span>${esc(t)}</span></label></li>`).join('')}</ul>
       <button class="btn petit" data-a="decocher-avant">Tout décocher</button>
       <p class="mt"><b>Tu es prêt.</b> Pendant l’entretien : parler, structurer, vérifier. Après : note les questions posées, elles serviront pour la suite.</p>
-      <p class="faible">La version complète de toutes les formules est dans l’<a href="#lecon/90-antiseche">antisèche finale</a>.</p>
+      <p class="faible">Toutes les formules : <a href="#lecon/90-antiseche">antisèche finale</a>. Les calculs complets, en LaTeX : <a href="#lecon/92-demonstrations">démonstrations à savoir refaire</a>.</p>
     </section>
   </div>`;
 
