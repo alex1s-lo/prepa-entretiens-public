@@ -1,0 +1,348 @@
+/* Mise en page des leçons, partagée par l'appli PC et l'appli téléphone : la même que les cours de prepa-entretiens
+   (façon polycopié de classe préparatoire). Police Computer Modern de KaTeX (déjà embarquée hors ligne), texte justifié,
+   en-tête avec grand numéro de chapitre, sommaire à points de conduite, sections numérotées, blocs numérotés avec un
+   onglet de couleur par nature (définition en bleu, problème en rose, « à retenir » en orange, méthode en vert),
+   démonstrations encadrées et repliables, exercices à bandeau. */
+:root {
+  --poly-police: KaTeX_Main, "Latin Modern Roman", "CMU Serif", "Computer Modern", Georgia, "Times New Roman", serif;
+  --def: #3f4fc4; --def-doux: #e9ebfb; --def-fond: #f3f4fd;
+  --prop: #b8365a; --prop-doux: #fbe6ec; --prop-fond: #fdf3f6;
+  --thm: #9a4a0c; --thm-doux: #fde9d6; --thm-fond: #fff6ec;
+  --meth: #2c7a3b; --meth-doux: #e3f2e5; --meth-fond: #f3faf4;
+  --att: #b42318;
+  --exo: #5b6270; --exo-doux: #eef0f3;
+  --dem: #8b929e;
+  --teinte: 14%; --ombre-bloc: 0 3px 10px -2px rgba(183, 90, 16, .25);
+}
+:root[data-theme="dark"] {
+  --def: #aab3dc; --def-doux: #1e2333; --def-fond: #181c26;
+  --prop: #d3a7b5; --prop-doux: #2a1f25; --prop-fond: #1f1a1e;
+  --thm: #d4b392; --thm-doux: #28221c; --thm-fond: #1c1a17;
+  --meth: #a5c9ab; --meth-doux: #1d2620; --meth-fond: #171d19;
+  --att: #d9a39c; --exo: #a3abb8; --exo-doux: #1c2027; --dem: #474e59;
+  --teinte: 5%; --ombre-bloc: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --def: #aab3dc; --def-doux: #1e2333; --def-fond: #181c26;
+    --prop: #d3a7b5; --prop-doux: #2a1f25; --prop-fond: #1f1a1e;
+    --thm: #d4b392; --thm-doux: #28221c; --thm-fond: #1c1a17;
+    --meth: #a5c9ab; --meth-doux: #1d2620; --meth-fond: #171d19;
+    --att: #d9a39c; --exo: #a3abb8; --exo-doux: #1c2027; --dem: #474e59;
+    --teinte: 5%; --ombre-bloc: none;
+  }
+}
+
+/* --- Cadre : sommaire latéral (grand écran) et article ------------------------------------------------------------ */
+.cours-cadre { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; }
+.cours-toc { position: sticky; top: 24px; font-size: .84rem; max-height: calc(100vh - 48px); overflow: auto; padding-right: 4px; }
+.cours-toc .toc-titre { font-size: .8125rem; font-weight: 650; color: var(--texte-doux); margin: 14px 0 4px; }
+.cours-toc ol { padding-left: 0; list-style: none; margin: 8px 0 16px; border-left: 1px solid var(--bord); counter-reset: toc; }
+.cours-toc li { margin: 0; counter-increment: toc; }
+.cours-toc li a { display: block; padding: 5px 0 5px 14px; margin-left: -1px; border-left: 2px solid transparent; color: var(--texte-doux); text-decoration: none; line-height: 1.4; }
+.cours-toc li a::before { content: counter(toc) ". "; color: var(--texte-faible); font-variant-numeric: tabular-nums; }
+.cours-toc a { color: var(--texte-doux); text-decoration: none; }
+.cours-toc a:hover { color: var(--texte); }
+.cours-toc li a:hover { border-left-color: var(--bord-fort); }
+@media (max-width: 1100px) { .cours-cadre { display: block; } .cours-toc { display: none; } }
+
+.cours-article {
+  min-width: 0; max-width: 46rem; font-family: var(--poly-police); font-size: 1.1875rem; line-height: 1.6; color: var(--texte);
+  text-align: justify; hyphens: auto; -webkit-hyphens: auto; counter-reset: section;
+}
+.cours-article p, .cours-article li { text-wrap: pretty; }
+.cours-article .katex { font-size: 1.02em; }
+.cours-article .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0 6px; margin: .6em 0; }
+.cours-article h1, .cours-article h2, .cours-article h3, .cours-article h4 { font-family: var(--poly-police); letter-spacing: 0; text-align: left; hyphens: manual; color: var(--texte); }
+.cours-article b, .cours-article strong { font-weight: 700; }
+.cours-article ul { list-style: none; padding-left: 1.6em; }
+.cours-article ul > li { position: relative; margin: .25em 0; }
+.cours-article ul > li::before { content: "—"; position: absolute; left: -1.5em; color: var(--texte-doux); }
+.cours-article ol { padding-left: 1.6em; }
+.cours-article ol > li { margin: .25em 0; }
+.cours-article ol > li::marker { font-weight: 700; color: var(--texte); }
+.cours-article a { color: var(--accent); }
+/* Ce qui reste en police d'interface : boutons, champs, code, tableaux, animations, fiches */
+.cours-article button, .cours-article input, .cours-article select, .cours-article .etiquette, .cours-article .anim,
+.cours-article .exo-reponse, .cours-article .exo-bilan, .cours-article .fiche-inline > summary, .cours-article .fin-chapitre,
+.cours-article code, .cours-article pre, .cours-article .tableau, .cours-article table { font-family: var(--police); text-align: left; hyphens: manual; }
+.cours-article code, .cours-article pre { font-family: var(--mono); }
+.cours-article pre { font-size: .8em; line-height: 1.5; text-align: left; }
+.cours-article code { font-size: .82em; }
+.cours-article table { font-size: .9rem; line-height: 1.45; }
+.cours-article .tableau, .cours-article table { margin: 1em 0; }
+
+/* --- Page d'ouverture : partie, titre, grand numéro, chapeau, sommaire à points de conduite ---------------------- */
+.tete-chapitre { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 8px 0 18px; padding-bottom: 18px; }
+.tete-partie { hyphens: manual; -webkit-hyphens: manual; text-align: left; font-family: var(--police); font-size: .8125rem; font-weight: 600; color: var(--texte-faible); margin: 0 0 10px; }
+.cours-article .tete-chapitre h1 { font-size: 2.5rem; font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; }
+.tete-numero { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; color: var(--texte); }
+.tete-numero span { font-family: var(--poly-police); font-size: 1.6rem; margin-bottom: 4px; }
+.tete-numero b { font-family: "Helvetica Neue", Helvetica, Arial, var(--police); font-size: 6.5rem; font-weight: 600; letter-spacing: -.04em; line-height: .85; }
+.cours-article .chapo { font-style: italic; font-size: 1.125rem; color: var(--texte-doux); margin: 0 0 26px; text-align: left; line-height: 1.6; }
+.sommaire-chapitre { margin: 0 0 40px; text-align: left; }
+.sommaire-titre { font-weight: 700; font-size: 1.125rem; margin: 0; padding-bottom: 4px; border-bottom: 1px solid var(--texte); }
+.sommaire-chapitre ol { list-style: none; margin: 0; padding: 8px 0 10px; border-bottom: 1px solid var(--texte); }
+.sommaire-chapitre li { margin: 0; }
+.sommaire-chapitre li::marker { content: ""; }
+.sommaire-chapitre a { display: flex; align-items: baseline; gap: 8px; padding: 3px 0 3px 1.2em; color: var(--texte); text-decoration: none; font-size: 1rem; }
+.sommaire-chapitre a::after { content: ""; flex: 1; order: 3; border-bottom: 1.5px dotted var(--texte-faible); transform: translateY(-4px); min-width: 2em; }
+.sommaire-chapitre a:hover { color: var(--accent); }
+.sommaire-num { min-width: 1.2em; font-weight: 700; }
+.sommaire-num::after { content: "."; }
+.sommaire-texte { order: 2; }
+
+/* --- Sections numérotées « 1. », sous-sections « 1.1. » ------------------------------------------------------------ */
+.cours-article .section-cours {
+  counter-increment: section; counter-reset: soussection; font-size: 1.6rem; font-weight: 700; margin: 2.2em 0 .7em;
+  line-height: 1.25; scroll-margin-top: 70px; text-wrap: balance;
+}
+.cours-article .section-cours::before { content: counter(section) ". "; }
+.cours-article > h3 { counter-increment: soussection; font-size: 1.3rem; font-weight: 700; margin: 1.6em 0 .6em 1em; line-height: 1.3; }
+.cours-article > h3::before { content: counter(section) "." counter(soussection) ". "; }
+
+/* --- Blocs : principe commun ---------------------------------------------------------------------------------------- */
+.cours-article .bloc { position: relative; border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 34px 0 26px; }
+.cours-article .bloc > :last-child { margin-bottom: 0; }
+.cours-article .bloc-titre-cours {
+  display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-family: var(--poly-police); font-size: 1.0625rem;
+  font-weight: 700; color: inherit; margin: 0; text-align: left;
+}
+.cours-article .bloc-titre-cours .libelle-bloc { font-weight: 700; }
+.cours-article .bloc-titre-cours .titre-bloc { color: inherit; }
+.cours-article .bloc-numerote .titre-bloc::before { content: "("; }
+.cours-article .bloc-numerote .titre-bloc::after { content: ")"; }
+
+/* Définition, problème : onglet posé sur le bord haut, fond dégradé, filet à gauche */
+.cours-article .bloc-definition, .cours-article .bloc-propriete {
+  --c: var(--def); --c-doux: var(--def-doux); --c-fond: var(--def-fond);
+  border-left: 4px solid color-mix(in srgb, var(--c) 55%, transparent);
+  background: linear-gradient(90deg, var(--c-fond), color-mix(in srgb, var(--c-fond) 30%, transparent) 85%);
+  padding: 0 20px 16px 18px;
+}
+.cours-article .bloc-propriete { --c: var(--prop); --c-doux: var(--prop-doux); --c-fond: var(--prop-fond); }
+.cours-article .bloc-definition > .bloc-titre-cours, .cours-article .bloc-propriete > .bloc-titre-cours {
+  display: inline-flex; color: var(--c); background: var(--c-doux); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  border-radius: 7px; padding: 3px 12px; margin: -16px 0 10px -26px; box-shadow: 0 1px 2px rgba(16, 24, 40, .08); max-width: calc(100% + 26px);
+}
+
+/* À retenir (comme un théorème) : encadré arrondi, bandeau de titre, ombre portée */
+.cours-article .bloc-theoreme {
+  border: 1px solid color-mix(in srgb, var(--thm) 45%, transparent); border-radius: 12px; background: var(--thm-fond);
+  box-shadow: var(--ombre-bloc); padding: 0 22px 18px; overflow: hidden;
+}
+.cours-article .bloc-theoreme > .bloc-titre-cours {
+  color: var(--thm); background: var(--thm-doux); margin: 0 -22px 14px; padding: 10px 22px;
+  border-bottom: 1px solid color-mix(in srgb, var(--thm) 30%, transparent);
+}
+
+/* Méthode, attention, piège : cadre complet et étiquette centrée sur le bord haut */
+.cours-article .bloc-methode, .cours-article .bloc-attention {
+  --c: var(--meth);
+  border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent); border-radius: 3px; padding: 0 20px 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) var(--teinte), var(--surface)), var(--surface) 92%);
+  box-shadow: 0 4px 6px -4px rgba(16, 24, 40, .25);
+}
+.cours-article .bloc-attention { --c: var(--att); box-shadow: none; background: var(--surface); }
+.cours-article .bloc-methode > .bloc-titre-cours, .cours-article .bloc-attention > .bloc-titre-cours {
+  display: flex; justify-content: center; width: fit-content; max-width: 92%; margin: -15px auto 10px; padding: 2px 16px; text-align: center;
+  color: var(--c); background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 7px;
+}
+.cours-article .bloc-methode > .bloc-titre-cours .libelle-bloc:not(:last-child)::after,
+.cours-article .bloc-attention > .bloc-titre-cours .libelle-bloc:not(:last-child)::after { content: " :"; }
+
+/* Démonstration : repliée par défaut, titre sur le filet du haut, filet épais à gauche */
+.cours-article .bloc-preuve {
+  border-top: 1px solid var(--dem); border-left: 5px solid var(--dem); padding: 0 18px 12px 18px;
+  box-shadow: 3px 3px 6px -3px rgba(16, 24, 40, .25); background: none; margin-top: 30px;
+}
+.cours-article .bloc-preuve > summary.bloc-titre-cours {
+  display: inline-flex; margin: -.85em 0 8px -4px; padding: 0 8px; background: var(--fond); color: var(--texte); cursor: pointer;
+  border-bottom: 1px solid var(--texte); list-style: none;
+}
+.cours-article .bloc-preuve > summary::-webkit-details-marker { display: none; }
+.cours-article .bloc-preuve > summary .libelle-bloc::before { content: "▸ "; font-family: var(--police); color: var(--texte-doux); }
+.cours-article .bloc-preuve[open] > summary .libelle-bloc::before { content: "▾ "; }
+.cours-article .bloc-preuve .facultatif { font-family: var(--police); font-weight: 500; font-size: .75rem; color: var(--texte-faible); }
+.cours-article .bloc-preuve[open] .facultatif { display: none; }
+.cours-article .bloc-preuve:not([open]) { padding-bottom: 4px; }
+.cours-article .fin-preuve { text-align: right; color: var(--texte-doux); margin: 2px 0 0; }
+
+/* Exercice : encadré gris arrondi avec bandeau et statut */
+.cours-article .bloc-exercice {
+  border: 1px solid var(--bord-fort); border-radius: 10px; background: var(--surface); padding: 0 20px 16px; overflow: hidden;
+  box-shadow: 0 2px 6px -2px rgba(16, 24, 40, .15);
+}
+.cours-article .bloc-exercice > .bloc-titre-cours {
+  color: var(--exo); background: var(--exo-doux); margin: 0 -20px 14px; padding: 9px 20px; border-bottom: 1px solid var(--bord); align-items: center;
+}
+.cours-article .bloc-exercice .etiquette { margin-left: auto; }
+.cours-article .solution-ex { margin-top: 12px; }
+.cours-article .solution-ex > summary { color: var(--accent); cursor: pointer; font-family: var(--police); font-weight: 600; font-size: .95rem; }
+
+/* Exemple, intuition, remarque, code : intertitre en gras dans le texte, filet léger à gauche */
+.cours-article .bloc-exemple, .cours-article .bloc-intuition { margin: 22px 0; padding-left: 16px; border-left: 2px solid var(--bord-fort); }
+.cours-article .bloc-exemple > .bloc-titre-cours, .cours-article .bloc-intuition > .bloc-titre-cours { margin-bottom: 4px; }
+.cours-article .bloc-intuition > .bloc-titre-cours .libelle-bloc { font-style: italic; }
+.cours-article .bloc-intuition { border-left-style: dotted; }
+
+/* Étiquettes */
+.cours-article .etiquette, .cours-liste .etiquette {
+  display: inline-flex; align-items: center; font-family: var(--police); font-size: .72rem; font-weight: 600; padding: 1px 8px; border-radius: 99px;
+  background: var(--surface-2); color: var(--texte-doux); border: 1px solid var(--bord); white-space: nowrap; line-height: 1.6;
+}
+.etiquette.succes { background: var(--succes-doux); color: var(--succes); border-color: color-mix(in srgb, var(--succes) 25%, transparent); }
+.etiquette.alerte { background: var(--alerte-doux); color: var(--alerte); border-color: color-mix(in srgb, var(--alerte) 25%, transparent); }
+
+/* Fin de chapitre */
+.cours-article .fin-chapitre { margin-top: 40px; padding: 20px 22px; border: 1px solid var(--bord); border-radius: 12px; background: var(--surface); font-size: 1rem; line-height: 1.55; }
+.cours-article .fin-chapitre h2 { font-family: var(--police); font-size: 1.15rem; margin: 0 0 8px; }
+
+/* --- Sommaire des cours ----------------------------------------------------------------------------------------- */
+.cours-liste .progression-cours { display: flex; align-items: center; gap: 14px; max-width: 420px; margin: 0 0 8px; }
+.cours-liste .progression-cours .barre { flex: 1; }
+.cours-liste .partie-cours {
+  font-family: var(--police); font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-faible);
+  margin: 32px 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--bord);
+}
+.cours-liste ol.toc-cours { list-style: none; padding: 0; margin: 0; }
+.cours-liste .toc-cours li { margin: 0; border-bottom: 1px solid var(--bord); }
+.cours-liste .ligne-toc { display: flex; align-items: flex-start; gap: 14px; padding: 14px 4px; text-decoration: none; color: var(--texte); }
+.cours-liste .ligne-toc:hover .toc-titre { color: var(--accent); }
+.cours-liste .toc-num { flex: none; font-family: var(--poly-police); font-size: 1.6rem; line-height: 1.1; min-width: 1.6em; color: var(--texte-faible); font-variant-numeric: tabular-nums; }
+.cours-liste .ligne-toc.lu .toc-num { color: var(--succes); }
+.cours-liste .toc-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cours-liste .toc-titre { font-family: var(--poly-police); font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+.cours-liste .toc-resume { font-size: .84rem; color: var(--texte-doux); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.cours-liste .toc-meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: .75rem; color: var(--texte-faible); white-space: nowrap; }
+
+/* Fin de chapitre, chapitres précédent / suivant, retour */
+.cours-article .fin-chapitre .fin-titre { font-weight: 700; font-size: 1.05rem; margin: 0 0 6px; }
+.cours-article .fin-chapitre p:last-child { margin-bottom: 0; }
+.cours-article .nav-chapitres { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0 8px; font-family: var(--police); text-align: left; }
+.cours-article .nav-chapitres a { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border: 1px solid var(--bord); border-radius: 10px; background: var(--surface); text-decoration: none; color: var(--texte); }
+.cours-article .nav-chapitres a:hover { border-color: var(--bord-fort); }
+.cours-article .nav-chapitres a span { font-size: .78rem; color: var(--texte-faible); }
+.cours-article .nav-chapitres a strong { font-family: var(--poly-police); font-size: 1.05rem; }
+.cours-article .nav-chapitres .suivant { grid-column: 2; text-align: right; align-items: flex-end; }
+.cours-toc .toc-retour { display: inline-block; font-weight: 600; margin-bottom: 6px; }
+.cours-article .exo-bilan { margin: -20px 0 30px; }
+.cours-article .fiche-inline { margin: 10px 0; }
+
+/* En-tête du sommaire des cours */
+.tete-liste h1 { font-family: var(--poly-police); font-size: 2.5rem; font-weight: 400; margin: 8px 0 10px; }
+.tete-liste .chapo, .chapo-liste { font-family: var(--poly-police); font-style: italic; font-size: 1.1rem; color: var(--texte-doux); line-height: 1.6; max-width: 46rem; margin: 0 0 18px; }
+.cours-liste { max-width: 52rem; }
+.cours-liste .progression-cours .legende { font-size: .82rem; color: var(--texte-doux); white-space: nowrap; }
+
+/* Méthodes clés : la synthèse de fin de chapitre, encadré double à bandeau, une carte numérotée par démarche */
+.cours-article .bloc-cles {
+  border: 3px double color-mix(in srgb, var(--meth) 70%, transparent); border-radius: 14px; background: var(--meth-fond);
+  padding: 0 22px 20px; overflow: hidden; box-shadow: 0 4px 14px -6px rgba(16, 24, 40, .25);
+}
+.cours-article .bloc-cles > .bloc-titre-cours {
+  color: var(--meth); background: var(--meth-doux); margin: 0 -22px 16px; padding: 12px 22px; font-size: 1.15rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--meth) 35%, transparent);
+}
+.cours-article .cles-intro { font-style: italic; color: var(--texte-doux); }
+.cours-article ol.cles-liste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: none; }
+.cours-article ol.cles-liste > li.methode-cle { margin: 0; padding: 14px 16px 12px; background: var(--surface); border: 1px solid var(--bord); border-radius: 10px; }
+.cours-article ol.cles-liste > li.methode-cle::marker { content: ""; }
+.cours-article .cle-tete { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; text-align: left; hyphens: manual; }
+.cours-article .cle-num {
+  flex: none; font-family: var(--police); font-size: .78rem; font-weight: 700; color: var(--surface); background: var(--meth);
+  border-radius: 6px; padding: 1px 7px; transform: translateY(-2px);
+}
+.cours-article .cle-titre { font-weight: 700; font-size: 1.08rem; line-height: 1.35; }
+.cours-article .cle-corps > :first-child { margin-top: 4px; }
+.cours-article .cle-corps > :last-child { margin-bottom: 0; }
+.cours-article .cle-corps pre { margin: 8px 0; }
+.cours-article .methodes-chapitre a { color: var(--texte); text-decoration: none; }
+.cours-article .methodes-chapitre a:hover { color: var(--accent); }
+.lien-methodes { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 18px; padding: 14px 16px; border: 3px double color-mix(in srgb, var(--meth) 70%, transparent);
+  border-radius: 12px; background: var(--meth-fond); color: var(--texte); text-decoration: none; }
+.lien-methodes strong { font-family: var(--poly-police); font-size: 1.1rem; color: var(--meth); }
+.lien-methodes span { font-size: .85rem; color: var(--texte-doux); }
+
+/* Ce qu'affiche un exemple de code (bloc ```sortie, produit par « python -m entrainement sorties ») */
+pre.sortie { position: relative; margin-top: -4px; padding-top: 26px; background: var(--surface); border: 1px dashed var(--bord-fort);
+  border-left: 3px solid var(--succes); border-radius: 8px; color: var(--texte); overflow-x: auto; }
+pre.sortie::before { content: "Résultat affiché"; position: absolute; top: 5px; left: 12px; font-family: var(--police); font-size: .7rem;
+  font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--succes); }
+
+/* Lexique : termes touchables et bulle de définition (leçons, QCM, fiches) */
+.terme { border-bottom: 1.5px dotted var(--accent); cursor: help; color: inherit; border-radius: 2px; }
+.terme:hover, .terme:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
+#bulle-terme {
+  position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 150%); z-index: 1000;
+  width: min(560px, calc(100vw - 24px)); max-height: 60vh; overflow: auto; background: var(--surface); color: var(--texte);
+  border: 1px solid var(--bord-fort); border-radius: 14px; box-shadow: 0 12px 40px -8px rgba(16, 24, 40, .45); padding: 12px 16px 14px;
+  transition: transform .18s ease; font-family: var(--police); font-size: .95rem; line-height: 1.5; text-align: left;
+}
+#bulle-terme.ouverte { transform: translate(-50%, 0); }
+#bulle-terme .bulle-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+#bulle-terme .bulle-tete strong { font-size: 1.05rem; color: var(--accent); }
+#bulle-terme .bulle-fermer { border: 0; background: var(--surface-2); color: var(--texte); width: 30px; height: 30px; border-radius: 99px; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+#bulle-terme .bulle-corps p { margin: .4em 0; }
+#bulle-terme .bulle-lexique { display: inline-block; margin-top: 6px; font-size: .85rem; color: var(--accent); }
+.lexique { max-width: 46rem; }
+.lexique-recherche { width: 100%; padding: 10px 12px; font-size: 1rem; border: 1px solid var(--bord-fort); border-radius: 10px; background: var(--surface); color: var(--texte); margin: 4px 0 6px; }
+.lexique-compte { font-size: .82rem; color: var(--texte-faible); margin: 0 0 10px; }
+.lexique-def { border-bottom: 1px solid var(--bord); padding: 10px 0 12px; }
+.lexique-def h3 { margin: 0 0 4px; font-family: var(--poly-police); font-size: 1.12rem; }
+.lexique-def p { margin: .3em 0; line-height: 1.55; }
+
+/* Consultation libre (fiches et QCM par chapitre) */
+.consult { max-width: 46rem; }
+.consult-intro { color: var(--texte-doux); margin: 0 0 12px; }
+.consult-saut { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 6px; font-family: var(--police); font-size: .92rem; }
+.consult-tout { border: 1px solid var(--bord-fort); background: var(--surface); color: var(--texte); border-radius: 99px; padding: 4px 12px; font: inherit; cursor: pointer; }
+.consult-n { font-weight: 400; color: var(--texte-faible); font-size: .8em; }
+.consult-vide { color: var(--texte-faible); }
+.consult-item { border: 1px solid var(--bord); border-radius: 10px; background: var(--surface); margin: 8px 0; padding: 0 14px; font-family: var(--police); text-align: left; }
+.consult-item > summary { cursor: pointer; padding: 11px 0; font-weight: 600; line-height: 1.45; list-style: none; }
+.consult-item > summary::-webkit-details-marker { display: none; }
+.consult-item > summary::before { content: "▸ "; color: var(--texte-faible); }
+.consult-item[open] > summary::before { content: "▾ "; }
+.consult-num { display: inline-block; min-width: 1.6em; color: var(--texte-faible); font-weight: 700; }
+.consult-corps { padding: 0 0 12px; font-size: .97rem; line-height: 1.55; }
+.consult-corps h4 { margin: 12px 0 4px; font-size: .95rem; }
+.consult-en { margin: 6px 0 10px; }
+.consult-en > summary { cursor: pointer; color: var(--accent); font-size: .88rem; }
+.consult-options { list-style: none; padding: 0; margin: 8px 0; }
+.consult-options li { display: flex; gap: 8px; padding: 8px 10px; border-radius: 8px; margin: 5px 0; border: 1px solid var(--bord); }
+.consult-options li.juste { background: var(--succes-doux); border-color: color-mix(in srgb, var(--succes) 35%, transparent); }
+.consult-options li .pourquoi { display: block; margin-top: 4px; font-size: .88rem; color: var(--texte-doux); }
+.consult-marque { font-weight: 800; flex: none; }
+.consult-options li.juste .consult-marque { color: var(--succes); }
+.consult-options li.faux .consult-marque { color: var(--alerte); }
+.consult-chapitres { margin-top: 6px; }
+.cours-article .consult-options { padding-left: 0; }
+.cours-article .consult-options > li::before { content: none; }
+.cours-article .consult .ligne-toc { text-align: left; }
+
+@media (max-width: 760px) {
+  .cours-article { font-size: 1.0625rem; text-align: left; }
+  .tete-chapitre { gap: 12px; }
+  .cours-article .tete-chapitre h1 { font-size: 1.75rem; }
+  .tete-numero span { font-size: 1.1rem; }
+  .tete-numero b { font-size: 4rem; }
+  .cours-article .section-cours { font-size: 1.35rem; }
+  .cours-article > h3 { margin-left: 0; font-size: 1.15rem; }
+  .cours-article .bloc-definition, .cours-article .bloc-propriete { padding: 0 14px 14px 14px; }
+  .cours-article .bloc-definition > .bloc-titre-cours, .cours-article .bloc-propriete > .bloc-titre-cours { margin-left: -18px; max-width: calc(100% + 18px); }
+  .cours-article .bloc-theoreme { padding: 0 16px 14px; }
+  .cours-article .bloc-theoreme > .bloc-titre-cours { margin: 0 -16px 12px; padding: 9px 16px; }
+  .cours-article .bloc-methode, .cours-article .bloc-attention { padding: 0 14px 14px; }
+  .cours-article .bloc-exercice { padding: 0 14px 14px; }
+  .cours-article .bloc-exercice > .bloc-titre-cours { margin: 0 -14px 12px; padding: 8px 14px; }
+  .cours-article .katex-display { font-size: .9em; }
+  .cours-article .bloc-cles { padding: 0 12px 14px; }
+  .cours-article .bloc-cles > .bloc-titre-cours { margin: 0 -12px 14px; padding: 10px 12px; }
+  .cours-article ol.cles-liste > li.methode-cle { padding: 12px 12px 10px; }
+  .cours-article .nav-chapitres { grid-template-columns: 1fr; }
+  .cours-article .nav-chapitres .suivant { grid-column: 1; }
+  .tete-liste h1 { font-size: 1.9rem; }
+  .cours-liste .toc-num { font-size: 1.3rem; }
+  .cours-liste .toc-titre { font-size: 1.05rem; }
+}

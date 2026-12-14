@@ -228,6 +228,18 @@ Adresse : `https://<ton-compte>.github.io/prepa-entretiens-public/goldman/`, ins
 **généré** (`python -m goldman publier ../prepa-entretiens-public/goldman` dans l'autre dépôt) : ne pas le modifier à
 la main.
 
+### Prépa tout-en-un (dossier `prepa/`)
+
+Une cinquième appli qui **réunit tout** : la prépa générale de ce dépôt, les prépas Squarepoint et Goldman Sachs et
+l'outil QRT, dans un seul site (cours et leçons détaillées, révisions espacées, fiches, deux moteurs de QCM, code en
+direct, projets à déboguer, lexique touchable, entretiens et tests blancs, bilan). Dans **Casse-têtes**, un
+interrupteur ouvre le mode **« énigmes illustrées »** : les mêmes énigmes présentées comme dans un livre d'aventure
+(univers original, illustration dessinée pour chaque énigme, valeur en points qui baisse à chaque erreur, jetons
+d'indice cachés dans les décors, bloc-notes, tampon « Juste ! », carte de la ville, musique originale coupée par défaut).
+Adresse : `https://<ton-compte>.github.io/prepa-entretiens-public/prepa/`, installable et hors connexion. Aucune donnée
+personnelle. Le dossier est **généré** (`python -m prepa publier ../prepa-entretiens-public/prepa` dans l'autre dépôt) :
+ne pas le modifier à la main.
+
 ### Sur téléphone avec GitHub Pages
 
 Dans ce dépôt : Settings → Pages → « Deploy from a branch », branche `main`, dossier `/`. L'application est alors accessible à l'adresse `https://<ton-compte>.github.io/prepa-entretiens/`. Servie ainsi, l'application s'**installe** sur l'écran d'accueil du téléphone (menu du navigateur → « Ajouter à l'écran d'accueil ») et fonctionne **hors connexion** grâce à son service worker (`sw.js`, généré par `construire.py`). La page ne contient aucune donnée personnelle (ta progression reste dans chaque navigateur) ; mais si le dépôt est public, les fiches « Projets types » et le profil par défaut sont des exemples génériques, sans donnée personnelle. Pour passer ta progression du PC au téléphone : Réglages → Exporter, puis Importer sur le téléphone.
