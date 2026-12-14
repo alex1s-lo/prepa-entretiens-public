@@ -157,6 +157,7 @@
       '</div><div class="axe"><span>auj.</span><span></span><span></span><span></span><span></span><span></span><span>+6</span></div></div></div>';
     // Les prépas ciblées publiées à côté (dossiers frères sur GitHub Pages).
     html += '<div class="carte"><div class="entete-carte"><h2>Prépas ciblées</h2></div><ul class="liens-prepas">' +
+      '<li><a href="./prepa/">Tout-en-un</a> · toutes les prépas réunies dans un seul site, avec le mode « énigmes illustrées » des casse-têtes</li>' +
       '<li><a href="./goldman/">Goldman Sachs</a> · test HackerRank : algorithmique, débogage Django / Express / Spring Boot, QCM de maths, test blanc de 97 min</li>' +
       '<li><a href="./squarepoint/">Squarepoint</a> · entretien oral de recherche quantitative : probabilités, statistiques, code en direct</li>' +
       '<li><a href="./qrt/">QRT</a> · test en ligne : fiches, QCM, leçons et problèmes de code</li></ul></div>';
