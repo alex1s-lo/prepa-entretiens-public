@@ -226,7 +226,7 @@ VUES.code = main => {
       <ol class="mt"><li><a href="#lecon/21-python-zero">Python depuis zéro</a> : le langage, les structures, les pièges (avec exercices).</li>
       <li><a href="#lecon/20-code-direct">Coder en direct</a> : la méthode en 5 étapes et les gabarits (deux pointeurs, fenêtre, DP…).</li>
       <li><a href="#lecon/22-exos-types-code">Exercices types</a> : les exercices à savoir refaire, corrigés pas à pas.</li>
-      <li><a href="#gabarits"><b>Gabarits à trous</b></a> : les 15 bouts de code à savoir écrire de mémoire (compter, deux pointeurs, fenêtre, BFS, DP…), à retaper ligne par ligne.</li>
+      <li><a href="#gabarits"><b>Gabarits à trous</b></a> : les ${(D.gabarits || []).length} bouts de code à savoir écrire de mémoire (compter, deux pointeurs, fenêtre, BFS, DP, nettoyage pandas, pipeline scikit-learn…), à retaper ligne par ligne.</li>
       <li><a href="#qcmd/voir-21-python-zero">QCM Python</a> · <a href="#qcmd/voir-22-exos-types-code">QCM « quelle technique ? »</a> · <a href="#qcmd/voir-20-code-direct">QCM du chapitre</a>, puis les exercices ci-dessous.</li></ol></div>
     <div class="encadre methode"><span class="titre-encadre">La routine en 5 étapes (à dire à voix haute)</span><ol><li>Reformuler, demander les contraintes (taille, valeurs négatives, doublons, cas vide).</li><li>Donner un exemple à la main, puis l’idée naïve et sa complexité.</li><li>Proposer mieux (structure de données, DP, deux pointeurs…) et annoncer la complexité visée.</li><li>Coder proprement, en nommant bien, en commentant ce qu’on fait.</li><li>Tester soi-même : l’exemple, un cas limite, puis donner la complexité finale.</li></ol></div>
     <div class="filtres" id="filtres-code"><button data-f="prio">★ Parcours prioritaire</button><button data-f="sqp">Prépa Squarepoint</button><button data-f="rapportes">Rapportés chez Squarepoint</button><button data-f="qrt">Banque QRT</button><button data-f="tous">Tous</button></div>
@@ -326,7 +326,7 @@ VUES.exercice = (main, [id]) => {
 };
 
 
-/* ---------- Gabarits à trous : retaper de mémoire les lignes clés des 15 gabarits ---------- */
+/* ---------- Gabarits à trous : retaper de mémoire les lignes clés des gabarits ---------- */
 const GAB_PAR_ID = Object.fromEntries((D.gabarits || []).map(g => [g.id, g]));
 // Comparaison souple : sans espaces ni commentaire, guillemets simples ou doubles équivalents.
 const normLigne = s => String(s).replace(/#.*$/, '').replace(/\s+/g, '').replace(/"/g, "'");

@@ -28,13 +28,24 @@ function noterQcm(q, juste) {
 function maitriseQcm(liste) { return { sus: liste.filter(q => qcmStatut(q) === 'su').length, justes: liste.filter(q => etatQcm(q.id) && etatQcm(q.id).ok).length, vus: liste.filter(q => etatQcm(q.id)).length, total: liste.length }; }
 function etiquetteQcm(q) { const s = etatQcm(q.id); return !s ? ['jamais faite', ''] : !s.ok ? ['fausse', 'rouge'] : qcmDu(s) ? ['à revoir', 'orange'] : ['juste', 'vert']; }
 const texteQcm = q => (q.fr && q.fr.question) || q.question;
+// Prépa tout-en-un : les QCM rapportés viennent de Squarepoint, ou du test en ligne QRT (origine « qrt-test »).
+const TEST_QRT = q => q.origine === 'qrt-test';
+const RAPP_SP = q => q.rapportee && !TEST_QRT(q);
+const badgeRapp = (q, avant = '') => !q.rapportee ? '' : avant + (TEST_QRT(q) ? '<span class="puce rouge">Test QRT</span>' : '<span class="puce rouge">Squarepoint</span>');
+const VOIR_QRT = { stats: ['tq-10-stats-qcm', 'tq-12-estimateurs', 'tq-15-lois', 'tq-18-tests-erreurs', 'tq-20-transformations'], ml: ['tq-30-ml-qcm', 'tq-32-metriques-arbres', 'tq-35-cnn-formes', 'tq-37-reseaux'], graphes: ['tq-40-graphes', 'tq-42-graphes-algos'], notebook: ['tq-50-take-home', 'tq-55-pandas-nettoyage'] };
 const premiereLigne = t => t.replace(/```[\s\S]*?```/g, ' [code] ').split('\n').find(l => l.trim()) || '';
 
 const PARTIE1 = ['proba', 'logique', 'code'], PARTIE2 = ['stats', 'maths', 'finance'];
 const MODES_QCM = {
   jour: { nom: 'Session du jour', filtre: () => true },
   dues: { nom: 'À revoir', filtre: q => qcmDu(etatQcm(q.id)), tous: true },
-  rapportes: { nom: 'Rapportés chez Squarepoint', filtre: q => q.rapportee },
+  rapportes: { nom: 'Rapportés chez Squarepoint', filtre: RAPP_SP },
+  'qrt-tout': { nom: 'Test en ligne QRT : tout', filtre: TEST_QRT },
+  'qrt-stats': { nom: 'Test QRT : statistiques (moments, estimateurs, lois, tests, changements de variable)', filtre: q => TEST_QRT(q) && VOIR_QRT.stats.includes(q.voir) },
+  'qrt-ml': { nom: 'Test QRT : machine learning (entraînement, métriques, arbres, CNN, réseaux)', filtre: q => TEST_QRT(q) && VOIR_QRT.ml.includes(q.voir) },
+  'qrt-graphes': { nom: 'Test QRT : graphes (forêts, cycles, parcours, plus courts chemins)', filtre: q => TEST_QRT(q) && VOIR_QRT.graphes.includes(q.voir) },
+  'qrt-notebook': { nom: 'Test QRT : pandas et notebook', filtre: q => TEST_QRT(q) && VOIR_QRT.notebook.includes(q.voir) },
+  'examen-qrt': { nom: 'Test QRT blanc', desc: '20 QCM en 30 minutes, comme le jour J (stats, ML, graphes, pandas ; une ou plusieurs réponses)', filtre: TEST_QRT, examen: true, n: 20, duree: 30 * 60 },
   partie1: { nom: 'Partie 1 : probabilités, logique, programmation', filtre: q => PARTIE1.includes(q.categorie) },
   partie2: { nom: 'Partie 2 : statistiques, maths, finance', filtre: q => PARTIE2.includes(q.categorie) },
   tout: { nom: 'Tout mélangé', filtre: () => true },
@@ -80,7 +91,7 @@ VUES.qcm = (main, [cle]) => {
   main.innerHTML = `<h1>QCM</h1>
     <p class="doux">En anglais, comme le jour J (la traduction est dans le volet « En français »). Choisis ta réponse, puis <strong>Valider</strong> (ou <strong>Je ne sais pas</strong> plutôt que deviner) : seulement alors la correction, la raison de <strong>chaque</strong> option (les mauvaises sont les pièges classiques) et l’explication détaillée. Les mots soulignés en pointillés ouvrent le <a href="#lexique">lexique</a>.</p>
     <div class="chiffres">
-      <div class="chiffre"><b>${D.qcm.length}</b><span>questions, dont ${D.qcm.filter(q => q.rapportee).length} rapportées chez Squarepoint</span></div>
+      <div class="chiffre"><b>${D.qcm.length}</b><span>questions, dont ${D.qcm.filter(RAPP_SP).length} rapportées chez Squarepoint et ${D.qcm.filter(TEST_QRT).length} sur le modèle du test en ligne QRT</span></div>
       <div class="chiffre"><b>${tot.vus}</b><span>déjà faites</span></div>
       <div class="chiffre"><b>${tot.justes}</b><span>justes à la dernière réponse</span></div>
       <div class="chiffre"><b>${aujourdhui().qcm || 0}</b><span>faites aujourd’hui</span></div>
@@ -91,8 +102,13 @@ VUES.qcm = (main, [cle]) => {
     <p class="faible">Ouvre un chapitre pour voir la liste de ses QCM, coche ceux que tu veux et lance ta sélection ; ou consulte toutes les réponses du chapitre.</p>
     <ul class="liste chapitres-qcm">${chapitresQcm().map(({ c, qs }) => ligne('#qcmd/chap-' + c.id, esc(c.titre), resume(qs))).join('')}</ul>
 
+    <h2>Le test en ligne QRT (retour d’expérience)</h2>
+    <p class="faible">Les notions qui tombent vraiment au test HackerRank de QRT, au même niveau de précision (variantes écrites pour l’entraînement). Page dédiée, avec la simulation du notebook : <a href="#testqrt">Test QRT</a>.</p>
+    <ul class="liste">${ligne('#qcmd/examen-qrt', esc(MODES_QCM['examen-qrt'].nom), esc(MODES_QCM['examen-qrt'].desc))}
+      ${['qrt-tout', 'qrt-stats', 'qrt-ml', 'qrt-graphes', 'qrt-notebook'].map(k => ligne('#qcmd/' + k, esc(MODES_QCM[k].nom), resume(D.qcm.filter(MODES_QCM[k].filtre)))).join('')}</ul>
+
     <h2>Les questions rapportées chez Squarepoint</h2>
-    <ul class="liste">${ligne('#qcmd/chap-rapportes', 'Toutes les questions rapportées, en QCM', resume(D.qcm.filter(q => q.rapportee)))}</ul>
+    <ul class="liste">${ligne('#qcmd/chap-rapportes', 'Toutes les questions rapportées, en QCM', resume(D.qcm.filter(RAPP_SP)))}</ul>
 
     <h2>Par épreuve, au hasard</h2>
     <ul class="liste">${['partie1', 'partie2'].map(k => ligne('#qcmd/' + k, esc(MODES_QCM[k].nom), resume(D.qcm.filter(MODES_QCM[k].filtre)))).join('')}
@@ -114,7 +130,7 @@ const SELECTION_QCM = {};
 function choixQcm(main, chap) {
   const rapportes = chap === 'rapportes';
   const c = COURS_PAR_ID[chap];
-  const qs = rapportes ? D.qcm.filter(q => q.rapportee) : D.qcm.filter(q => q.voir === chap);
+  const qs = rapportes ? D.qcm.filter(RAPP_SP) : D.qcm.filter(q => q.voir === chap);
   if (!qs.length) { main.innerHTML = `<div class="ligne entre"><a href="#qcmd">‹ QCM</a></div><h1>QCM</h1><div class="carte">Aucune question pour ce chapitre.</div>`; return; }
   const titre = rapportes ? 'Rapportées chez Squarepoint' : c.titre;
   const choisis = SELECTION_QCM[chap] || (SELECTION_QCM[chap] = new Set());
@@ -129,7 +145,7 @@ function choixQcm(main, chap) {
       <div class="choix">${qs.map((q, k) => { const [lib, cl] = etiquetteQcm(q); const co = choisis.has(q.id); return `<div class="choix-ligne${co ? ' coche' : ''}" data-choix="${esc(q.id)}" role="checkbox" aria-checked="${co}" tabindex="0">
         <span class="case" aria-hidden="true">${co ? '☑' : '☐'}</span>
         <span class="choix-corps"><span class="choix-texte"><b>${k + 1}.</b> ${mdInline(premiereLigne(texteQcm(q)))}</span>
-        <span class="choix-sous"><span class="puce ${cl}">${lib}</span>${q.rapportee ? '<span class="puce rouge">Squarepoint</span>' : ''}<span class="puce">${esc(CATS[q.categorie].nom)}</span><span class="puce">${D.niveaux[q.niveau]}</span>${q.type === 'multiple' ? '<span class="puce orange">plusieurs réponses</span>' : ''}</span></span>
+        <span class="choix-sous"><span class="puce ${cl}">${lib}</span>${badgeRapp(q)}<span class="puce">${esc(CATS[q.categorie].nom)}</span><span class="puce">${D.niveaux[q.niveau]}</span>${q.type === 'multiple' ? '<span class="puce orange">plusieurs réponses</span>' : ''}</span></span>
         <a class="btn petit" href="#qcmd/un-${q.id}" data-ouvrir>Ouvrir</a></div>`; }).join('')}</div>
       <div class="barre-choix"><a class="btn principal large${n ? '' : ' inactif'}" ${n ? `href="${lienSel(qs.filter(q => choisis.has(q.id)).map(q => q.id))}"` : 'aria-disabled="true"'}>${n ? 'Lancer ma sélection (' + n + ')' : 'Coche au moins une question'}</a></div>`;
   };
@@ -200,8 +216,8 @@ function sessionQcm(main, mode, cle) {
   const examen = !!mode.examen;
   const reps = file.map(() => null), corr = file.map(() => null), passe = file.map(() => false);
   let i = 0, corrige = false, debut = maintenant(), minuteur = null, nIndices = 0;
-  const fin = examen ? maintenant() + file.length * 60 * 1000 : 0;
-  const retour = cle.startsWith('sel:') && file[0].voir && file.length > 1 ? '#qcmd/chap-' + (file.every(q => q.rapportee) && !file.every(q => q.voir === file[0].voir) ? 'rapportes' : file[0].voir) : '#qcmd';
+  const fin = examen ? maintenant() + (mode.duree || file.length * 60) * 1000 : 0;
+  const retour = cle.startsWith('sel:') && file[0].voir && file.length > 1 ? '#qcmd/chap-' + (file.every(RAPP_SP) && !file.every(q => q.voir === file[0].voir) ? 'rapportes' : file[0].voir) : '#qcmd';
   quitter = () => { if (minuteur) clearInterval(minuteur); toucheGlobale = null; };
 
   function dessiner() {
@@ -210,7 +226,7 @@ function sessionQcm(main, mode, cle) {
     main.innerHTML = `<div class="ligne entre"><a href="${retour}">‹ ${retour === '#qcmd' ? 'QCM' : 'La liste'}</a><span class="faible">${esc(mode.nom)}</span></div>
       <div class="progression"><i style="width:${pct(i, file.length)}%"></i></div>
       <article class="question qcm" aria-live="polite">
-        <div class="tete"><span class="puce">${i + 1} / ${file.length}</span><span class="puce">${esc(CATS[q.categorie].nom)}</span><span class="puce">${D.niveaux[q.niveau]}</span>${q.rapportee ? '<span class="puce rouge">Squarepoint</span>' : ''}${examen ? '<span class="chrono" id="chrono-qcm"></span>' : ''}</div>
+        <div class="tete"><span class="puce">${i + 1} / ${file.length}</span><span class="puce">${esc(CATS[q.categorie].nom)}</span><span class="puce">${D.niveaux[q.niveau]}</span>${badgeRapp(q)}${examen ? '<span class="chrono" id="chrono-qcm"></span>' : ''}</div>
         ${corrige ? `<div class="verdict-qcm ${ok ? 'ok' : 'ko'}">${ok ? '✔ Juste' : (passe[i] ? '? Pas répondu' : '✗ Faux') + ' : la bonne réponse est ' + bonneReponseQcm(q)}</div>` : ''}
         ${htmlQcm(q, reps[i], corrige, examen, nIndices)}
         <div class="actions">${corrige
@@ -315,7 +331,7 @@ function consulterQcm(main, chap) {
   main.innerHTML = `<div class="ligne entre"><a href="#qcmd/consulter">‹ Chapitres</a><span class="faible">${pluriel(qs.length, 'question')}</span></div>
     <h1>${esc(c.titre)}</h1>
     <div class="ligne"><button class="btn" data-a="tout">Tout déplier</button><a class="btn" href="#qcmd/chap-${chap}">S’entraîner sur ces questions</a><a class="btn" href="#lecon/${chap}">Relire la leçon</a></div>
-    <div class="corrections mt">${qs.map((q, k) => `<details class="corr consult"><summary><b>${k + 1}.</b> ${mdInline(premiereLigne(texteQcm(q)).slice(0, 260))}${q.rapportee ? ' <span class="puce rouge">Squarepoint</span>' : ''}</summary>
+    <div class="corrections mt">${qs.map((q, k) => `<details class="corr consult"><summary><b>${k + 1}.</b> ${mdInline(premiereLigne(texteQcm(q)).slice(0, 260))}${badgeRapp(q, ' ')}</summary>
       <div class="corr-corps question qcm">${htmlQcm(q, null, true)}</div></details>`).join('')}</div>`;
   main.onclick = e => {
     const b = e.target.closest('[data-a="tout"]'); if (!b) return;
@@ -330,13 +346,13 @@ let filtreQcm = { cat: '', statut: '', rapportes: false, texte: '' };
 function banqueQcm(main) {
   const dessiner = () => {
     const f = filtreQcm, txt = f.texte.trim().toLowerCase();
-    const liste = D.qcm.filter(q => (!f.cat || q.categorie === f.cat) && (!f.rapportes || q.rapportee) && (!f.statut || qcmStatut(q) === f.statut) &&
+    const liste = D.qcm.filter(q => (!f.cat || q.categorie === f.cat) && (!f.rapportes || RAPP_SP(q)) && (!f.statut || qcmStatut(q) === f.statut) &&
       (!txt || (q.question + ' ' + (q.fr ? q.fr.question : '') + ' ' + q.tags.join(' ') + ' ' + q.source).toLowerCase().includes(txt)));
     const bouton = (cle, val, lib) => `<button data-f="${cle}" data-v="${esc(val)}" class="${String(f[cle]) === String(val) ? 'actif' : ''}">${esc(lib)}</button>`;
     $('#qcm-filtres').innerHTML = `<div class="filtres">${bouton('cat', '', 'Toutes')}${ORDRE_CATS.filter(c => D.qcm.some(q => q.categorie === c)).map(c => bouton('cat', c, CATS[c].nom)).join('')}</div>
       <div class="filtres">${bouton('rapportes', !f.rapportes, f.rapportes ? '✓ Rapportées chez Squarepoint' : 'Rapportées chez Squarepoint')}${bouton('statut', '', 'Tous statuts')}${bouton('statut', 'neuf', 'Jamais faites')}${bouton('statut', 'revoir', 'À revoir')}${bouton('statut', 'su', 'Sues')}</div>`;
     $('#qcm-liste').innerHTML = `<p class="faible">${pluriel(liste.length, 'question')}${liste.length ? ` · <a href="${lienSel(liste.slice(0, 40).map(q => q.id))}">réviser cette sélection${liste.length > 40 ? ' (les 40 premières)' : ''}</a>` : ''}</p>` +
-      (liste.length ? `<ul class="liste">${liste.slice(0, 300).map(q => { const [lib, cl] = etiquetteQcm(q); return `<li><a href="#qcmd/un-${q.id}"><span class="t">${mdInline(premiereLigne(texteQcm(q)).slice(0, 200))}</span><span class="d">${q.rapportee ? '<span class="puce rouge">Squarepoint</span>' : ''}<span class="puce ${cl}">${lib}</span><span class="puce">${esc(CATS[q.categorie].nom)}</span></span></a></li>`; }).join('')}</ul>${liste.length > 300 ? '<p class="faible">Les 300 premières ; affine la recherche.</p>' : ''}` : '<div class="carte">Aucune question ne correspond.</div>');
+      (liste.length ? `<ul class="liste">${liste.slice(0, 300).map(q => { const [lib, cl] = etiquetteQcm(q); return `<li><a href="#qcmd/un-${q.id}"><span class="t">${mdInline(premiereLigne(texteQcm(q)).slice(0, 200))}</span><span class="d">${badgeRapp(q)}<span class="puce ${cl}">${lib}</span><span class="puce">${esc(CATS[q.categorie].nom)}</span></span></a></li>`; }).join('')}</ul>${liste.length > 300 ? '<p class="faible">Les 300 premières ; affine la recherche.</p>' : ''}` : '<div class="carte">Aucune question ne correspond.</div>');
   };
   main.innerHTML = `<div class="ligne entre"><a href="#qcmd">‹ QCM</a></div><h1>Toute la banque de QCM</h1>
     <input type="search" id="qcm-recherche" placeholder="Chercher (Bayes, Sharpe, lasso, complexité…)" value="${esc(filtreQcm.texte)}" style="width:100%">
