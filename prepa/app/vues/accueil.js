@@ -123,6 +123,16 @@
       taches.push({ fait: (jb.qcm || 0) >= 10, titre: 'QCM détaillés', detail: (jb.qcm || 0) >= 10 ? (jb.qcm + ' questions aujourd’hui') :
         '10 questions en anglais, chaque option expliquée (probas, stats, ML, code, maths, finance)', lien: '#qcmd', bouton: 'Commencer' });
     }
+    // test en ligne QRT (retour d'expérience) : QCM sur le modèle du test, puis le notebook noté
+    const qrt = racine.DONNEES && racine.DONNEES.qcm ? racine.DONNEES.qcm.filter(function (q) { return q.origine === 'qrt-test'; }) : [];
+    if (qrt.length) {
+      const eb = etat.b || {}, vusQrt = qrt.filter(function (q) { return eb.qcm && eb.qcm[q.id]; }).length;
+      const essaisQrt = (eb.testqrt && eb.testqrt.essais) || [];
+      const f1Qrt = essaisQrt.reduce(function (m, e) { return e.f1 != null && e.f1 > m ? e.f1 : m; }, -1);
+      taches.push({ fait: vusQrt === qrt.length && f1Qrt >= 0.75, titre: 'Test en ligne QRT',
+        detail: vusQrt + ' / ' + qrt.length + ' QCM sur le modèle du test (stats, ML, graphes, pandas)' + (f1Qrt >= 0 ? ' · meilleur F1 au notebook : ' + f1Qrt.toFixed(3) : ' · notebook pas encore rendu'),
+        lien: '#testqrt', bouton: 'S’entraîner' });
+    }
     const resolues = Object.keys((etat.enigmes && etat.enigmes.resolues) || {}).length;
     taches.push({ fait: Object.keys((etat.enigmes && etat.enigmes.resolues) || {}).some(function (k) { return etat.enigmes.resolues[k].jour === jour; }), titre: 'Énigme illustrée',
       detail: resolues ? resolues + ' énigmes résolues dans le carnet de Montclair : la suivante t’attend' : 'Le mode énigmes : une énigme, une illustration, des jetons d’indice', lien: '#enigmes', bouton: 'Jouer' });

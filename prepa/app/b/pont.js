@@ -57,6 +57,7 @@
     lexique: ['Lexique', 12, 'lexique', 'Lexique'],
     avant: ['Juste avant (15 min)', 33, 'avant', 'Juste avant'],
     testgs: ['Test blanc (code, débogage, maths)', 0, 'testgs'],
+    testqrt: ['Test en ligne QRT (stats, ML, graphes, notebook)', 23, 'testqrt', 'Test QRT'],
     entrainer: ['Entraînement oral', 22, 'entrainer', 'Oral (micro, chrono)'],
     questions: ['Questions orales', 0, 'questions'],
     q: ['Question orale', 0, 'q'],
