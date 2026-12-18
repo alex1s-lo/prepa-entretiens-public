@@ -40,6 +40,14 @@
     return t;
   }
 
+  // Solution d'une fiche, suivie de sa correction complète (casse-têtes : raisonnement, notions, calculs détaillés).
+  function correction(f, options) {
+    if (!f) return '';
+    let h = markdown(f.solution || '', options);
+    if (f.detail) h += '<div class="correction-complete"><div class="correction-titre">Correction complète : raisonnement, notions et calculs</div>' + markdown(f.detail, options) + '</div>';
+    return h;
+  }
+
   function markdown(source, options) {
     const opts = options || {};
     const ligne = function (t) { return enLigne(t, opts); };
@@ -341,7 +349,7 @@
   }
 
   const outils = {
-    echapper: echapper, markdown: markdown, enLigne: enLigne, rendreTex: rendreTex, lireNombre: lireNombre, procheDe: procheDe,
+    echapper: echapper, markdown: markdown, correction: correction, enLigne: enLigne, rendreTex: rendreTex, lireNombre: lireNombre, procheDe: procheDe,
     formaterNombre: formaterNombre, jourDe: jourDe, ajouterJours: ajouterJours, ecartJours: ecartJours,
     dateLisible: dateLisible, resume: resume, textePrononcable: textePrononcable, texVersTexte: texVersTexte, sansTex: sansTex, hasard: hasard, entier: entier, choisir: choisir, melanger: melanger, duree: duree,
     factorielle: factorielle

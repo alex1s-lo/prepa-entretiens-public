@@ -116,7 +116,7 @@
     const parent = f.parent ? A.fiche(f.parent) : null;
     return (parent ? '<p class="petit doux">Variante de <a href="#banque/fiche=' + encodeURIComponent(parent.id) + '">' + libelle(parent) + '</a></p>' : '') +
       '<div class="question">' + o.markdown(f.question) + '</div>' +
-      '<details class="solution-banque"><summary>Solution</summary>' + o.markdown(f.solution) +
+      '<details class="solution-banque"><summary>Solution</summary>' + o.correction(f) +
       (f.piege ? '<p><strong>Piège :</strong> ' + o.enLigne(f.piege) + '</p>' : '') +
       (f.relances && f.relances.length ? '<p class="petit"><strong>Relances probables</strong></p><ul class="petit">' + f.relances.map(function (r) { return '<li>' + o.enLigne(r) + '</li>'; }).join('') + '</ul>' : '') +
       '</details>' +

@@ -406,7 +406,7 @@
         '<div class="en-res-bulle"><b>' + o.echapper(p.prenom + ' ' + p.nom) + '</b><p>' + o.echapper(o.choisir(o.hasard(S().hacher(f.id + 'b')), BRAVOS)) + '</p></div>' +
         '<div class="en-res-points"><span>+' + (dejaResolue ? 0 : pts) + '</span><small>points</small></div></div>' +
         '<div class="en-res-corps"><h2>Énigme ' + trois(n) + ' résolue</h2>' + (f.reponse ? '<p class="en-res-reponse">Réponse : <b>' + o.enLigne(String(f.reponse)) + '</b></p>' : '') +
-        '<h3>L’explication</h3>' + o.markdown(f.solution || '') + (f.piege ? '<h3>Le piège classique</h3>' + o.markdown(f.piege) : '') +
+        '<h3>L’explication</h3>' + o.correction(f) + (f.piege ? '<h3>Le piège classique</h3>' + o.markdown(f.piege) : '') +
         (dejaResolue ? '<p class="en-doux">Déjà résolue auparavant : les points ne sont comptés qu’une fois.</p>' : '') + '</div>' +
         '<div class="en-res-actions">' + (suite ? '<a class="en-bouton principal" href="#enigmes/n=' + numero(suite) + '">Énigme suivante (' + trois(numero(suite)) + ')</a>' : '') +
         '<a class="en-bouton" href="#enigmes/ecran=recueil">Recueil</a><a class="en-bouton" href="#casse-tetes/f=' + encodeURIComponent(f.id) + '">Voir la fiche (mode normal)</a></div></div>';
@@ -432,7 +432,7 @@
       const suite = prochain();
       voile.innerHTML = '<div class="en-resultat faux"><div class="en-res-tete"><div class="en-res-portrait">' + S().portrait(f.id) + '</div>' +
         '<div class="en-res-bulle"><b>' + o.echapper(p.prenom + ' ' + p.nom) + '</b><p>Je vous montre la solution. Revenez la tenter plus tard : elle reviendra dans vos révisions.</p></div></div>' +
-        '<div class="en-res-corps">' + (f.reponse ? '<p class="en-res-reponse">Réponse : <b>' + o.enLigne(String(f.reponse)) + '</b></p>' : '') + o.markdown(f.solution || '') + '</div>' +
+        '<div class="en-res-corps">' + (f.reponse ? '<p class="en-res-reponse">Réponse : <b>' + o.enLigne(String(f.reponse)) + '</b></p>' : '') + o.correction(f) + '</div>' +
         '<div class="en-res-actions">' + (suite && suite !== f ? '<a class="en-bouton principal" href="#enigmes/n=' + numero(suite) + '">Énigme suivante</a>' : '') +
         '<a class="en-bouton" href="#enigmes/ecran=recueil">Recueil</a></div></div>';
     }
@@ -453,7 +453,7 @@
     }
     function libre() {
       voile.hidden = false;
-      voile.innerHTML = '<div class="en-resultat"><div class="en-res-corps"><h2>La solution</h2><p class="en-consigne">Compare honnêtement avec ce que tu avais trouvé (sur le bloc-notes ou dans ta tête), puis dis-le en bas.</p>' + o.markdown(f.solution || '') + (f.piege ? '<h3>Le piège classique</h3>' + o.markdown(f.piege) : '') + '</div>' +
+      voile.innerHTML = '<div class="en-resultat"><div class="en-res-corps"><h2>La solution</h2><p class="en-consigne">Compare honnêtement avec ce que tu avais trouvé (sur le bloc-notes ou dans ta tête), puis dis-le en bas.</p>' + o.correction(f) + (f.piege ? '<h3>Le piège classique</h3>' + o.markdown(f.piege) : '') + '</div>' +
         '<div class="en-res-actions"><button type="button" class="en-bouton principal" data-libre-ok>J’avais trouvé</button><button type="button" class="en-bouton" data-libre-ko>Je n’avais pas trouvé</button></div></div>';
     }
 
