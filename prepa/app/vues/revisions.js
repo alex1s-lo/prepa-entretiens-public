@@ -146,7 +146,7 @@
       if (minuteur) clearInterval(minuteur);
       const etatCarte = A.etat.cartes[f.id];
       const jour = A.aujourdhui();
-      let h = '<div class="bloc-titre">Solution</div>' + o.markdown(f.solution);
+      let h = '<div class="bloc-titre">Solution</div>' + o.correction(f);
       if (f.piege) h += '<div class="encadre alerte"><div class="bloc-titre">Piège classique</div>' + o.markdown(f.piege) + '</div>';
       const enfants = variantesDe(f.id);
       if (enfants.length) h += '<div class="bloc-titre">Variantes de ce problème</div><div class="variantes">' + listeLiens(enfants) + '</div>';

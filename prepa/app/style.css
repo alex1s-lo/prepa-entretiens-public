@@ -1291,3 +1291,8 @@ button.lien:hover { background: none; color: var(--accent-fort); }
 }
 .onglets-tabs { display: contents; }
 .titre-carte { font-size: 1.0625rem; margin: 0 0 4px; }
+
+/* Correction complète d'un casse-tête (contenu/corrections/) */
+.correction-complete { margin-top: 14px; padding: 12px 16px; border-left: 3px solid var(--accent, #2350c0); background: var(--accent-doux); border-radius: 6px; }
+.correction-complete .correction-titre { font-weight: 700; margin-bottom: 6px; }
+.correction-complete h4, .correction-complete h5 { margin: 12px 0 4px; }

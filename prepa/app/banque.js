@@ -155,7 +155,8 @@ window.PREPA_BANQUE = {
    "solution": "Échantillonnage par réservoir : garder le i-ème élément avec probabilité $1/i$.\n```python\nimport random\n\ndef tirer(flux):\n    choix = None\n    for i, x in enumerate(flux, start=1):\n        if random.random() < 1 / i:\n            choix = x\n    return choix\n```\nPreuve : l'élément $i$ est choisi ($1/i$) puis jamais remplacé : $(1/i) \\cdot (i/(i+1)) \\cdot \\dots \\cdot ((n-1)/n) = 1/n$.\nPour $k$ éléments : garder les $k$ premiers, puis remplacer un élément au hasard avec probabilité $k/i$.",
    "en": "A stream of trades of unknown length passes by. How do you sample one uniformly at random in a single pass?",
    "categorie": "recherche",
-   "titre": "Tirer un élément uniforme d’un flux de longueur inconnue"
+   "titre": "Tirer un élément uniforme d’un flux de longueur inconnue",
+   "detail": "#### Ce qu'on cherche\nUn algorithme en une passe et en mémoire constante qui renvoie un élément uniforme d'un flux dont on ne connaît pas la longueur $n$.\n\n#### Les notions en jeu\n- **Échantillonnage par réservoir** : on garde un « candidat » et on le remplace par le $i$-ème élément avec probabilité $\\frac1i$.\n- **Produit télescopique** de probabilités indépendantes.\n- **Récurrence** : l'invariant « après $i$ éléments, le candidat est uniforme parmi eux ».\n\n#### Le raisonnement pas à pas\n1. Invariant : après avoir lu $i$ éléments, chacun est le candidat avec probabilité $\\frac1i$.\n2. Initialisation : après le premier élément, il est gardé avec probabilité 1.\n3. Hérédité : on lit l'élément $i + 1$ et on le prend avec probabilité $\\frac{1}{i + 1}$ : il est donc candidat avec probabilité $\\frac1{i+1}$. Un ancien élément reste candidat s'il l'était ($\\frac1i$) et n'est pas remplacé ($\\frac{i}{i+1}$) : $\\frac1i \\cdot \\frac{i}{i+1} = \\frac{1}{i+1}$. ✔\n\n#### Les calculs en détail\nDirectement, pour l'élément $i$ en fin de flux :\n$$\\frac1i \\times \\frac{i}{i+1} \\times \\frac{i+1}{i+2} \\times \\dots \\times \\frac{n-1}{n} = \\frac1n.$$\nCoût : $O(n)$ en temps, $O(1)$ en mémoire, un tirage aléatoire par élément.\n\n#### Variante à $k$ éléments\nGarde les $k$ premiers ; pour $i > k$, avec probabilité $\\frac{k}{i}$, remplace un élément uniforme du réservoir par l'élément $i$. Même preuve : chaque élément est dans le réservoir final avec probabilité $\\frac kn$.\n\n#### À retenir\nProuver un algorithme aléatoire = trouver l'invariant de loi et le vérifier par récurrence. Réponse : **réservoir, garder le $i$-ème élément avec probabilité $1/i$**."
   },
   {
    "id": "algo-melange",
@@ -186,7 +187,8 @@ window.PREPA_BANQUE = {
    "en": "Given rand5() returning a uniform integer in 1..5, build rand7().",
    "piege": "`rand5() + rand5()` n'est pas uniforme (loi triangulaire).",
    "categorie": "recherche",
-   "titre": "Fabriquer rand7 à partir de rand5"
+   "titre": "Fabriquer rand7 à partir de rand5",
+   "detail": "#### Ce qu'on cherche\nUn générateur uniforme sur $\\{1, \\dots, 7\\}$ à partir d'un générateur uniforme sur $\\{1, \\dots, 5\\}$.\n\n#### Les notions en jeu\n- **Écriture en base 5** : deux tirages indépendants $(a, b)$ donnent $n = 5(a-1) + (b-1)$, uniforme sur $\\{0, \\dots, 24\\}$ (25 couples équiprobables, bijection avec 25 entiers).\n- **Rejet** : on garde $n$ seulement s'il tombe dans un ensemble dont la taille est un multiple de 7 ; conditionnellement à l'acceptation, $n$ reste uniforme sur cet ensemble.\n- **Loi géométrique** pour le nombre de tentatives.\n\n#### Le raisonnement pas à pas\n1. Le plus grand multiple de 7 inférieur ou égal à 25 est 21 : on garde $n \\in \\{0, \\dots, 20\\}$.\n2. $n \\bmod 7$ prend chaque valeur de 0 à 6 exactement 3 fois parmi ces 21 entiers : uniforme. On renvoie $n \\bmod 7 + 1$.\n3. Sinon on recommence.\n\n#### Les calculs en détail\nProbabilité d'acceptation : $\\frac{21}{25}$. Nombre moyen de tentatives : $\\frac{25}{21}$, donc d'appels à rand5 : $2 \\times \\frac{25}{21} = \\frac{50}{21} \\approx 2{,}38$.\n\n#### Le piège\n$\\text{rand5}() + \\text{rand5}()$ n'est pas uniforme : la somme de deux uniformes suit une loi triangulaire (2 et 10 ont probabilité $\\frac1{25}$, 6 a probabilité $\\frac5{25}$). Ce n'est pas réparable par un modulo.\n\n#### À retenir\nPour changer de loi uniforme : construis un grand uniforme (base $b$), rejette l'excédent, puis réduis modulo. Réponse : **rejet sur $5(a-1)+(b-1) < 21$, puis modulo 7**."
   },
   {
    "id": "algo-recherche-binaire",
@@ -273,7 +275,8 @@ window.PREPA_BANQUE = {
    "reponse": "89",
    "valeur": 89.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de façons de monter 10 marches par pas de 1 ou de 2.\n\n#### Les notions en jeu\n- **Récurrence sur le dernier pas** (programmation dynamique) : on arrive sur la marche $n$ soit depuis $n - 1$ (pas de 1), soit depuis $n - 2$ (pas de 2), et ces deux cas sont disjoints.\n- **Suite de Fibonacci** et **mémoïsation** (éviter l'explosion exponentielle de la récursion naïve).\n\n#### Le raisonnement pas à pas\n$f(n) = f(n-1) + f(n-2)$, avec $f(1) = 1$ (un seul pas) et $f(2) = 2$ (1+1 ou 2). Par convention $f(0) = 1$ (ne rien faire).\n\n#### Les calculs en détail\n| $n$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| $f(n)$ | 1 | 2 | 3 | 5 | 8 | 13 | 21 | 34 | 55 | 89 |\n\nContrôle combinatoire : avec $k$ pas de 2, on fait $10 - 2k$ pas de 1, donc $10 - k$ pas au total dont on choisit les $k$ doubles : $\\sum_{k=0}^{5}\\binom{10-k}{k} = 1 + 9 + 28 + 35 + 15 + 1 = 89$. ✔\n\n#### Complexité\nRécursion naïve : $O(\\varphi^n)$ appels ($\\varphi \\approx 1{,}618$) ; itération ou mémoïsation : $O(n)$ en temps, $O(1)$ en mémoire pour la version itérative.\n\n#### À retenir\n« Nombre de façons » → découpe selon le dernier choix, additionne les cas disjoints. Réponse : **89**."
   },
   {
    "id": "algo-chemins-grille",
@@ -297,7 +300,8 @@ window.PREPA_BANQUE = {
    "reponse": "comb(8,4)",
    "valeur": 70.0,
    "tolerance": 0.005,
-   "duree": 90
+   "duree": 90,
+   "detail": "#### Ce qu'on cherche\nLe nombre de chemins monotones (droite ou haut) de $(0, 0)$ à $(4, 4)$.\n\n#### Les notions en jeu\n- **Codage en mot** : un chemin = un mot de 8 lettres contenant 4 D (droite) et 4 H (haut).\n- **Coefficient binomial** $\\binom{n}{k}$ : nombre de façons de choisir les positions des $k$ lettres D parmi $n$.\n\n#### Le raisonnement pas à pas\n1. Tout chemin fait exactement 4 pas à droite et 4 vers le haut, donc 8 pas.\n2. Un chemin est entièrement déterminé par les positions des 4 D parmi les 8 pas.\n\n#### Les calculs en détail\n$$\\binom84 = \\frac{8!}{4!\\,4!} = \\frac{40320}{24 \\times 24} = 70.$$\nContrôle par programmation dynamique : le nombre de chemins vers $(i, j)$ est la somme de ceux vers $(i-1, j)$ et $(i, j-1)$ : on retrouve le triangle de Pascal, et la case $(4, 4)$ vaut 70.\n\n#### À retenir\nChemin monotone dans une grille $m \\times n$ : $\\binom{m+n}{m}$. Avec obstacles : programmation dynamique case par case. Réponse : **70**."
   },
   {
    "id": "algo-mutable-defaut",
@@ -1339,7 +1343,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/5",
    "valeur": 0.4,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que A (7 voix) soit **strictement** en tête du début à la fin d'un dépouillement aléatoire contre B (3 voix).\n\n#### Les notions en jeu\n- **Chemins** : un dépouillement est une suite de 10 lettres avec 7 A et 3 B ; on le dessine comme un chemin qui monte de 1 pour A et descend de 1 pour B. Toutes les suites sont équiprobables : il y en a $\\binom{10}{3} = 120$.\n- **Principe de réflexion** : un chemin qui touche l'axe 0 peut être « réfléchi » (on inverse les pas jusqu'au premier contact avec 0) ; cela crée une bijection entre deux familles de chemins.\n- **Théorème du scrutin** : $P(\\text{A toujours strictement en tête}) = \\frac{a - b}{a + b}$.\n\n#### Le raisonnement pas à pas\n1. Un bon dépouillement commence forcément par A (sinon B mène dès la première voix).\n2. Parmi les suites qui commencent par A, on retire celles qui touchent ensuite l'égalité (le chemin revient à 0).\n3. Réflexion : prends une suite qui commence par B. Elle finit à $7 - 3 = +4 > 0$, donc elle repasse par 0. Inverse tous ses pas jusqu'à ce premier retour à 0 : on obtient une suite qui commence par A et qui touche 0. Cette opération est réversible. Donc : (suites commençant par A et touchant 0) = (suites commençant par B).\n\n#### Les calculs en détail\n- Suites commençant par A : il reste 6 A et 3 B à placer : $\\binom{9}{3} = 84$.\n- Suites commençant par B : il reste 7 A et 2 B : $\\binom{9}{2} = 36$.\n- Bonnes suites : $84 - 36 = 48$.\n$$P = \\frac{48}{120} = \\frac25 = \\frac{7 - 3}{7 + 3}.$$\n\n#### Vérification\nPetit cas : $a = 2$, $b = 1$. Suites AAB, ABA, BAA ; seule AAB garde A strictement en tête : $\\frac13 = \\frac{2 - 1}{3}$. ✔\n\n#### À retenir\nCompter les chemins qui touchent une barrière : réfléchis-les pour les mettre en bijection avec une famille facile à compter. Réponse : **2/5**."
   },
   {
    "id": "proba-catalan",
@@ -1363,7 +1368,8 @@ window.PREPA_BANQUE = {
    "reponse": "14",
    "valeur": 14.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de suites de 4 « ( » et 4 « ) » bien formées (aucun préfixe n'a plus de fermantes que d'ouvrantes).\n\n#### Les notions en jeu\n- **Chemin de Dyck** : « ( » = pas vers le haut, « ) » = pas vers le bas ; bien formé = le chemin ne descend jamais sous 0 et finit à 0.\n- **Principe de réflexion** : les chemins mauvais sont en bijection avec les chemins de 0 à $-2$.\n- **Nombres de Catalan** : $C_n = \\frac{1}{n + 1}\\binom{2n}{n}$, aussi définis par $C_{n+1} = \\sum_{i=0}^{n} C_i C_{n-i}$.\n\n#### Le raisonnement pas à pas\n1. Tous les chemins de 0 à 0 en 8 pas : choisir les 4 pas montants : $\\binom84 = 70$.\n2. Un mauvais chemin touche $-1$ une première fois. Réfléchis tout ce qui suit ce point (inverse les pas) : il finit alors en $-2$. Réciproquement, tout chemin de 0 à $-2$ touche $-1$, et la réflexion inverse redonne un mauvais chemin.\n3. Chemins de 0 à $-2$ en 8 pas : 3 montées, 5 descentes : $\\binom85 = 56$.\n\n#### Les calculs en détail\n$$C_4 = 70 - 56 = 14 = \\frac{70}{5}.$$\nPar la récurrence : $C_0 = 1$, $C_1 = 1$, $C_2 = 2$, $C_3 = 5$, $C_4 = C_0C_3 + C_1C_2 + C_2C_1 + C_3C_0 = 5 + 2 + 2 + 5 = 14$. ✔\n\n#### Vérification\nPour $n = 2$ : (()) et ()() : $C_2 = 2 = \\frac{1}{3}\\binom42$. ✔\n\n#### À retenir\nLes nombres de Catalan (1, 1, 2, 5, 14, 42, …) comptent les parenthésages, les chemins de Dyck, les arbres binaires, les triangulations : reconnais-les et utilise $\\binom{2n}{n} - \\binom{2n}{n+1}$. Réponse : **14**."
   },
   {
    "id": "proba-amincissement",
@@ -1566,7 +1572,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de fruits à tirer pour réétiqueter trois boîtes dont **toutes** les étiquettes sont fausses.\n\n#### Les notions en jeu\n- **Dérangement** : une permutation sans point fixe. Avec 3 boîtes, il n'y a que 2 dérangements possibles des étiquettes.\n- **Choisir l'observation la plus informative** : le tirage doit distinguer ces 2 cas.\n\n#### Le raisonnement pas à pas\n1. La boîte étiquetée « mélange » ne contient pas le mélange : elle contient un seul type de fruit.\n2. Un seul fruit tiré dans cette boîte révèle donc son contenu entier (par exemple, pommes).\n3. La boîte étiquetée « oranges » n'est pas les oranges (étiquette fausse) ni les pommes (déjà attribuées) : c'est le mélange.\n4. La dernière (étiquetée « pommes ») contient les oranges.\n\n#### Vérification\nTirer dans la boîte « pommes » ne suffirait pas : si l'on tire une orange, elle peut contenir des oranges ou le mélange. On ne peut pas faire 0 tirage : deux configurations restent possibles.\n\n#### À retenir\nCherche l'endroit où une seule observation lève toute l'ambiguïté (ici, la boîte qui ne peut pas être mélangée). Réponse : **1 fruit, dans la boîte « mélange »**."
   },
   {
    "id": "ct-batte-balle",
@@ -1587,7 +1594,8 @@ window.PREPA_BANQUE = {
    "reponse": "0.05",
    "valeur": 0.05,
    "tolerance": 0.005,
-   "duree": 60
+   "duree": 60,
+   "detail": "#### Ce qu'on cherche\nLe prix de la balle, sachant batte + balle = 1,10 € et batte = balle + 1 €.\n\n#### Les notions en jeu\n- **Mise en équation** à une inconnue.\n- **Vérification de la réponse intuitive** (test de réflexion cognitive) : la réponse rapide 0,10 € est fausse.\n\n#### Les calculs en détail\nBalle $x$, batte $x + 1$ : $x + (x + 1) = 1{,}10 \\Rightarrow 2x = 0{,}10 \\Rightarrow x = 0{,}05$ €.\nVérification : balle 0,05, batte 1,05 ; somme 1,10 ✔ ; différence 1,00 ✔.\nAvec 0,10 : batte 1,10, total 1,20 ✗.\n\n#### À retenir\nEn entretien, refais toujours la vérification de 2 secondes avant d'annoncer. Réponse : **0,05 €**."
   },
   {
    "id": "ct-josephus",
@@ -1607,7 +1615,8 @@ window.PREPA_BANQUE = {
    "reponse": "73",
    "valeur": 73.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe survivant quand on élimine une personne sur deux dans un cercle de 100 (on élimine 2, 4, 6, …).\n\n#### Les notions en jeu\n- **Cas des puissances de 2** : avec $2^m$ personnes, un tour complet élimine tous les pairs et il reste $2^{m-1}$ personnes, le tour reprenant au n° 1 : par récurrence, le n° 1 survit.\n- **Réduction** : écrire $n = 2^m + \\ell$ avec $0 \\le \\ell < 2^m$ ; après $\\ell$ éliminations, il reste une puissance de 2.\n- **Formule** $J(n) = 2\\ell + 1$, et l'interprétation binaire (rotation du bit de tête).\n\n#### Le raisonnement pas à pas\n1. $100 = 64 + 36$ : $\\ell = 36$.\n2. Les 36 premières éliminations retirent 2, 4, …, 72.\n3. Il reste $64 = 2^6$ personnes, et le prochain à « jouer » (celui qui commence le nouveau cycle) est 73.\n4. Avec une puissance de 2, celui qui commence survit : 73.\n\n#### Les calculs en détail\n$J(100) = 2 \\times 36 + 1 = 73$. En binaire : $100 = 1100100_2$ ; on déplace le 1 de tête à la fin : $1001001_2 = 64 + 8 + 1 = 73$. ✔ Une simulation confirme.\n\n#### À retenir\nRamène-toi au cas simple (puissance de 2) en retirant l'excédent. Réponse : **73**."
   },
   {
    "id": "ct-cavalier",
@@ -1628,7 +1637,8 @@ window.PREPA_BANQUE = {
    "reponse": "6",
    "valeur": 6.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de coups de cavalier de a1 à h8.\n\n#### Les notions en jeu\n- **Borne par une mesure** : un coup de cavalier change $x + y$ de $\\pm1$ ou $\\pm3$, donc d'au plus 3.\n- **Parité / couleur** : un coup de cavalier change toujours la couleur de la case (car $x + y$ change d'une quantité impaire).\n- **Parcours en largeur** pour confirmer.\n\n#### Le raisonnement pas à pas\n1. a1 = (1, 1), h8 = (8, 8) : $x + y$ doit passer de 2 à 16, soit +14. Avec au plus +3 par coup : au moins $\\lceil 14/3 \\rceil = 5$ coups.\n2. a1 et h8 sont de la même couleur ($x + y$ pair), donc il faut un nombre **pair** de coups : au moins 6.\n3. Chemin en 6 : a1 → b3 → c5 → d7 → f8 → g6 → h8.\n\n#### Les calculs en détail\nContrôle du chemin : (1,1)→(2,3) [+1,+2] →(3,5) [+1,+2] →(4,7) [+1,+2] →(6,8) [+2,+1] →(7,6) [+1,−2] →(8,8) [+1,+2]. Chaque pas est un saut de cavalier. ✔\n\n#### À retenir\nCombine une borne de « distance » et un invariant de parité. Réponse : **6**."
   },
   {
    "id": "ct-rois-non-attaquants",
@@ -1649,7 +1659,8 @@ window.PREPA_BANQUE = {
    "reponse": "16",
    "valeur": 16.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre maximal de rois sur un échiquier sans que deux s'attaquent.\n\n#### Les notions en jeu\n- **Principe des tiroirs** : découper en 16 blocs $2 \\times 2$ ; deux rois dans un même bloc seraient adjacents.\n- **Construction** atteignant la borne.\n\n#### Le raisonnement pas à pas\n1. Borne : 16 blocs, au plus un roi par bloc, donc au plus 16 rois.\n2. Construction : un roi sur chaque case (ligne impaire, colonne impaire) : (1,1), (1,3), …, (7,7). Deux rois sont alors à distance au moins 2 en ligne ou en colonne : ils ne se touchent pas.\n\n#### À retenir\nUne borne par partition + une construction qui l'atteint = une preuve complète d'optimalité. Réponse : **16**."
   },
   {
    "id": "ct-p-pays-garcons",
@@ -1666,7 +1677,8 @@ window.PREPA_BANQUE = {
    "solution": "**Une moitié**. Chaque naissance est un tirage équitable indépendant : aucune règle d'arrêt ne change la proportion (théorème d'arrêt). Par famille : exactement 1 garçon, et en moyenne $\\sum_{k \\ge 0} k\\,2^{-(k+1)} = 1$ fille.",
    "indice": "Chaque naissance reste un pile ou face équitable, quelle que soit la règle d'arrêt.",
    "categorie": "probas",
-   "titre": "Le pays où chaque famille s'arrête au premier garçon"
+   "titre": "Le pays où chaque famille s'arrête au premier garçon",
+   "detail": "#### Ce qu'on cherche\nLa proportion de filles à long terme si chaque famille s'arrête au premier garçon.\n\n#### Les notions en jeu\n- **Indépendance des naissances** : une règle d'arrêt choisit **quand** on arrête, pas le résultat d'une naissance.\n- **Loi géométrique** : le nombre de filles par famille $F$ vérifie $P(F = k) = \\left(\\frac12\\right)^{k+1}$, d'espérance 1.\n- **Théorème d'arrêt** : la différence (garçons − filles) est une martingale ; son espérance à l'arrêt reste 0.\n\n#### Les calculs en détail\nPar famille : exactement 1 garçon ; filles : $E[F] = \\sum_{k \\ge 0} k\\left(\\frac12\\right)^{k+1} = 1$.\nSur $N$ familles : $\\approx N$ garçons et $\\approx N$ filles : proportion $\\frac12$.\n\n#### À retenir\nAucune règle d'arrêt ne change la proportion d'événements indépendants équitables. Réponse : **1/2**."
   },
   {
    "id": "ct-canard-renard",
@@ -1681,7 +1693,8 @@ window.PREPA_BANQUE = {
    "solution": "Sur un cercle de rayon $r < R/4$, la vitesse angulaire du canard ($v/r$) dépasse celle du renard ($4v/R$) : le canard peut se placer à l'opposé du renard sur le cercle de rayon juste inférieur à $R/4$. Il fonce alors droit vers la rive : il lui reste $\\frac34 R$ à parcourir, soit un temps $\\frac{3R}{4v}$, tandis que le renard doit faire un demi-tour, $\\pi R$, en $\\frac{\\pi R}{4v}$. Comme $\\frac34 < \\frac{\\pi}{4}$, **le canard s'échappe**. (Avec une stratégie plus fine, il s'échappe jusqu'à un rapport de vitesses d'environ 4,6.)",
    "indice": "Près du centre, le canard tourne plus vite (en vitesse angulaire) que le renard. Jusqu'à quel rayon ?",
    "categorie": "geometrie",
-   "titre": "Le canard sur l'étang et le renard sur la rive"
+   "titre": "Le canard sur l'étang et le renard sur la rive",
+   "detail": "#### Ce qu'on cherche\nSi un canard (vitesse $v$) au centre d'un étang de rayon $R$ peut s'échapper d'un renard courant à $4v$ sur la rive.\n\n#### Les notions en jeu\n- **Vitesse angulaire** : sur un cercle de rayon $r$, un mobile de vitesse $v$ tourne à $\\frac vr$ rad/s. Le renard tourne au plus à $\\frac{4v}{R}$.\n- **Comparaison de temps** de deux trajets.\n\n#### Le raisonnement pas à pas\n1. Si $r < \\frac R4$, $\\frac vr > \\frac{4v}R$ : le canard tourne plus vite que le renard. Il peut donc atteindre la position diamétralement opposée au renard sur un cercle de rayon $r$ juste inférieur à $\\frac R4$.\n2. Il fonce alors en ligne droite vers la rive : distance $R - r \\approx \\frac34R$, temps $\\frac{3R}{4v}$.\n3. Le renard doit faire un demi-tour de rive : $\\pi R$ à $4v$, temps $\\frac{\\pi R}{4v}$.\n\n#### Les calculs en détail\nComparer $\\frac34$ et $\\frac\\pi4 \\approx 0{,}785$ : $0{,}75 < 0{,}785$, le canard arrive avant. Il s'échappe.\n\n#### Vérification\nSeuil de cette stratégie simple : le canard gagne tant que $1 - \\frac1k < \\frac\\pi k$, soit $k < \\pi + 1 \\approx 4{,}14$ ($k$ = rapport des vitesses). Avec une trajectoire finale courbée, on monte à environ 4,6.\n\n#### À retenir\nCompare les vitesses angulaires pour trouver la zone où l'on contrôle la position relative, puis compare deux temps. Réponse : **oui, le canard s'échappe**."
   },
   {
    "id": "ct-points-antipodaux",
@@ -1698,7 +1711,8 @@ window.PREPA_BANQUE = {
    "solution": "$g(\\theta) = T(\\theta) - T(\\theta + \\pi)$ est continue et $g(\\theta + \\pi) = -g(\\theta)$ : elle prend des valeurs de signes opposés (ou nulles), donc s'annule par le théorème des valeurs intermédiaires. En ce point, les températures sont égales.",
    "indice": "Considère $g(\\theta) = T(\\theta) - T(\\theta + \\pi)$ sur l'équateur.",
    "categorie": "geometrie",
-   "titre": "Deux points opposés de l'équateur à la même température"
+   "titre": "Deux points opposés de l'équateur à la même température",
+   "detail": "#### Ce qu'on cherche\nProuver qu'il existe à tout instant deux points opposés de l'équateur à la même température.\n\n#### Les notions en jeu\n- **Continuité** de la température le long de l'équateur.\n- **Théorème des valeurs intermédiaires** : une fonction continue sur un intervalle qui prend des valeurs de signes opposés s'annule.\n- **Fonction antisymétrique** : $g(\\theta + \\pi) = -g(\\theta)$.\n\n#### Le raisonnement pas à pas\n1. Paramètre l'équateur par l'angle $\\theta$ ; pose $g(\\theta) = T(\\theta) - T(\\theta + \\pi)$, continue.\n2. $g(\\theta + \\pi) = T(\\theta + \\pi) - T(\\theta + 2\\pi) = T(\\theta + \\pi) - T(\\theta) = -g(\\theta)$.\n3. Si $g(0) = 0$, c'est fini. Sinon $g(0)$ et $g(\\pi)$ sont de signes opposés : $g$ s'annule entre 0 et $\\pi$.\n4. En ce point $\\theta^*$ : $T(\\theta^*) = T(\\theta^* + \\pi)$.\n\n#### À retenir\nPour prouver qu'une égalité est atteinte, étudie la différence et cherche un changement de signe (TVI). C'est le cas à une dimension du théorème de Borsuk-Ulam."
   },
   {
    "id": "ct-p-chuck-a-luck",
@@ -1719,7 +1733,8 @@ window.PREPA_BANQUE = {
    "reponse": "-17/216",
    "valeur": -0.0787037037037037,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nL'espérance du gain par euro misé au chuck-a-luck.\n\n#### Les notions en jeu\n- **Loi binomiale** $\\mathcal B(3, \\frac16)$ pour le nombre $K$ de dés montrant ton numéro : $P(K = k) = \\binom3k\\left(\\frac16\\right)^k\\left(\\frac56\\right)^{3-k}$.\n- **Espérance** du gain $G$ : $G = -1$ si $K = 0$, $G = K$ sinon.\n\n#### Les calculs en détail\n| $k$ | $P(K = k)$ | gain |\n|---|---|---|\n| 0 | $\\frac{125}{216}$ | $-1$ |\n| 1 | $\\frac{3 \\times 25}{216} = \\frac{75}{216}$ | $+1$ |\n| 2 | $\\frac{3 \\times 5}{216} = \\frac{15}{216}$ | $+2$ |\n| 3 | $\\frac{1}{216}$ | $+3$ |\n\n$$E[G] = \\frac{-125 + 75 + 30 + 3}{216} = -\\frac{17}{216} \\approx -0{,}079.$$\n\n#### Le piège\n« Chaque dé a $\\frac16$ de chances, trois dés font $\\frac12$, donc le jeu est équitable » : les gains multiples se concentrent sur peu d'issues. En réalité, $P(K \\ge 1) = \\frac{91}{216} \\approx 0{,}42 < \\frac12$.\n\n#### À retenir\nToujours écrire la loi exacte du nombre de succès. Réponse : **$-17/216 \\approx -7{,}9$ centimes par euro**."
   },
   {
    "id": "ct-infection-grille",
@@ -1738,7 +1753,8 @@ window.PREPA_BANQUE = {
    "reponse": "10",
    "valeur": 10.0,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de cases infectées au départ pour infecter toute la grille $10 \\times 10$ (règle : au moins deux voisines infectées).\n\n#### Les notions en jeu\n- **Invariant monotone** : le périmètre de la zone infectée ne peut pas augmenter.\n- Une case nouvellement infectée a au moins 2 côtés en commun avec la zone : elle retire au moins 2 unités de périmètre et en ajoute au plus 2.\n\n#### Le raisonnement pas à pas\n1. Périmètre final : la grille entière, $4 \\times 10 = 40$.\n2. Périmètre initial : $k$ cases ont un périmètre total au plus $4k$.\n3. Comme le périmètre ne fait que décroître (ou rester constant) : $4k \\ge 40$, donc $k \\ge 10$.\n4. Construction : les 10 cases de la diagonale. Les cases voisines de deux cases diagonales s'infectent, puis tout se propage.\n\n#### À retenir\nQuand une règle de propagation est « locale », cherche une quantité globale monotone (ici le périmètre). Réponse : **10**."
   },
   {
    "id": "ct-p-nouilles",
@@ -1757,7 +1773,8 @@ window.PREPA_BANQUE = {
    "reponse": "3.2843",
    "valeur": 3.2843,
    "tolerance": 0.001,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de boucles obtenues en nouant au hasard les extrémités de 100 nouilles.\n\n#### Les notions en jeu\n- **Réduction par étapes** : à chaque nœud, le nombre de brins (morceaux à deux bouts libres) diminue de 1, que le nœud ferme une boucle ou fusionne deux brins.\n- **Indicatrices** et linéarité : nombre de boucles $= \\sum$ des indicatrices « l'étape ferme une boucle ».\n\n#### Le raisonnement pas à pas\n1. Avec $k$ brins, il y a $2k$ extrémités libres. Prends une extrémité ; l'autre est choisie uniformément parmi les $2k - 1$ restantes.\n2. Une boucle se ferme si c'est l'autre bout du même brin : probabilité $\\frac{1}{2k - 1}$.\n3. Dans tous les cas, on passe à $k - 1$ brins. On part de $k = 100$ et on descend jusqu'à $k = 1$.\n\n#### Les calculs en détail\n$$E = \\sum_{k=1}^{100}\\frac{1}{2k - 1} = 1 + \\frac13 + \\frac15 + \\dots + \\frac1{199} \\approx 3{,}284.$$\nApproximation : $\\sum_{k=1}^{n}\\frac1{2k-1} = H_{2n} - \\frac12H_n \\approx \\frac12\\ln(4n) + \\frac\\gamma2 = \\frac12\\ln 400 + 0{,}289 \\approx 2{,}996 + 0{,}289 = 3{,}285$.\n\n#### À retenir\nProcessus qui réduit la taille de 1 à chaque étape → somme des probabilités d'événement à chaque taille. Réponse : **≈ 3,28**."
   },
   {
    "id": "ct-sous-marin",
@@ -1772,7 +1789,8 @@ window.PREPA_BANQUE = {
    "solution": "Oui. Énumère tous les couples $(a, v) \\in \\mathbb{Z}^2$ (par exemple en spirale autour de $(0, 0)$). À la minute $t$, prends le $t$-ième couple $(a_t, v_t)$ et tire sur $a_t + v_t\\,t$. Le vrai couple apparaît à un rang $t_0$ fini, et la torpille tirée à la minute $t_0$ le touche. L'idée : transformer un problème « en mouvement » en une énumération d'un ensemble dénombrable.",
    "indice": "Les couples $(a, v)$ sont dénombrables.",
    "categorie": "recherche",
-   "titre": "Attraper un sous-marin de position et de vitesse inconnues"
+   "titre": "Attraper un sous-marin de position et de vitesse inconnues",
+   "detail": "#### Ce qu'on cherche\nUne stratégie qui touche à coup sûr un sous-marin en position $a + vt$, avec $a, v$ entiers inconnus.\n\n#### Les notions en jeu\n- **Dénombrabilité** : $\\mathbb Z^2$ est dénombrable, on peut lister ses éléments $(a_1, v_1), (a_2, v_2), \\dots$ de sorte que chaque couple apparaisse à un rang fini.\n- **Énumération en spirale** (ou par $|a| + |v|$ croissant).\n\n#### Le raisonnement pas à pas\n1. Fixe une énumération de tous les couples $(a, v)$.\n2. À la minute $t$, suppose que le sous-marin est le $t$-ième couple et tire sur $a_t + v_t\\,t$.\n3. Le vrai couple est $(a_{t_0}, v_{t_0})$ pour un certain rang $t_0$ fini ; à la minute $t_0$, la torpille est tirée exactement sur sa position.\n\n#### Vérification\nL'attente peut être longue (de l'ordre de $(|a| + |v|)^2$), mais elle est finie. Si $a$ et $v$ étaient réels, l'ensemble ne serait pas dénombrable et la méthode échouerait.\n\n#### À retenir\nUn problème « dynamique » devient une énumération d'un ensemble dénombrable d'hypothèses. Réponse : **oui, énumérer les couples $(a, v)$**."
   },
   {
    "id": "ct-sommes-consecutives",
@@ -1793,7 +1811,8 @@ window.PREPA_BANQUE = {
    "reponse": "4",
    "valeur": 4.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe nombre d'écritures de 1 000 comme somme d'entiers positifs consécutifs.\n\n#### Les notions en jeu\n- **Somme arithmétique** : $m + (m + 1) + \\dots + (m + k - 1) = \\frac{k(2m + k - 1)}{2}$.\n- **Parités opposées** : $k$ et $2m + k - 1$ ont des parités différentes (leur somme $2m + 2k - 1$ est impaire).\n- **Diviseurs impairs** : $2N = k \\times (2m + k - 1)$ avec un facteur impair et un facteur pair.\n\n#### Le raisonnement pas à pas\n1. $2000 = k(2m + k - 1)$, avec $m \\ge 1$, donc $k < 2m + k - 1$.\n2. L'un des deux facteurs est impair et divise 2000, donc divise $1000$ côté impair : c'est un diviseur impair $d$ de $1000 = 2^3 \\times 5^3$ : $d \\in \\{1, 5, 25, 125\\}$.\n3. Chaque $d$ donne exactement une décomposition $2000 = d \\times \\frac{2000}{d}$ (on met le plus petit facteur en $k$).\n\n#### Les calculs en détail\n| $d$ | facteurs | $k$ | $m$ | somme |\n|---|---|---|---|---|\n| 1 | 1 × 2000 | 1 | 1000 | 1000 |\n| 5 | 5 × 400 | 5 | 198 | 198 + … + 202 |\n| 25 | 25 × 80 | 25 | 28 | 28 + … + 52 |\n| 125 | 16 × 125 | 16 | 55 | 55 + … + 70 |\n\nContrôles : $5 \\times 200 = 1000$ ; $25 \\times 40 = 1000$ ; $16 \\times 62{,}5 = 1000$. ✔\n\n#### À retenir\nLe nombre d'écritures en sommes consécutives = nombre de diviseurs impairs. Réponse : **4**."
   },
   {
    "id": "ct-poteaux-croises",
@@ -1814,7 +1833,8 @@ window.PREPA_BANQUE = {
    "reponse": "2",
    "valeur": 2.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLa hauteur $h$ du croisement de deux câbles tendus en diagonale entre deux poteaux de 6 m et 3 m.\n\n#### Les notions en jeu\n- **Triangles semblables (Thalès)** : si le croisement est à la distance $x$ du poteau de hauteur $a$ (sur un écart $d$), alors $\\frac hb = \\frac xd$ (câble issu du sommet du poteau $b$) et $\\frac ha = \\frac{d - x}{d}$.\n- **Moyenne harmonique**.\n\n#### Le raisonnement pas à pas\nEn additionnant : $\\frac ha + \\frac hb = \\frac{d - x}{d} + \\frac xd = 1$, donc $\\frac1h = \\frac1a + \\frac1b$ : l'écart $d$ disparaît.\n\n#### Les calculs en détail\n$$h = \\frac{ab}{a + b} = \\frac{6 \\times 3}{9} = 2 \\text{ m}.$$\n\n#### À retenir\nMême formule que des résistances en parallèle. Réponse : **2 m**, quel que soit l'écartement."
   },
   {
    "id": "ct-hotel-hilbert",
@@ -1830,7 +1850,8 @@ window.PREPA_BANQUE = {
    "solution": "- Un client : chaque occupant passe de la chambre $n$ à $n + 1$ ; la chambre 1 se libère.\n- Une infinité dénombrable : chaque occupant passe de $n$ à $2n$ ; les chambres impaires se libèrent pour les nouveaux.\nLeçon : un ensemble infini peut être en bijection avec une partie stricte de lui-même ; $\\mathbb{N}$, $\\mathbb{Z}$ et $\\mathbb{Q}$ ont « autant » d'éléments, mais pas $\\mathbb{R}$ (argument diagonal de Cantor).",
    "indice": "Déplace chaque client existant selon une règle simple.",
    "categorie": "logique",
-   "titre": "L'hôtel de Hilbert (un hôtel infini complet)"
+   "titre": "L'hôtel de Hilbert (un hôtel infini complet)",
+   "detail": "#### Ce qu'on cherche\nLoger un nouveau client, puis une infinité dénombrable de clients, dans un hôtel infini complet.\n\n#### Les notions en jeu\n- **Bijection** : deux ensembles ont « autant » d'éléments s'il existe une bijection entre eux.\n- **Ensemble infini** : il est en bijection avec une partie stricte de lui-même ($n \\mapsto n + 1$, $n \\mapsto 2n$).\n- **Dénombrable vs non dénombrable** : $\\mathbb N$, $\\mathbb Z$, $\\mathbb Q$ sont dénombrables ; $\\mathbb R$ ne l'est pas (argument diagonal de Cantor).\n\n#### Le raisonnement pas à pas\n1. Un client : chaque occupant passe de $n$ à $n + 1$ ; la chambre 1 se libère ; tout le monde reste logé.\n2. Une infinité dénombrable de nouveaux clients $c_1, c_2, \\dots$ : chaque occupant passe de $n$ à $2n$ ; les chambres impaires se libèrent ; $c_k$ va en chambre $2k - 1$.\n3. Une infinité de cars infinis : chambre $2^i 3^j$ pour le passager $j$ du car $i$ (unicité de la décomposition en facteurs premiers).\n\n#### À retenir\nAvec l'infini, « plein » ne veut pas dire « sans place » : on raisonne par bijections. Réponse : **oui dans les deux cas**."
   },
   {
    "id": "ct-hauteur-chute",
@@ -1851,7 +1872,8 @@ window.PREPA_BANQUE = {
    "reponse": "44",
    "valeur": 44.0,
    "tolerance": 0.03,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa hauteur d'un immeuble d'où une pierre met 3 s à tomber.\n\n#### Les notions en jeu\n- **Chute libre** (mouvement uniformément accéléré) : $h = \\frac12gt^2$, $g \\approx 9{,}8$ m/s².\n- **Analyse des biais** : temps de trajet du son, frottements de l'air.\n\n#### Les calculs en détail\n$$h = \\frac12 \\times 9{,}8 \\times 9 = 44{,}1 \\text{ m}.$$\nCorrection du son : il remonte 44 m en $\\frac{44}{340} \\approx 0{,}13$ s, donc la chute dure $\\approx 2{,}87$ s et $h \\approx \\frac12 \\times 9{,}8 \\times 2{,}87^2 \\approx 40$ m. Les frottements ralentissent la pierre : la vraie hauteur est encore un peu plus faible.\n\n#### À retenir\nDonne le calcul simple, puis dis quelles hypothèses tu négliges et dans quel sens elles biaisent le résultat. Réponse : **≈ 44 m** (≈ 40 m avec la correction du son)."
   },
   {
    "id": "ct-p-pistolets",
@@ -1872,7 +1894,8 @@ window.PREPA_BANQUE = {
    "reponse": "10*(8/9)^9",
    "valeur": 3.464394161146184,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de personnes non touchées quand 10 personnes visent chacune une des 9 autres au hasard.\n\n#### Les notions en jeu\n- **Indicatrices** et linéarité de l'espérance.\n- **Indépendance des choix** : chaque tireur choisit sa cible indépendamment.\n\n#### Les calculs en détail\nPour une personne donnée, chacun des 9 autres la rate avec probabilité $\\frac89$ :\n$$P(\\text{sèche}) = \\left(\\frac89\\right)^9 \\approx 0{,}346, \\qquad E = 10\\left(\\frac89\\right)^9 \\approx 3{,}46.$$\n\n#### Vérification\nPour $n$ grand, $\\left(1 - \\frac1{n-1}\\right)^{n-1} \\to e^{-1}$ : environ 37 % de personnes sèches.\n\n#### À retenir\nMême structure que les boîtes vides : « personne ne choisit X » = produit des probabilités de rater. Réponse : **$10(8/9)^9 \\approx 3{,}46$**."
   },
   {
    "id": "ct-p-ecart-deux-des",
@@ -1893,7 +1916,8 @@ window.PREPA_BANQUE = {
    "reponse": "35/18",
    "valeur": 1.9444444444444444,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\n$E|X - Y|$ pour deux dés indépendants.\n\n#### Les notions en jeu\n- **Loi de l'écart** : pour $d \\ge 1$, les couples d'écart $d$ sont $(i, i + d)$ et $(i + d, i)$ avec $1 \\le i \\le 6 - d$ : $2(6 - d)$ couples ; écart 0 : 6 couples.\n\n#### Les calculs en détail\n| $d$ | 0 | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|---|\n| couples | 6 | 10 | 8 | 6 | 4 | 2 |\n| $d \\times$ couples | 0 | 10 | 16 | 18 | 16 | 10 |\n\nTotal des couples : 36 ✔. $\\sum d \\times \\text{couples} = 70$.\n$$E|X - Y| = \\frac{70}{36} = \\frac{35}{18} \\approx 1{,}94.$$\n\n#### À retenir\nTableau de la loi, puis espérance : simple et sûr. Réponse : **35/18**."
   },
   {
    "id": "ct-p-distance-bord-carre",
@@ -1914,7 +1938,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/6",
    "valeur": 0.16666666666666666,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nL'espérance de la distance $D$ d'un point uniforme du carré unité à son côté le plus proche.\n\n#### Les notions en jeu\n- **Formule de l'espérance par la queue** (cas continu) : $E[D] = \\int_0^\\infty P(D > t)\\,dt$ pour $D \\ge 0$.\n- **Probabilité géométrique** : $D > t$ si et seulement si le point est dans le carré central de côté $1 - 2t$.\n\n#### Les calculs en détail\n$P(D > t) = (1 - 2t)^2$ pour $0 \\le t \\le \\frac12$.\n$$E[D] = \\int_0^{1/2}(1 - 2t)^2\\,dt = \\left[-\\frac{(1 - 2t)^3}{6}\\right]_0^{1/2} = \\frac16.$$\n\n#### Vérification\n$D \\le \\frac12$ toujours ; la plupart des points sont près d'un bord, donc une moyenne de $\\frac16 \\approx 0{,}167$ (sous $\\frac14$) est plausible.\n\n#### À retenir\n$E[D] = \\int P(D > t)\\,dt$ évite de calculer la densité. Réponse : **1/6**."
   },
   {
    "id": "ct-p-couleurs-main",
@@ -1933,7 +1958,8 @@ window.PREPA_BANQUE = {
    "reponse": "4*(1-comb(39,13)/comb(52,13))",
    "valeur": 3.9488362078496944,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de couleurs dans une main de 13 cartes.\n\n#### Les notions en jeu\n- **Indicatrices** : nombre de couleurs $= \\sum_{c} \\mathbb 1_{\\{c \\text{ présente}\\}}$.\n- **Loi hypergéométrique** : une couleur est absente si les 13 cartes viennent des 39 autres : $\\frac{\\binom{39}{13}}{\\binom{52}{13}}$.\n\n#### Les calculs en détail\n$$P(\\text{couleur absente}) = \\frac{\\binom{39}{13}}{\\binom{52}{13}} \\approx 0{,}0128, \\qquad E = 4(1 - 0{,}0128) \\approx 3{,}95.$$\nContrôle du produit : $\\frac{39}{52} \\times \\frac{38}{51} \\times \\dots \\times \\frac{27}{40} \\approx 0{,}0128$.\n\n#### À retenir\nNombre moyen d'éléments présents → somme des probabilités de présence. Réponse : **≈ 3,95**."
   },
   {
    "id": "ct-p-total-sept",
@@ -1954,7 +1980,8 @@ window.PREPA_BANQUE = {
    "reponse": "117649/46656",
    "valeur": 2.5216263717421126,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers d'un dé pour que le total atteigne au moins 7.\n\n#### Les notions en jeu\n- **Récurrence sur la distance restante** : $e(n)$ = nombre moyen de lancers pour accumuler au moins $n$ ; $e(n) = 1 + \\frac16\\sum_{k=1}^{6}e(n - k)$ avec $e(m) = 0$ pour $m \\le 0$.\n- **Récurrence géométrique** : pour $n \\le 7$, $e(n) - e(n - 1) = \\frac16 e(n - 1)$.\n\n#### Le raisonnement pas à pas\n1. $e(1) = 1$ (un lancer suffit toujours).\n2. Pour $2 \\le n \\le 7$, les termes $e(n - k)$ avec $n - k \\le 0$ sont nuls, donc $e(n) = 1 + \\frac16\\sum_{j=1}^{n-1} e(j)$, et en soustrayant l'égalité pour $n - 1$ : $e(n) = e(n - 1) + \\frac16 e(n - 1) = \\frac76 e(n - 1)$.\n3. Donc $e(n) = \\left(\\frac76\\right)^{n-1}$ pour $1 \\le n \\le 7$.\n\n#### Les calculs en détail\n$$e(7) = \\left(\\frac76\\right)^6 = \\frac{117\\,649}{46\\,656} \\approx 2{,}52.$$\n\n#### Vérification\nLe total grimpe de 3,5 en moyenne par lancer : il faut au moins 2 lancers pour dépasser 7 dans la plupart des cas, parfois 3 : 2,52 est plausible.\n\n#### À retenir\nÉcris la récurrence, calcule les premiers termes, cherche la forme. Réponse : **$(7/6)^6 \\approx 2{,}52$**."
   },
   {
    "id": "ct-partage-secret",
@@ -1970,7 +1997,8 @@ window.PREPA_BANQUE = {
    "solution": "Schéma de Shamir : choisis un polynôme aléatoire $P(x) = s + a_1 x + a_2 x^2$ (coefficients aléatoires modulo un grand nombre premier $p$), où $s$ est le secret. Donne à la personne $i$ le point $(i, P(i))$. Trois points déterminent $P$, donc $s = P(0)$ (interpolation de Lagrange). Avec deux points, toutes les valeurs de $s$ restent également possibles : aucune information.",
    "indice": "Deux points déterminent une droite, trois points une parabole.",
    "categorie": "logique",
-   "titre": "Partager un code entre 5 personnes, 3 suffisent"
+   "titre": "Partager un code entre 5 personnes, 3 suffisent",
+   "detail": "#### Ce qu'on cherche\nRépartir un secret entre 5 personnes de sorte que 3 le retrouvent et que 2 n'apprennent rien.\n\n#### Les notions en jeu\n- **Interpolation polynomiale** : un polynôme de degré $\\le 2$ est déterminé par 3 points (interpolation de Lagrange).\n- **Corps fini** $\\mathbb Z/p\\mathbb Z$ ($p$ premier) : les calculs se font modulo $p$, ce qui rend les coefficients uniformes et la sécurité parfaite.\n\n#### Le raisonnement pas à pas\n1. Choisis $a_1, a_2$ uniformes modulo $p$ ; pose $P(x) = s + a_1x + a_2x^2$.\n2. Donne $(i, P(i))$ à la personne $i = 1, \\dots, 5$.\n3. Trois personnes reconstruisent $P$ par interpolation, puis $s = P(0)$.\n4. Deux personnes : pour chaque valeur candidate $s'$, il existe exactement un polynôme de degré $\\le 2$ passant par $(0, s')$ et leurs deux points ; tous les $s'$ restent également probables.\n\n#### Les calculs en détail (exemple modulo 11)\n$s = 7$, $P(x) = 7 + 3x + 5x^2$. Parts : $P(1) = 15 \\equiv 4$, $P(2) = 33 \\equiv 0$, $P(3) = 61 \\equiv 6$.\nLagrange en 0 avec les points 1, 2, 3 : $s = 3P(1) - 3P(2) + P(3) = 12 - 0 + 6 = 18 \\equiv 7$. ✔ (coefficients $\\ell_1(0) = 3$, $\\ell_2(0) = -3$, $\\ell_3(0) = 1$.)\n\n#### À retenir\nSeuil $k$ parmi $n$ : polynôme de degré $k - 1$ dont le secret est le terme constant. Réponse : **schéma de Shamir**."
   },
   {
    "id": "ct-carres-echiquier",
@@ -1992,7 +2020,8 @@ window.PREPA_BANQUE = {
    "reponse": "204",
    "valeur": 204.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre total de carrés de toutes tailles dans une grille $8 \\times 8$.\n\n#### Les notions en jeu\n- **Compter par position** : un carré de côté $k$ est déterminé par la position de son coin supérieur gauche.\n- **Somme des carrés** : $\\sum_{k=1}^{n} k^2 = \\frac{n(n+1)(2n+1)}{6}$.\n\n#### Le raisonnement pas à pas\n1. Un carré de côté $k$ (en cases) a son coin supérieur gauche dans une des $9 - k$ colonnes et une des $9 - k$ lignes possibles : $(9 - k)^2$ positions.\n2. On somme sur $k = 1, \\dots, 8$ : $8^2 + 7^2 + \\dots + 1^2$.\n\n#### Les calculs en détail\n$$\\sum_{k=1}^{8} k^2 = \\frac{8 \\times 9 \\times 17}{6} = \\frac{1224}{6} = 204.$$\nDétail : $64 + 49 + 36 + 25 + 16 + 9 + 4 + 1 = 204$. ✔\n\n#### Pour aller plus loin\nRectangles : un rectangle est déterminé par 2 lignes verticales parmi 9 et 2 horizontales parmi 9 : $\\binom92^2 = 36^2 = 1296$.\n\n#### À retenir\nCompte les positions d'un point de référence pour chaque taille, puis somme. Réponse : **204**."
   },
   {
    "id": "ct-poignees",
@@ -2014,7 +2043,8 @@ window.PREPA_BANQUE = {
    "reponse": "190",
    "valeur": 190.0,
    "tolerance": 0.005,
-   "duree": 60
+   "duree": 60,
+   "detail": "#### Ce qu'on cherche\nLe nombre de poignées de main entre 20 personnes qui se saluent toutes une fois.\n\n#### Les notions en jeu\n- **Combinaisons** : nombre de paires non ordonnées parmi $n$ : $\\binom n2 = \\frac{n(n-1)}{2}$.\n- C'est aussi le nombre d'arêtes du graphe complet $K_{20}$.\n\n#### Les calculs en détail\nChaque personne serre 19 mains : $20 \\times 19 = 380$, mais chaque poignée est comptée deux fois (une par participant) :\n$$\\frac{20 \\times 19}{2} = 190 = \\binom{20}{2}.$$\n\n#### À retenir\n« Paire non ordonnée » → $\\binom n2$ ; « compter par individu puis diviser par 2 » est un double comptage. Réponse : **190**."
   },
   {
    "id": "ct-chiffre-un",
@@ -2036,7 +2066,8 @@ window.PREPA_BANQUE = {
    "reponse": "21",
    "valeur": 21.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre total de chiffres 1 écrits de 1 à 100.\n\n#### Les notions en jeu\n- **Compter par position** (unités, dizaines, centaines) : on additionne les occurrences dans chaque rang, ce qui compte bien deux fois le 11 (deux chiffres 1).\n\n#### Les calculs en détail\n- Rang des unités : 1, 11, 21, …, 91 : 10 occurrences.\n- Rang des dizaines : 10, 11, …, 19 : 10 occurrences.\n- Rang des centaines : 100 : 1 occurrence.\n$$10 + 10 + 1 = 21.$$\n\n#### Vérification\nLe nombre 11 contribue 2 chiffres (une fois aux unités, une fois aux dizaines) : c'est voulu, on compte des chiffres, pas des nombres. Le nombre de **nombres** contenant un 1 serait 20 (19 de 1 à 99 plus 100).\n\n#### À retenir\nDécompose par rang : chaque chiffre apparaît 10 fois dans chaque rang pour chaque centaine complète. Réponse : **21**."
   },
   {
    "id": "ct-anagrammes",
@@ -2057,7 +2088,8 @@ window.PREPA_BANQUE = {
    "reponse": "34650",
    "valeur": 34650.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de mots distincts formés avec les lettres de MISSISSIPPI.\n\n#### Les notions en jeu\n- **Permutations avec répétition** (coefficient multinomial) : $\\frac{n!}{n_1!\\,n_2!\\cdots n_k!}$.\n- Justification : parmi les $n!$ permutations des lettres « étiquetées », chaque mot apparaît $n_1! \\cdots n_k!$ fois (on peut permuter les lettres identiques sans changer le mot).\n\n#### Les calculs en détail\nLettres : M ×1, I ×4, S ×4, P ×2 ; total 11.\n$$\\frac{11!}{1!\\,4!\\,4!\\,2!} = \\frac{39\\,916\\,800}{24 \\times 24 \\times 2} = \\frac{39\\,916\\,800}{1152} = 34\\,650.$$\nAutre méthode : place les I ($\\binom{11}4 = 330$), puis les S parmi les 7 places restantes ($\\binom74 = 35$), puis les P ($\\binom32 = 3$), le M est forcé : $330 \\times 35 \\times 3 = 34\\,650$. ✔\n\n#### À retenir\nLettres répétées → divise par les factorielles des multiplicités, ou choisis les positions lettre par lettre. Réponse : **34 650**."
   },
   {
    "id": "ct-dominos-escalier",
@@ -2081,7 +2113,8 @@ window.PREPA_BANQUE = {
    "duree": 180,
    "voir": [
     "algo-escalier"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe nombre de pavages d'un rectangle $2 \\times 10$ par des dominos $1 \\times 2$.\n\n#### Les notions en jeu\n- **Récurrence sur le bord gauche** : la colonne de gauche est couverte soit par un domino vertical, soit par deux dominos horizontaux empilés (qui occupent alors aussi la deuxième colonne).\n- **Suite de Fibonacci**.\n\n#### Le raisonnement pas à pas\n1. Domino vertical à gauche : il reste un rectangle $2 \\times (n - 1)$, $a_{n-1}$ façons.\n2. Deux horizontaux à gauche : ils couvrent les deux premières colonnes, il reste $2 \\times (n - 2)$, $a_{n-2}$ façons.\n3. Un seul domino horizontal en haut à gauche est impossible sans son jumeau en dessous (la case en bas à gauche ne pourrait être couverte que par un horizontal aussi).\n4. $a_n = a_{n-1} + a_{n-2}$, $a_1 = 1$, $a_2 = 2$.\n\n#### Les calculs en détail\n| $n$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| $a_n$ | 1 | 2 | 3 | 5 | 8 | 13 | 21 | 34 | 55 | 89 |\n\n#### À retenir\nMême récurrence que l'escalier à pas de 1 ou 2 : un domino vertical = un pas de 1, deux horizontaux = un pas de 2. Réponse : **89**."
   },
   {
    "id": "ct-regions-cercle",
@@ -2100,7 +2133,8 @@ window.PREPA_BANQUE = {
    "reponse": "31",
    "valeur": 31.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe nombre de régions du disque découpé par toutes les cordes entre 6 points du cercle (jamais trois cordes concourantes).\n\n#### Les notions en jeu\n- **Ajout incrémental** : une corde coupée par $c$ cordes déjà tracées est découpée en $c + 1$ segments, et chaque segment divise une région en deux : elle ajoute $c + 1$ régions.\n- **Points d'intersection** : deux cordes se coupent à l'intérieur si et seulement si leurs 4 extrémités alternent sur le cercle ; 4 points donnent exactement une paire de cordes sécantes : $\\binom n4$ intersections.\n- **Induction trompeuse** : les premiers termes 1, 2, 4, 8, 16 suggèrent $2^{n-1}$ à tort.\n\n#### Le raisonnement pas à pas\n1. On part du disque : 1 région.\n2. Chaque corde ajoute 1 région, plus 1 par intersection qu'elle crée.\n3. Total : $1 + (\\text{nombre de cordes}) + (\\text{nombre d'intersections}) = 1 + \\binom n2 + \\binom n4$.\n\n#### Les calculs en détail\n$$n = 6 : \\quad 1 + \\binom62 + \\binom64 = 1 + 15 + 15 = 31.$$\nContrôle : $n = 5$ : $1 + 10 + 5 = 16$ ; $n = 4$ : $1 + 6 + 1 = 8$. ✔\n\n#### Vérification\nPar la formule d'Euler $V - E + F = 2$ on retrouve le même résultat (en comptant les sommets sur le cercle et à l'intérieur).\n\n#### À retenir\nNe jamais extrapoler une suite à partir de ses premiers termes : démontre la formule. Réponse : **31**."
   },
   {
    "id": "ct-triangles-entiers",
@@ -2121,7 +2155,8 @@ window.PREPA_BANQUE = {
    "reponse": "3",
    "valeur": 3.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLes triangles non dégénérés à côtés entiers $a \\le b \\le c$ de périmètre 12.\n\n#### Les notions en jeu\n- **Inégalité triangulaire stricte** : $a + b > c$ ; avec $a + b = 12 - c$, cela donne $12 - c > c$, soit $c < 6$.\n- **Ordre imposé** $a \\le b \\le c$ pour ne compter chaque triangle qu'une fois ; et $c \\ge \\frac{12}3 = 4$ (le plus grand côté dépasse la moyenne).\n\n#### Les calculs en détail\n- $c = 5$ : $a + b = 7$ avec $a \\le b \\le 5$ : $(2, 5)$, $(3, 4)$ → triangles $(2, 5, 5)$ et $(3, 4, 5)$.\n- $c = 4$ : $a + b = 8$ avec $a \\le b \\le 4$ : $(4, 4)$ → $(4, 4, 4)$.\n- Total : **3**.\n\n#### Vérification\n$(1, 5, 6)$ ou $(2, 4, 6)$ sont dégénérés ($a + b = c$, triangle « plat ») : exclus.\n\n#### À retenir\nOrdonne les côtés, encadre le plus grand ($\\frac p3 \\le c < \\frac p2$), puis énumère. Réponse : **3**."
   },
   {
    "id": "ct-chiffres-impairs",
@@ -2142,7 +2177,8 @@ window.PREPA_BANQUE = {
    "reponse": "155",
    "valeur": 155.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre d'entiers de 1 à 999 n'utilisant que des chiffres impairs (1, 3, 5, 7, 9).\n\n#### Les notions en jeu\n- **Principe multiplicatif** : 5 choix indépendants par chiffre.\n- **Découpage par longueur** pour éviter les zéros de tête (0 est pair, donc un nombre ne peut pas être « complété » par des zéros).\n\n#### Les calculs en détail\n- 1 chiffre : $5$.\n- 2 chiffres : $5^2 = 25$.\n- 3 chiffres : $5^3 = 125$.\n$$5 + 25 + 125 = 155.$$\n\n#### À retenir\nSépare selon le nombre de chiffres dès que le zéro est exclu. Réponse : **155**."
   },
   {
    "id": "ct-monnaie",
@@ -2163,7 +2199,8 @@ window.PREPA_BANQUE = {
    "reponse": "10",
    "valeur": 10.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre de façons de faire 100 centimes avec des pièces de 50, 20 et 10 centimes (sans ordre).\n\n#### Les notions en jeu\n- **Équation diophantienne** en unités de 10 centimes : $5a + 2b + c = 10$, avec $a, b, c \\ge 0$.\n- **Énumération ordonnée** : on fixe la plus grosse pièce, puis la suivante ; la dernière est alors forcée.\n- **Programmation dynamique** (« rendu de monnaie ») pour le cas général.\n\n#### Les calculs en détail\n- $a = 0$ : $2b + c = 10$, $b \\in \\{0, \\dots, 5\\}$ : 6 façons.\n- $a = 1$ : $2b + c = 5$, $b \\in \\{0, 1, 2\\}$ : 3 façons.\n- $a = 2$ : $2b + c = 0$ : 1 façon.\nTotal : $6 + 3 + 1 = 10$.\n\n#### Méthode générale\nTableau $W[m]$ = nombre de façons de faire $m$ ; on ajoute les pièces une par une : pour chaque pièce $v$, pour $m$ croissant, $W[m] \\mathrel{+}= W[m - v]$. Parcourir les pièces dans la boucle extérieure garantit qu'on compte des combinaisons et non des ordres.\n\n#### À retenir\nFixe les grosses pièces d'abord, la plus petite complète. Réponse : **10**."
   },
   {
    "id": "ct-etoiles-barres",
@@ -2184,7 +2221,8 @@ window.PREPA_BANQUE = {
    "reponse": "66",
    "valeur": 66.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de solutions entières positives ou nulles de $x + y + z = 10$.\n\n#### Les notions en jeu\n- **Étoiles et barres** : une solution est une suite de 10 étoiles et 2 barres ; les étoiles avant la première barre comptent pour $x$, entre les barres pour $y$, après pour $z$. Bijection avec le choix des positions des 2 barres parmi 12.\n- Formule : nombre de solutions de $x_1 + \\dots + x_k = n$ avec $x_i \\ge 0$ : $\\binom{n + k - 1}{k - 1}$.\n\n#### Les calculs en détail\n$$\\binom{12}{2} = \\frac{12 \\times 11}{2} = 66.$$\nContrôle : pour chaque $x$ de 0 à 10, $y$ prend $11 - x$ valeurs : $11 + 10 + \\dots + 1 = 66$. ✔\n\n#### Variante\nAvec $x, y, z \\ge 1$ : pose $x' = x - 1$, etc. : $x' + y' + z' = 7$, soit $\\binom92 = 36$.\n\n#### À retenir\nRépartir $n$ objets identiques dans $k$ boîtes : $\\binom{n+k-1}{k-1}$. Réponse : **66**."
   },
   {
    "id": "ct-bracelets",
@@ -2203,7 +2241,8 @@ window.PREPA_BANQUE = {
    "reponse": "13",
    "valeur": 13.0,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLe nombre de bracelets de 6 perles noires ou blanches, à rotation et retournement près.\n\n#### Les notions en jeu\n- **Groupe diédral** $D_6$ : les 12 symétries d'un hexagone (6 rotations, 6 retournements).\n- **Lemme de Burnside** : nombre d'orbites $= \\frac{1}{|G|}\\sum_{g \\in G} |\\text{Fix}(g)|$, où $\\text{Fix}(g)$ est l'ensemble des coloriages laissés inchangés par $g$.\n- **Cycles d'une permutation** : un coloriage est fixé par $g$ si et seulement s'il est constant sur chaque cycle de $g$ : $|\\text{Fix}(g)| = 2^{\\text{nombre de cycles}}$.\n\n#### Le raisonnement pas à pas\n1. Rotation de $k$ crans : elle a $\\gcd(k, 6)$ cycles.\n2. Retournement par un axe passant par deux perles opposées : ces 2 perles sont fixes, les 4 autres forment 2 paires : 4 cycles.\n3. Retournement par un axe passant entre les perles : 3 paires : 3 cycles.\n\n#### Les calculs en détail\n| symétrie | nombre | cycles | coloriages fixes |\n|---|---|---|---|\n| identité | 1 | 6 | 64 |\n| rotation 1 ou 5 crans | 2 | 1 | 2 chacune |\n| rotation 2 ou 4 crans | 2 | 2 | 4 chacune |\n| rotation 3 crans | 1 | 3 | 8 |\n| axe par deux perles | 3 | 4 | 16 chacun |\n| axe entre les perles | 3 | 3 | 8 chacun |\n\nRotations : $64 + 2 + 4 + 8 + 4 + 2 = 84$. Retournements : $3 \\times 16 + 3 \\times 8 = 72$.\n$$\\frac{84 + 72}{12} = \\frac{156}{12} = 13.$$\n\n#### Vérification\nUne énumération par ordinateur (forme canonique minimale parmi les 12 images) donne aussi 13. Avec seulement les rotations (colliers) : $\\frac{84}{6} = 14$ ; un seul couple de colliers miroirs est fusionné par le retournement.\n\n#### À retenir\nCompter à symétrie près → Burnside : moyenne des points fixes. Réponse : **13**."
   },
   {
    "id": "ct-cube-peint",
@@ -2224,7 +2263,8 @@ window.PREPA_BANQUE = {
    "reponse": "12",
    "valeur": 12.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de petits cubes ayant exactement deux faces peintes dans un cube $3 \\times 3 \\times 3$.\n\n#### Les notions en jeu\n- **Classification par position** : un petit cube a autant de faces peintes que de faces du grand cube qu'il touche : coin (3), arête (2), centre de face (1), intérieur (0).\n- Un cube a 8 sommets, 12 arêtes, 6 faces.\n\n#### Les calculs en détail\nPour un cube $n \\times n \\times n$ :\n- 3 faces : 8 (les coins) ;\n- 2 faces : $12(n - 2)$ (chaque arête sans ses coins) ;\n- 1 face : $6(n - 2)^2$ ;\n- 0 face : $(n - 2)^3$.\nPour $n = 3$ : $8 + 12 + 6 + 1 = 27$. ✔ Deux faces : **12**.\n\n#### À retenir\nClasse les éléments par la structure géométrique qu'ils touchent (sommets, arêtes, faces). Réponse : **12**."
   },
   {
    "id": "ct-fermi-pianos",
@@ -2243,7 +2283,8 @@ window.PREPA_BANQUE = {
    "en": "How many piano tuners are there in Paris? (Estimation question: reason aloud.)",
    "indice": "Nombre de pianos $\\times$ fréquence d'accord, divisé par le nombre d'accords qu'un accordeur fait par an.",
    "categorie": "fermi",
-   "titre": "Accordeurs de pianos à Paris"
+   "titre": "Accordeurs de pianos à Paris",
+   "detail": "#### Ce qu'on cherche\nUn ordre de grandeur du nombre d'accordeurs de pianos à Paris, obtenu par un raisonnement explicite.\n\n#### Les notions en jeu\n- **Estimation de Fermi** : décomposer une quantité inconnue en un produit de facteurs estimables, arrondir franchement, puis contrôler.\n- **Équilibre offre = demande** : le nombre d'accordeurs est celui qui permet d'absorber le nombre d'accords demandés par an.\n- **Propagation des erreurs** : avec plusieurs facteurs incertains, les erreurs se compensent en partie ; on vise le bon facteur 10, pas le chiffre exact.\n\n#### Le raisonnement pas à pas\n1. Annonce la formule : $\\text{accordeurs} = \\frac{\\text{pianos} \\times \\text{accords par piano et par an}}{\\text{accords par accordeur et par an}}$.\n2. Pianos : Paris intra-muros $\\approx 2$ M habitants, $\\approx 2$ personnes par foyer, donc $\\approx 1$ M foyers ; $\\approx 3\\,\\%$ ont un piano : 30 000 ; ajoute écoles, conservatoires, salles, églises : $\\approx 40\\,000$.\n3. Fréquence : un piano est accordé en moyenne une fois par an (plus souvent pour les professionnels, moins pour les particuliers).\n4. Capacité d'un accordeur : un accord dure $\\approx 1{,}5$ h plus le déplacement, soit $\\approx 3$ par jour, $\\approx 220$ jours ouvrés.\n\n#### Les calculs en détail\n$$3 \\times 220 = 660 \\text{ accords par an}, \\qquad \\frac{40\\,000 \\times 1}{660} \\approx 60 \\text{ accordeurs}.$$\n\n#### Vérification\n- Contrôle par un autre angle : si un accordeur gagne $\\approx 35\\,000$ € par an à $\\approx 100$ € l'accord, il en fait $\\approx 350$ (le reste du temps : réparations, déplacements) ; on obtiendrait alors $\\approx 110$. Les deux approches donnent quelques dizaines à une centaine.\n- Hypothèse la plus fragile : le taux d'équipement en pianos (facteur 2 d'incertitude facile).\n\n#### À retenir\nStructure annoncée, nombres ronds, calcul mental propre, contrôle par une seconde méthode, fourchette finale et hypothèse critique nommée. Ordre de grandeur : **une centaine d'accordeurs** (quelques dizaines à 150)."
   },
   {
    "id": "ct-fermi-stations",
@@ -2262,7 +2303,8 @@ window.PREPA_BANQUE = {
    "en": "How many gas stations are there in France? Reason aloud.",
    "indice": "Pars de la consommation totale de carburant, puis du volume vendu par une station.",
    "categorie": "fermi",
-   "titre": "Stations-service en France"
+   "titre": "Stations-service en France",
+   "detail": "#### Ce qu'on cherche\nUn ordre de grandeur du nombre de stations-service en France.\n\n#### Les notions en jeu\n- **Décomposition par la demande** : volume total de carburant vendu / volume vendu par une station.\n- **Contrôle par l'offre** (maillage du territoire).\n\n#### Le raisonnement pas à pas\n1. Parc : $\\approx 40$ M voitures particulières.\n2. Consommation par voiture : $13\\,000$ km × 6 L / 100 km $= 780$ L, arrondi à 800 L.\n3. Voitures : $40 \\times 10^6 \\times 800 = 32 \\times 10^9$ L. Ajoute utilitaires et poids lourds (une partie fait le plein en dépôt, une partie en station) : $\\approx 45 \\times 10^9$ L.\n4. Débit d'une station : une station moyenne sert $\\approx 500$ pleins de 30 L par jour, soit $15\\,000$ L par jour, $\\approx 5$ M L par an ; une petite station rurale beaucoup moins : prenons 4 M L.\n\n#### Les calculs en détail\n$$\\frac{45 \\times 10^9}{4 \\times 10^6} \\approx 11\\,000 \\text{ stations}.$$\n\n#### Vérification\nPar l'offre : $\\approx 35\\,000$ communes, une station pour 3 ou 4 communes (et plusieurs dans les villes) : $\\approx 10\\,000$. Les deux approches concordent ; l'ordre de grandeur réel est en effet d'environ 11 000. Hypothèse la plus fragile : le volume moyen par station (les hypermarchés vendent beaucoup plus que les stations rurales).\n\n#### À retenir\nDeux approches indépendantes qui tombent dans le même facteur 2 rendent l'estimation crédible. Ordre de grandeur : **≈ 10 000 stations**."
   },
   {
    "id": "ct-fermi-balles-avion",
@@ -2279,7 +2321,8 @@ window.PREPA_BANQUE = {
    "solution": "- Cabine : $\\sim 60$ m de long, section utile $\\sim 6 \\times 4$ m, soit $\\sim 1\\,500$ m³ ; avec les soutes, disons $\\sim 1\\,800$ m³ ($1{,}8 \\times 10^9$ cm³).\n- Balle : diamètre $\\sim 6{,}7$ cm, volume $\\frac{4}{3}\\pi r^3 \\approx 160$ cm³. Un empilement en vrac remplit $\\sim 64\\,\\%$ de l'espace : $\\sim 250$ cm³ d'espace par balle.\n- $1{,}8 \\times 10^9 / 250 \\approx$ **7 millions de balles** (fourchette 3 à 15 millions).\nPoints notés : dimensions annoncées, prise en compte du taux de remplissage, ordre de grandeur final.",
    "indice": "Volume utile de l'avion, divisé par le volume d'une balle, corrigé par la compacité de l'empilement.",
    "categorie": "fermi",
-   "titre": "Balles de tennis dans un avion de ligne"
+   "titre": "Balles de tennis dans un avion de ligne",
+   "detail": "#### Ce qu'on cherche\nLe nombre de balles de tennis qui tiennent dans un 747 vide.\n\n#### Les notions en jeu\n- **Volume d'une sphère** : $\\frac43\\pi r^3$.\n- **Compacité d'un empilement de sphères** : $\\approx 64\\,\\%$ en vrac (empilement aléatoire), $\\approx 74\\,\\%$ au maximum (empilement régulier, conjecture de Kepler).\n- **Volume utile** approché par des parallélépipèdes.\n\n#### Le raisonnement pas à pas\n1. Cabine : longueur $\\approx 60$ m, section utile $\\approx 6 \\times 4$ m (deux ponts partiels compris) : $60 \\times 24 = 1\\,440 \\approx 1\\,500$ m³. Soutes : $\\approx 300$ m³. Total $\\approx 1\\,800$ m³.\n2. Balle : diamètre 6,7 cm, rayon 3,35 cm, $r^3 \\approx 37{,}6$ ; volume $\\approx 4{,}19 \\times 37{,}6 \\approx 157 \\approx 160$ cm³.\n3. Espace occupé par balle avec 64 % de remplissage : $\\frac{160}{0{,}64} = 250$ cm³.\n\n#### Les calculs en détail\n$$1\\,800 \\text{ m}^3 = 1{,}8 \\times 10^9 \\text{ cm}^3, \\qquad \\frac{1{,}8 \\times 10^9}{250} = 7{,}2 \\times 10^6 \\text{ balles}.$$\n\n#### Vérification\nContrôle grossier : une balle occupe environ un cube de 6,7 cm de côté ($\\approx 300$ cm³) ; $\\frac{1{,}8 \\times 10^9}{300} = 6 \\times 10^6$. Même ordre de grandeur. Hypothèse la plus fragile : le volume utile (sièges retirés ? soutes comprises ?).\n\n#### À retenir\nVolume total / volume par objet, corrigé par le taux de remplissage. Ordre de grandeur : **≈ 5 à 10 millions de balles**."
   },
   {
    "id": "ct-fermi-avions-en-vol",
@@ -2296,7 +2339,8 @@ window.PREPA_BANQUE = {
    "solution": "- $\\sim 100\\,000$ vols commerciaux par jour dans le monde (environ 4,5 milliards de passagers par an, $\\sim 120$ passagers par vol : $3{,}7 \\times 10^7$ vols par an).\n- Durée moyenne : $\\sim 2$ heures.\n- En moyenne : $100\\,000 \\times 2 / 24 \\approx$ **8 000 à 10 000 avions** en vol (davantage en journée européenne et américaine).\nFormule de Little : $\\text{nombre moyen dans le système} = \\text{débit} \\times \\text{durée de séjour}$.",
    "indice": "Nombre de vols par jour $\\times$ durée moyenne d'un vol $/$ 24 h.",
    "categorie": "fermi",
-   "titre": "Combien d'avions de ligne en vol en ce moment ?"
+   "titre": "Combien d'avions de ligne en vol en ce moment ?",
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen d'avions commerciaux en vol à un instant donné.\n\n#### Les notions en jeu\n- **Loi de Little** : en régime stationnaire, nombre moyen présent dans un système = débit d'entrée × durée moyenne de séjour ($L = \\lambda W$).\n\n#### Le raisonnement pas à pas\n1. Débit : $\\approx 4{,}5$ milliards de passagers par an, $\\approx 120$ passagers par vol : $\\frac{4{,}5 \\times 10^9}{120} \\approx 3{,}7 \\times 10^7$ vols par an, soit $\\frac{3{,}7 \\times 10^7}{365} \\approx 100\\,000$ vols par jour.\n2. Durée moyenne d'un vol : beaucoup de vols courts (1 h) et quelques longs (10 h) : $\\approx 2$ h.\n3. Little : $L = \\lambda W$, avec $\\lambda = \\frac{100\\,000}{24}$ vols par heure.\n\n#### Les calculs en détail\n$$L = \\frac{100\\,000}{24} \\times 2 \\approx 8\\,300 \\text{ avions en vol en moyenne}.$$\n\n#### Vérification\nLes sites de suivi des vols affichent couramment 8 000 à 12 000 avions commerciaux en vol aux heures de pointe : cohérent. La moyenne cache un cycle jour/nuit (moins la nuit au-dessus des Amériques et de l'Europe).\n\n#### À retenir\nStock = flux × durée. La même loi estime le nombre de clients dans un magasin, d'ordres dans un carnet, de requêtes en cours dans un serveur. Ordre de grandeur : **≈ 10 000 avions**."
   },
   {
    "id": "ct-fermi-cafe",
@@ -2313,7 +2357,8 @@ window.PREPA_BANQUE = {
    "solution": "- Demande : 2 millions d'habitants, plus $\\sim 1$ million de travailleurs venant de banlieue et $\\sim 0{,}5$ million de touristes. Un adulte sur trois achète en moyenne 1 à 2 cafés hors de chez lui par jour : $\\sim 1{,}5$ million de cafés.\n- Offre : $\\sim 15\\,000$ cafés, bars et restaurants, $\\sim 100$ cafés vendus par jour chacun : $1{,}5$ million.\nOrdre de grandeur : **1 à 2 millions de cafés par jour**, les deux méthodes concordent.",
    "indice": "Par la demande (habitants, travailleurs, touristes) et par l'offre (établissements $\\times$ cafés par jour).",
    "categorie": "fermi",
-   "titre": "Cafés vendus à Paris chaque jour"
+   "titre": "Cafés vendus à Paris chaque jour",
+   "detail": "#### Ce qu'on cherche\nLe nombre de cafés vendus chaque jour dans les établissements parisiens.\n\n#### Les notions en jeu\n- **Deux estimations indépendantes** (demande et offre) qui se contrôlent mutuellement.\n- **Segmentation de la population** : habitants, travailleurs venant de l'extérieur, touristes.\n\n#### Le raisonnement pas à pas\n1. Demande : $2 + 1 + 0{,}5 = 3{,}5$ M personnes présentes en journée. Environ un tiers ($\\approx 1{,}2$ M) achète un café hors de chez soi, en moyenne 1 à 2 par jour (moyenne 1,3).\n2. Offre : $\\approx 15\\,000$ cafés, bars et restaurants ; un comptoir vend $\\approx 100$ cafés par jour en moyenne (beaucoup le matin et après le déjeuner).\n\n#### Les calculs en détail\n- Demande : $1{,}2 \\times 10^6 \\times 1{,}3 \\approx 1{,}5 \\times 10^6$.\n- Offre : $15\\,000 \\times 100 = 1{,}5 \\times 10^6$.\n\n#### Vérification\nLes deux méthodes concordent. Hypothèses les plus fragiles : la part d'acheteurs (dépend de la saison et du tourisme) et les ventes par établissement (un grand café de gare en vend des milliers).\n\n#### À retenir\nToujours croiser demande et offre. Ordre de grandeur : **1 à 2 millions de cafés par jour**."
   },
   {
    "id": "ct-fermi-cheveux",
@@ -2330,7 +2375,8 @@ window.PREPA_BANQUE = {
    "solution": "- Cuir chevelu : $\\sim 600$ cm² ; densité $\\sim 200$ cheveux par cm² : $\\sim$ **100 000 à 150 000 cheveux**.\n- Personne n'a plus de 500 000 cheveux, et Paris compte 2 millions d'habitants : par le **principe des tiroirs**, au moins deux Parisiens (en fait au moins 4) ont exactement le même nombre de cheveux.",
    "indice": "Surface du cuir chevelu $\\times$ densité. Puis compare le nombre de Parisiens au nombre maximal de cheveux.",
    "categorie": "fermi",
-   "titre": "Combien de cheveux sur une tête ? (et le principe des tiroirs)"
+   "titre": "Combien de cheveux sur une tête ? (et le principe des tiroirs)",
+   "detail": "#### Ce qu'on cherche\nLe nombre de cheveux d'une personne, puis la preuve que deux Parisiens ont le même nombre de cheveux.\n\n#### Les notions en jeu\n- **Surface × densité** pour l'estimation.\n- **Principe des tiroirs** (de Dirichlet) : si l'on range $N$ objets dans $k$ tiroirs avec $N > k$, un tiroir contient au moins 2 objets ; plus précisément, au moins $\\lceil N/k \\rceil$.\n\n#### Le raisonnement pas à pas\n1. Cuir chevelu : une demi-sphère de rayon $\\approx 10$ cm a une surface $2\\pi r^2 \\approx 630$ cm² ; la partie chevelue fait $\\approx 600$ cm².\n2. Densité : $\\approx 200$ cheveux par cm² (un cheveu tous les 0,7 mm).\n3. Tiroirs : les nombres de cheveux possibles vont de 0 à 500 000 (borne très large) : $500\\,001$ tiroirs. Objets : 2 millions de Parisiens.\n\n#### Les calculs en détail\n- Cheveux : $600 \\times 200 = 120\\,000$, soit **100 000 à 150 000**.\n- Tiroirs : $\\left\\lceil \\frac{2\\,000\\,000}{500\\,001} \\right\\rceil = \\lceil 3{,}99 \\rceil = 4$ : au moins 4 Parisiens ont exactement le même nombre de cheveux.\n\n#### À retenir\nLe principe des tiroirs prouve l'existence sans rien construire : il suffit de plus d'objets que de cases. Réponse : **≈ 10⁵ cheveux ; oui, au moins 4 Parisiens partagent le même nombre**."
   },
   {
    "id": "ct-fourmi-cube",
@@ -2351,7 +2397,8 @@ window.PREPA_BANQUE = {
    "reponse": "sqrt(5)",
    "valeur": 2.23606797749979,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLa longueur du plus court chemin **à la surface** d'un cube d'arête 1 entre deux sommets opposés.\n\n#### Les notions en jeu\n- **Patron (dépliage)** : un chemin sur la surface devient une ligne brisée dans le plan quand on déplie les faces traversées ; les longueurs sont conservées.\n- Dans le plan, le plus court chemin est le **segment** ; théorème de Pythagore.\n\n#### Le raisonnement pas à pas\n1. Le chemin doit traverser au moins deux faces (les deux sommets n'appartiennent à aucune face commune).\n2. Déplie deux faces adjacentes : elles forment un rectangle $1 \\times 2$ ; le départ et l'arrivée sont deux coins opposés de ce rectangle.\n3. Le segment qui les joint est le plus court chemin ; il traverse l'arête commune en son milieu.\n\n#### Les calculs en détail\n$$\\sqrt{1^2 + 2^2} = \\sqrt5 \\approx 2{,}236.$$\nComparaisons : le long des arêtes, 3 ; à travers le cube (interdit), $\\sqrt3 \\approx 1{,}732$.\n\n#### À retenir\nPlus court chemin sur une surface polyédrique → déplie et trace une droite. Réponse : **$\\sqrt5$**."
   },
   {
    "id": "ct-corde-terre",
@@ -2372,7 +2419,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/(2*pi)",
    "valeur": 0.15915494309189535,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa hauteur $h$ à laquelle flotte une corde équatoriale rallongée d'un mètre et soulevée uniformément.\n\n#### Les notions en jeu\n- **Périmètre du cercle** : $2\\pi R$. La relation est **linéaire** en $R$ : une augmentation de rayon $h$ augmente le périmètre de $2\\pi h$, quel que soit $R$.\n\n#### Les calculs en détail\n$$2\\pi(R + h) = 2\\pi R + 1 \\iff 2\\pi h = 1 \\iff h = \\frac{1}{2\\pi} \\approx 0{,}159 \\text{ m}.$$\n\n#### Vérification\nLe rayon de la Terre ($\\approx 6\\,371$ km) disparaît : la réponse est la même pour une orange. L'intuition (« 1 m sur 40 000 km, c'est négligeable ») se trompe car elle raisonne en proportion alors que la relation est additive.\n\n#### À retenir\nDans une relation linéaire, une variation absolue ne dépend pas du point de départ. Réponse : **$1/(2\\pi) \\approx 16$ cm**."
   },
   {
    "id": "ct-piece-roule",
@@ -2393,7 +2441,8 @@ window.PREPA_BANQUE = {
    "reponse": "2",
    "valeur": 2.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de tours sur elle-même d'une pièce qui roule sans glisser autour d'une pièce identique fixe.\n\n#### Les notions en jeu\n- **Roulement sans glissement** : l'angle de rotation propre de la pièce mobile vaut (distance parcourue par son **centre**) / (son rayon).\n- **Trajectoire du centre** : un cercle de rayon $r + r = 2r$.\n\n#### Les calculs en détail\nDistance du centre : $2\\pi \\times 2r = 4\\pi r$. Rotation propre : $\\frac{4\\pi r}{r} = 4\\pi$ radians, soit **2 tours**.\n\n#### Le piège\nRaisonner sur la longueur de contact ($2\\pi r$, la circonférence de la pièce fixe) donne 1 tour. Il faut ajouter le tour dû au fait que la pièce mobile fait le tour du centre (comme la Lune qui montre toujours la même face à la Terre fait quand même un tour sur elle-même par révolution). Formule générale pour une pièce de rayon $r$ autour d'un cercle de rayon $R$ : $\\frac{R + r}{r} = \\frac Rr + 1$ tours.\n\n#### À retenir\nCompte les rotations par la trajectoire du centre. Réponse : **2 tours**."
   },
   {
    "id": "ct-anneau-serviette",
@@ -2412,7 +2461,8 @@ window.PREPA_BANQUE = {
    "reponse": "36*pi",
    "valeur": 113.09733552923255,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe volume de ce qui reste d'une sphère percée d'un trou cylindrique passant par son centre, quand l'anneau restant a une hauteur de 6 cm.\n\n#### Les notions en jeu\n- **Principe de Cavalieri / calcul par tranches** : $V = \\int A(z)\\,dz$, où $A(z)$ est l'aire de la section à la hauteur $z$.\n- **Pythagore** dans une section : à la hauteur $z$, le rayon de la sphère vaut $\\sqrt{R^2 - z^2}$.\n- **Astuce de cas limite** : si l'énoncé admet une réponse unique sans donner $R$, la réponse ne dépend pas de $R$ ; on peut prendre le cas le plus simple.\n\n#### Le raisonnement pas à pas\n1. Notations : sphère de rayon $R$, trou de rayon $a$, hauteur de l'anneau $2c = 6$, donc $c = 3$ et $a^2 = R^2 - c^2 = R^2 - 9$.\n2. À la hauteur $z \\in [-3, 3]$, la section est un anneau entre les rayons $a$ et $\\sqrt{R^2 - z^2}$ : aire $\\pi(R^2 - z^2 - a^2) = \\pi(9 - z^2)$. Elle ne dépend pas de $R$ !\n\n#### Les calculs en détail\n$$V = \\int_{-3}^{3} \\pi(9 - z^2)\\,dz = \\pi\\left[9z - \\frac{z^3}{3}\\right]_{-3}^{3} = \\pi(27 - 9) \\times 2 = 36\\pi \\approx 113{,}1 \\text{ cm}^3.$$\nCas limite $a = 0$ : sphère de rayon 3, $\\frac43\\pi \\times 27 = 36\\pi$. ✔\n\n#### À retenir\nQuand une donnée « manque », la réponse n'en dépend pas : exploite un cas limite, puis confirme par le calcul. Réponse : **$36\\pi \\approx 113$ cm³**."
   },
   {
    "id": "ct-pole-nord",
@@ -2429,7 +2479,8 @@ window.PREPA_BANQUE = {
    "solution": "- Au **pôle Nord**.\n- Ou à environ 1 km au nord d'un cercle de latitude de circonférence $1/n$ km ($n \\ge 1$) autour du pôle Sud : la marche vers l'est fait exactement $n$ tours de ce cercle. Une infinité de cercles de départ.",
    "indice": "Le pôle Nord est une réponse. Il y en a une infinité d'autres près du pôle Sud.",
    "categorie": "geometrie",
-   "titre": "Sud, est, nord : revenir à son point de départ"
+   "titre": "Sud, est, nord : revenir à son point de départ",
+   "detail": "#### Ce qu'on cherche\nTous les points de départ d'où « 1 km sud, 1 km est, 1 km nord » ramène au départ.\n\n#### Les notions en jeu\n- **Géométrie sur la sphère** : les directions nord-sud suivent les méridiens, la direction est suit un parallèle (cercle de latitude) ; près des pôles, un parallèle peut être très court.\n\n#### Le raisonnement pas à pas\n1. Le pôle Nord : sud 1 km sur un méridien, est 1 km sur un parallèle (on reste à la même distance du pôle), nord 1 km par un autre méridien qui ramène au pôle. ✔\n2. Près du pôle Sud : choisis un parallèle de circonférence $\\frac1n$ km ($n \\ge 1$ entier). Marcher 1 km vers l'est fait exactement $n$ tours et ramène au même point. Pars 1 km au nord de ce parallèle : sud 1 km (on arrive sur le parallèle), est 1 km ($n$ tours), nord 1 km (on revient au départ).\n3. Pour chaque $n$, tous les points du cercle situé 1 km au nord conviennent.\n\n#### Les calculs en détail\nRayon du parallèle d'arrivée (approximation plane près du pôle) : $\\rho_n = \\frac{1}{2\\pi n}$ km, soit 159 m pour $n = 1$, 80 m pour $n = 2$, etc. Points de départ : à distance $1 + \\frac{1}{2\\pi n}$ km du pôle Sud.\n\n#### À retenir\nVérifie toujours si l'énoncé admet d'autres solutions que l'évidente : ici une infinité de cercles. Réponse : **le pôle Nord, ou n'importe quel point d'une infinité de cercles près du pôle Sud**."
   },
   {
    "id": "ct-somme-angles",
@@ -2450,7 +2501,8 @@ window.PREPA_BANQUE = {
    "reponse": "720",
    "valeur": 720.0,
    "tolerance": 0.005,
-   "duree": 60
+   "duree": 60,
+   "detail": "#### Ce qu'on cherche\nLa somme des angles intérieurs d'un hexagone convexe.\n\n#### Les notions en jeu\n- **Somme des angles d'un triangle** : 180°.\n- **Triangulation** : depuis un sommet, les diagonales découpent un polygone convexe à $n$ côtés en $n - 2$ triangles, dont les angles recouvrent exactement les angles du polygone.\n\n#### Les calculs en détail\n$$(6 - 2) \\times 180° = 720°.$$\nHexagone régulier : chaque angle vaut $\\frac{720}{6} = 120°$. ✔\n\n#### Autre preuve\nEn marchant le long du bord, on tourne au total de 360° (somme des angles extérieurs) : $\\sum(180° - \\alpha_i) = 360°$, donc $\\sum \\alpha_i = 6 \\times 180° - 360° = 720°$.\n\n#### À retenir\nPolygone à $n$ côtés : $(n - 2) \\times 180°$. Réponse : **720°**."
   },
   {
    "id": "ct-angle-horloge",
@@ -2472,7 +2524,8 @@ window.PREPA_BANQUE = {
    "reponse": "7.5",
    "valeur": 7.5,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nL'angle entre les aiguilles à 3 h 15.\n\n#### Les notions en jeu\n- **Vitesses angulaires** : aiguille des minutes $\\frac{360°}{60} = 6°$ par minute ; aiguille des heures $\\frac{360°}{12 \\times 60} = 0{,}5°$ par minute.\n\n#### Les calculs en détail\n- Minutes à 15 : $15 \\times 6 = 90°$.\n- Heures : $3 \\times 30° + 15 \\times 0{,}5° = 90° + 7{,}5° = 97{,}5°$.\n- Angle : $97{,}5 - 90 = 7{,}5°$.\n\nFormule générale : à $h$ heures $m$ minutes, angle $= |30h - 5{,}5m|$ (à ramener entre 0 et 180°). Ici $|90 - 82{,}5| = 7{,}5$. ✔\n\n#### À retenir\nL'aiguille des heures bouge aussi entre les heures. Réponse : **7,5°**."
   },
   {
    "id": "ct-superpositions",
@@ -2493,7 +2546,8 @@ window.PREPA_BANQUE = {
    "reponse": "22",
    "valeur": 22.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de superpositions des aiguilles des heures et des minutes en 24 h.\n\n#### Les notions en jeu\n- **Vitesse relative** : l'aiguille des minutes fait 24 tours par jour, celle des heures 2 ; la minute gagne $24 - 2 = 22$ tours sur l'heure.\n- Chaque tour gagné correspond à exactement une superposition.\n\n#### Les calculs en détail\n- 22 superpositions par jour, une toutes les $\\frac{24}{22} = \\frac{12}{11}$ h $\\approx$ 1 h 05 min 27 s.\n- Vitesse relative : $6 - 0{,}5 = 5{,}5°$ par minute ; un tour relatif : $\\frac{360}{5{,}5} = 65{,}45$ min. ✔\n\n#### Le piège\nPenser « une fois par heure, donc 24 » : entre 11 h et 13 h il n'y a qu'une superposition (à midi).\n\n#### À retenir\nRencontres de deux mobiles sur un cercle = différence du nombre de tours. Réponse : **22**."
   },
   {
    "id": "ct-vitesse-moyenne",
@@ -2514,7 +2568,8 @@ window.PREPA_BANQUE = {
    "reponse": "40",
    "valeur": 40.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa vitesse moyenne sur un aller à 30 km/h et un retour à 60 km/h de même distance.\n\n#### Les notions en jeu\n- **Vitesse moyenne** = distance totale / temps total (pas la moyenne des vitesses).\n- **Moyenne harmonique** : pour deux trajets de même longueur, $\\bar v = \\frac{2}{\\frac1{v_1} + \\frac1{v_2}}$.\n\n#### Les calculs en détail\nPour $d = 60$ km : aller 2 h, retour 1 h ; total 120 km en 3 h :\n$$\\bar v = \\frac{120}{3} = 40 \\text{ km/h} = \\frac{2}{\\frac1{30} + \\frac1{60}} = \\frac{2}{\\frac{3}{60}} = 40.$$\n\n#### Le piège\n45 km/h serait vrai pour des **durées** égales, pas des distances égales. On passe deux fois plus de temps à 30 qu'à 60.\n\n#### À retenir\nMoyenne de vitesses sur des distances égales → harmonique ; sur des durées égales → arithmétique. Réponse : **40 km/h**."
   },
   {
    "id": "ct-escargot",
@@ -2535,7 +2590,8 @@ window.PREPA_BANQUE = {
    "reponse": "28",
    "valeur": 28.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe jour où l'escargot sort d'un puits de 30 m (+3 m le jour, −2 m la nuit).\n\n#### Les notions en jeu\n- **Effet de bord** : le bilan net est +1 m par jour complet, mais la sortie se produit **pendant** une journée, avant la glissade.\n\n#### Le raisonnement pas à pas\n1. Au matin du jour $n$, l'escargot est à $n - 1$ m.\n2. Pendant le jour $n$, il atteint $n - 1 + 3 = n + 2$ m.\n3. Il sort quand $n + 2 \\ge 30$, soit $n \\ge 28$.\n\n#### Les calculs en détail\nMatin du jour 28 : 27 m ; il monte à 30 m et sort. Au jour 27, il n'atteint que 29 m puis redescend à 27.\n\n#### À retenir\nMéfie-toi des bilans moyens quand l'arrêt se produit en cours de cycle. Réponse : **jour 28**."
   },
   {
    "id": "ct-nenuphars",
@@ -2556,7 +2612,8 @@ window.PREPA_BANQUE = {
    "reponse": "47",
    "valeur": 47.0,
    "tolerance": 0.005,
-   "duree": 60
+   "duree": 60,
+   "detail": "#### Ce qu'on cherche\nLe jour où la tache couvrait la moitié de l'étang, sachant qu'elle double chaque jour et le couvre au jour 48.\n\n#### Les notions en jeu\n- **Croissance exponentielle** : $S(n) = S_0 \\cdot 2^n$ ; reculer d'un jour divise par 2.\n\n#### Les calculs en détail\n$S(47) = \\frac{S(48)}{2}$ = moitié de l'étang : **jour 47**.\n\n#### Le piège\nRépondre 24 (moitié du temps) : c'est raisonner linéairement. Au jour 24, la tache ne couvre que $2^{-24} \\approx 6 \\times 10^{-8}$ de l'étang.\n\n#### À retenir\nEn croissance exponentielle, l'essentiel arrive à la fin. Réponse : **47**."
   },
   {
    "id": "ct-chapeau-riviere",
@@ -2577,7 +2634,8 @@ window.PREPA_BANQUE = {
    "reponse": "10",
    "valeur": 10.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe temps nécessaire au rameur pour rattraper son chapeau après 10 minutes d'éloignement.\n\n#### Les notions en jeu\n- **Changement de référentiel** : dans le référentiel de l'eau (qui avance à la vitesse du courant), le chapeau est immobile et le rameur a la même vitesse à l'aller et au retour.\n\n#### Le raisonnement pas à pas\n1. Dans le référentiel de l'eau, le rameur s'éloigne du chapeau à la vitesse $v$ pendant 10 min : distance $10v$.\n2. Il revient à la même vitesse $v$ : il lui faut 10 min.\n\n#### Les calculs en détail (vérification dans le référentiel de la rive)\nCourant $u$ (vers l'aval), vitesse propre $v$. Pendant 10 min, le rameur remonte de $(v - u) \\cdot 10$ et le chapeau descend de $u \\cdot 10$ : écart $= (v - u) \\cdot 10 + u \\cdot 10 = 10v$ ; vitesse de rapprochement au retour $= (v + u) - u = v$. Temps $= \\frac{10v}{v} = 10$ min. ✔\n\n#### À retenir\nChoisis le référentiel où un objet est immobile. Réponse : **10 minutes**."
   },
   {
    "id": "ct-course-handicap",
@@ -2594,7 +2652,8 @@ window.PREPA_BANQUE = {
    "solution": "Quand A a couru 100 m, B en a couru 90 : ils sont côte à côte à 10 m de l'arrivée. A, plus rapide, finit devant : **A gagne**.",
    "indice": "Où sont-ils quand A a couru 100 m ?",
    "categorie": "mouvement",
-   "titre": "Course de 100 m avec handicap de 10 m"
+   "titre": "Course de 100 m avec handicap de 10 m",
+   "detail": "#### Ce qu'on cherche\nQui gagne la revanche si A part 10 m derrière la ligne.\n\n#### Les notions en jeu\n- **Proportionnalité des distances à vitesses constantes** : quand A court 100 m, B court 90 m (rapport $\\frac{9}{10}$).\n\n#### Le raisonnement pas à pas\n1. A doit courir 110 m, B 100 m.\n2. Quand A a couru 100 m, B en a couru 90 : tous deux sont à 10 m de l'arrivée.\n3. Sur les 10 derniers mètres, A est plus rapide : il arrive premier.\n\n#### Les calculs en détail\nPendant que A court ses 10 derniers mètres, B en court 9 : A gagne de 1 m.\n\n#### À retenir\nPlace-toi au moment clé où la situation est symétrique. Réponse : **A gagne, d'un mètre**."
   },
   {
    "id": "ct-jour-semaine",
@@ -2611,7 +2670,8 @@ window.PREPA_BANQUE = {
    "solution": "Du 25 novembre au 1ᵉʳ janvier 2027 : 37 jours, soit $37 \\equiv 2 \\pmod 7$ : un **vendredi**. De 2027 à 2078 : 51 années, dont 13 bissextiles (2028 à 2076) : décalage $51 + 13 = 64 \\equiv 1 \\pmod 7$. Le 1ᵉʳ janvier 2078 est un **samedi**.",
    "indice": "Une année décale le jour de la semaine de 1, une année bissextile de 2. Commence par le 1ᵉʳ janvier 2027.",
    "categorie": "mouvement",
-   "titre": "Quel jour de la semaine tombe le 1er janvier 2078 ?"
+   "titre": "Quel jour de la semaine tombe le 1er janvier 2078 ?",
+   "detail": "#### Ce qu'on cherche\nLe jour de la semaine du 1ᵉʳ janvier 2078, sachant que le 25 novembre 2026 est un mercredi.\n\n#### Les notions en jeu\n- **Arithmétique modulo 7** : décaler de $d$ jours décale le jour de la semaine de $d \\bmod 7$.\n- **Années** : 365 jours $\\equiv 1 \\pmod 7$, 366 $\\equiv 2$. **Bissextiles** : divisibles par 4, sauf les siècles non divisibles par 400 (2000 l'était, 2100 ne le sera pas ; aucune exception entre 2027 et 2077).\n\n#### Le raisonnement pas à pas\n1. Du 25 novembre 2026 au 1ᵉʳ janvier 2027 : 5 jours restants en novembre (26 au 30), 31 en décembre, plus 1 : $5 + 31 + 1 = 37$ jours.\n2. $37 = 5 \\times 7 + 2$ : mercredi + 2 = vendredi.\n3. Du 1ᵉʳ janvier 2027 au 1ᵉʳ janvier 2078 : 51 années (2027 à 2077), dont les bissextiles 2028, 2032, …, 2076 : $\\frac{2076 - 2028}{4} + 1 = 13$.\n\n#### Les calculs en détail\nDécalage : $51 \\times 1 + 13 \\times 1 = 64$ (chaque année décale de 1, chaque bissextile d'un de plus). $64 = 9 \\times 7 + 1$ : vendredi + 1 = **samedi**.\n\n#### Vérification\nUn calendrier informatique confirme : 1ᵉʳ janvier 2027 vendredi, 1ᵉʳ janvier 2078 samedi. ✔\n\n#### À retenir\nCompte les jours modulo 7, par blocs (mois, années, bissextiles). Réponse : **samedi**."
   },
   {
    "id": "ct-train-mouche",
@@ -2633,7 +2693,8 @@ window.PREPA_BANQUE = {
    "reponse": "75",
    "valeur": 75.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa distance parcourue par une mouche qui vole à 75 km/h entre deux trains qui se rapprochent.\n\n#### Les notions en jeu\n- **Distance = vitesse × durée** ; la durée de vol est celle avant la rencontre des trains.\n- **Vitesse de rapprochement** : $50 + 50 = 100$ km/h.\n\n#### Les calculs en détail\nRencontre après $\\frac{100}{100} = 1$ h. Distance de la mouche : $75 \\times 1 = 75$ km.\n\n#### Vérification par la série\nPremier trajet : la mouche et le train d'en face se rapprochent à 125 km/h : $\\frac{100}{125} = 0{,}8$ h, soit 60 km. La distance entre trains est alors $100 - 100 \\times 0{,}8 = 20$ km, soit $\\frac15$ de la précédente. Les trajets forment une suite géométrique de raison $\\frac15$ : $60 \\times \\frac{1}{1 - 1/5} = 60 \\times \\frac54 = 75$ km. ✔\n\n#### À retenir\nCherche la quantité globale (le temps) avant de sommer une infinité de morceaux. Réponse : **75 km**."
   },
   {
    "id": "ct-echiquier-dominos",
@@ -2650,7 +2711,8 @@ window.PREPA_BANQUE = {
    "solution": "**Non**. Les deux coins opposés sont de la même couleur : il reste 32 cases d'une couleur et 30 de l'autre, alors que 31 dominos couvrent 31 cases de chaque couleur.",
    "indice": "Chaque domino couvre une case blanche et une case noire. De quelle couleur sont les deux coins retirés ?",
    "categorie": "invariants",
-   "titre": "Échiquier privé de deux coins opposés et dominos"
+   "titre": "Échiquier privé de deux coins opposés et dominos",
+   "detail": "#### Ce qu'on cherche\nSavoir si 31 dominos $2 \\times 1$ peuvent paver l'échiquier privé de deux coins opposés, et le prouver.\n\n#### Les notions en jeu\n- **Invariant de coloriage** : on colorie les cases (ici le damier existant) de sorte que chaque pièce couvre une quantité fixe de chaque couleur.\n- **Preuve d'impossibilité par comptage** : si le pavage existait, il imposerait une égalité de comptages qui est fausse.\n\n#### Le raisonnement pas à pas\n1. Deux cases voisines (horizontalement ou verticalement) sont toujours de couleurs différentes : un domino couvre **une blanche et une noire**.\n2. Les coins opposés $(1, 1)$ et $(8, 8)$ ont la même couleur : la couleur d'une case $(i, j)$ dépend de la parité de $i + j$, et $1 + 1 = 2$ et $8 + 8 = 16$ sont tous deux pairs.\n3. Après retrait : 30 cases de cette couleur et 32 de l'autre.\n\n#### Les calculs en détail\n31 dominos couvriraient 31 blanches et 31 noires ; or il y a $32 \\ne 31$ cases d'une couleur. Contradiction : **pavage impossible**.\n\n#### Vérification\nSi l'on retire une blanche et une noire quelconques, le pavage est toujours possible (théorème de Gomory) : l'obstruction est uniquement de couleur.\n\n#### À retenir\nPour prouver qu'un découpage est impossible, cherche un coloriage où chaque pièce couvre une quantité fixe de chaque couleur. Réponse : **non**."
   },
   {
    "id": "ct-cameleons",
@@ -2665,7 +2727,8 @@ window.PREPA_BANQUE = {
    "solution": "Une rencontre change les effectifs $(g, b, p)$ en $(g - 1, b - 1, p + 2)$ (ou permutations) : chaque différence varie de 0 ou de $\\pm 3$. Les différences **modulo 3** sont invariantes. Au départ : $b - g = 2$, $p - b = 2$, $p - g = 4 \\equiv 1$. Tous de la même couleur exigerait deux effectifs nuls, donc une différence $\\equiv 0$ : aucune n'est multiple de 3. **Impossible**.",
    "indice": "Regarde les différences des effectifs deux à deux, modulo 3.",
    "categorie": "invariants",
-   "titre": "Caméléons de trois couleurs"
+   "titre": "Caméléons de trois couleurs",
+   "detail": "#### Ce qu'on cherche\nSi 13 gris, 15 bruns et 17 pourpres peuvent devenir tous de la même couleur.\n\n#### Les notions en jeu\n- **Invariant** : une quantité qui ne change pas à chaque opération.\n- **Congruences modulo 3** : $a \\equiv b \\pmod 3$ si $3$ divise $a - b$.\n\n#### Le raisonnement pas à pas\n1. Une rencontre gris–brun fait $(g, b, p) \\to (g - 1, b - 1, p + 2)$ (et de même pour les autres paires).\n2. Effet sur les différences : $g - b$ ne change pas ; $p - g$ et $p - b$ augmentent de 3. Dans tous les cas, chaque différence varie de $0$ ou $\\pm 3$ : les différences **modulo 3** sont invariantes.\n3. Tous de la même couleur, disons tous pourpres : $g = b = 0$, donc $g - b = 0 \\equiv 0 \\pmod 3$. Il faudrait une différence multiple de 3.\n\n#### Les calculs en détail\nAu départ : $b - g = 2$, $p - b = 2$, $p - g = 4 \\equiv 1 \\pmod 3$. Aucune n'est $\\equiv 0$, et cela restera vrai pour toujours : **impossible**.\n\n#### Vérification\nAvec 13, 16, 17 : $b - g = 3 \\equiv 0$ ; l'invariant ne l'interdit plus, et effectivement on peut alors tous les rendre pourpres.\n\n#### À retenir\nOpération qui ajoute ou retire des quantités fixes → regarde les différences (ou la somme) modulo le pas. Réponse : **non**."
   },
   {
    "id": "ct-poignees-impaires",
@@ -2682,7 +2745,8 @@ window.PREPA_BANQUE = {
    "solution": "La somme des nombres de mains serrées vaut deux fois le nombre de poignées de main (chacune compte pour deux personnes) : elle est paire. Une somme d'entiers est paire si et seulement si elle contient un nombre pair de termes impairs. C'est le lemme des poignées de main de la théorie des graphes.",
    "indice": "Additionne le nombre de mains serrées par chacun.",
    "categorie": "invariants",
-   "titre": "Ceux qui ont serré un nombre impair de mains"
+   "titre": "Ceux qui ont serré un nombre impair de mains",
+   "detail": "#### Ce qu'on cherche\nProuver que le nombre de personnes ayant serré un nombre impair de mains est pair.\n\n#### Les notions en jeu\n- **Double comptage** : compter la même quantité de deux façons.\n- **Lemme des poignées de main** (théorie des graphes) : $\\sum_v \\deg(v) = 2|E|$.\n- **Parité d'une somme** : une somme est paire si et seulement si elle contient un nombre pair de termes impairs.\n\n#### Le raisonnement pas à pas\n1. Modélise : personnes = sommets, poignées de main = arêtes ; $d_v$ = nombre de mains serrées par $v$.\n2. Compte les couples (personne, poignée à laquelle elle a participé) : par personne, $\\sum_v d_v$ ; par poignée, chacune a 2 participants, soit $2E$.\n3. Donc $\\sum_v d_v = 2E$ est pair.\n4. Les termes pairs ne changent pas la parité ; il faut donc un nombre pair de termes impairs.\n\n#### Vérification\nExemple : A serre B et C ; B serre C. Degrés 2, 2, 2 : aucun impair (0, pair). Ajoute D qui serre A : degrés 3, 2, 2, 1 : deux impairs. ✔\n\n#### À retenir\nLe double comptage transforme une affirmation sur des individus en une affirmation sur un total. Réponse : **le nombre est pair**."
   },
   {
    "id": "ct-tableau-effacer",
@@ -2697,7 +2761,8 @@ window.PREPA_BANQUE = {
    "solution": "$a + b$ et $|a - b|$ ont la même parité : la parité de la somme est invariante. Au départ, $1 + \\dots + 10 = 55$ est impair ; le dernier nombre est donc impair : **jamais 0**.",
    "indice": "Que devient la parité de la somme des nombres au tableau ?",
    "categorie": "invariants",
-   "titre": "Effacer deux nombres et écrire leur différence"
+   "titre": "Effacer deux nombres et écrire leur différence",
+   "detail": "#### Ce qu'on cherche\nSi le dernier nombre restant peut valoir 0 quand on remplace sans cesse $a, b$ par $|a - b|$ à partir de $1, \\dots, 10$.\n\n#### Les notions en jeu\n- **Invariant de parité** : la parité de la somme des nombres au tableau.\n- $a + b$ et $|a - b|$ ont la même parité, car $(a + b) - (a - b) = 2b$ est pair.\n\n#### Le raisonnement pas à pas\n1. Remplacer $a$ et $b$ par $|a - b|$ change la somme de $a + b - |a - b| = 2\\min(a, b)$ : un nombre pair.\n2. La parité de la somme est donc invariante.\n3. À la fin, la somme est le dernier nombre.\n\n#### Les calculs en détail\n$$1 + 2 + \\dots + 10 = \\frac{10 \\times 11}{2} = 55, \\text{ impair}.$$\nLe dernier nombre est impair : il ne peut pas valoir 0.\n\n#### Vérification\nAvec $1, \\dots, 4$ (somme 10, paire), on peut obtenir 0 : $(1, 2) \\to 1$, $(3, 4) \\to 1$, $(1, 1) \\to 0$. ✔\n\n#### À retenir\nOpération qui remplace des nombres → regarde ce qu'elle fait à la somme, au produit, à la parité. Réponse : **non, jamais 0**."
   },
   {
    "id": "ct-puzzle-15",
@@ -2712,7 +2777,8 @@ window.PREPA_BANQUE = {
    "solution": "Considère la permutation des 16 cases (case vide comprise) : chaque glissement est une transposition et change sa parité ; il déplace aussi la case vide d'une case, ce qui change la couleur (damier) de sa position. La quantité « parité de la permutation + couleur de la case vide » est donc invariante. Échanger 14 et 15 change la parité sans bouger la case vide : **impossible** (Sam Loyd offrait 1 000 \\$ pour une solution).",
    "indice": "Chaque glissement est une transposition avec la case vide. Que font la parité de la permutation et la position de la case vide ?",
    "categorie": "invariants",
-   "titre": "Le taquin dont on a échangé deux pièces"
+   "titre": "Le taquin dont on a échangé deux pièces",
+   "detail": "#### Ce qu'on cherche\nProuver qu'on ne peut pas revenir à l'ordre normal au taquin après avoir échangé à la main les pièces 14 et 15.\n\n#### Les notions en jeu\n- **Signature (parité) d'une permutation** : toute permutation est un produit de transpositions ; la parité de leur nombre ne dépend pas de la décomposition. Composer par une transposition change la parité.\n- **Coloriage en damier** des 16 cases : un déplacement d'une case change la couleur.\n- **Invariant combiné** : somme de deux parités.\n\n#### Le raisonnement pas à pas\n1. Considère la configuration comme une permutation des 16 cases, la case vide comptant comme une pièce « 16 ».\n2. Un glissement échange la case vide avec une pièce voisine : c'est une transposition, la parité de la permutation change.\n3. Ce même glissement déplace la case vide d'une case : la couleur de sa case change.\n4. Donc $\\text{(parité de la permutation)} + \\text{(couleur de la case vide)} \\pmod 2$ est invariant.\n5. L'échange manuel de 14 et 15 change la parité de la permutation sans déplacer la case vide : il change l'invariant.\n\n#### Les calculs en détail\nPosition normale : permutation identité (paire), vide en bas à droite. Position modifiée : une transposition (impaire), vide au même endroit. Les invariants diffèrent : aucune suite de glissements ne relie les deux positions.\n\n#### Vérification\nCe sont exactement deux classes : les $16!$ configurations se partagent en deux moitiés de $\\frac{16!}{2}$ ; à l'intérieur d'une classe, tout est atteignable (résultat de Johnson et Story, 1879).\n\n#### À retenir\nMouvements = transpositions → la signature est l'invariant naturel, à corriger par ce qui bouge en même temps (la case vide). Réponse : **impossible**."
   },
   {
    "id": "ct-recouvrement-pieces",
@@ -2727,7 +2793,8 @@ window.PREPA_BANQUE = {
    "solution": "Regarde la parité du nombre de faces parmi les cases $\\{(1,1), (1,2), (2,1), (2,2)\\}$ (un carré $2 \\times 2$). Toute ligne ou colonne en contient 0 ou 2 : l'opération ne change pas la parité. Au départ, une seule face (le centre) : impair. À l'arrivée : 0, pair. **Impossible**.",
    "indice": "Regarde la parité du nombre de faces dans un sous-ensemble bien choisi de pièces.",
    "categorie": "invariants",
-   "titre": "Retourner trois pièces à la fois"
+   "titre": "Retourner trois pièces à la fois",
+   "detail": "#### Ce qu'on cherche\nSi l'on peut mettre les 9 pièces côté pile en retournant à chaque fois une ligne ou une colonne entière, en partant d'une seule face au centre.\n\n#### Les notions en jeu\n- **Invariant de parité sur un sous-ensemble** : on choisit un ensemble de cases que chaque opération coupe en un nombre **pair** de cases.\n- Retourner $k$ pièces d'un ensemble change le nombre de faces de cet ensemble d'une quantité de même parité que $k$.\n\n#### Le raisonnement pas à pas\n1. Choisis $S = \\{(1,1), (1,2), (2,1), (2,2)\\}$, le carré $2 \\times 2$ en haut à gauche, qui contient le centre $(2, 2)$.\n2. Une ligne coupe $S$ en 2 cases (lignes 1 et 2) ou 0 (ligne 3) ; une colonne aussi (colonnes 1 et 2 : 2 cases ; colonne 3 : 0).\n3. Retourner 2 ou 0 cases de $S$ change le nombre de faces dans $S$ de $-2$, $0$ ou $+2$ : la parité est invariante.\n\n#### Les calculs en détail\nDépart : faces dans $S$ = 1 (le centre), impair. Objectif : 0, pair. **Impossible**.\n\n#### Vérification\nLes opérations commutent et deux applications s'annulent : il n'y a que $2^6 = 64$ combinaisons (au plus) ; on peut vérifier qu'aucune n'isole le centre. L'invariant le prouve sans énumération.\n\n#### À retenir\nAvec des opérations « retourner un groupe », cherche un ensemble que chaque groupe intersecte en un nombre pair de cases. Réponse : **impossible**."
   },
   {
    "id": "ct-fourmis",
@@ -2749,7 +2816,8 @@ window.PREPA_BANQUE = {
    "reponse": "100",
    "valeur": 100.0,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe temps maximal avant que les 100 fourmis soient toutes tombées du bâton d'un mètre (vitesse 1 cm/s).\n\n#### Les notions en jeu\n- **Changement de point de vue (bijection)** : si l'on oublie l'identité des fourmis, une collision avec demi-tour est indiscernable d'un croisement sans interaction.\n- **Ensemble des positions** comme objet invariant.\n\n#### Le raisonnement pas à pas\n1. Deux fourmis se rencontrent au point $x$ et font demi-tour. L'ensemble des positions et des directions juste après est exactement le même que si elles s'étaient traversées : seule l'étiquette change.\n2. Donc l'ensemble des positions occupées évolue comme si chaque fourmi « fantôme » allait tout droit sans interaction.\n3. Une fourmi fantôme partant de la position $x$ vers la droite tombe au bout de $100 - x$ secondes ; vers la gauche, au bout de $x$ secondes. Toujours au plus 100 s.\n4. Le bâton est vide quand tous les fantômes sont tombés.\n\n#### Les calculs en détail\nTemps total $= \\max_i(\\text{temps du fantôme } i) \\le 100$ s, et la borne est atteinte si une fourmi est tout au bord gauche et orientée vers la droite (ou l'inverse). Au pire : **100 s**.\n\n#### Vérification\nLes fourmis gardent leur ordre sur le bâton (elles ne se croisent jamais réellement) : cela permet même de savoir quelle fourmi tombe quand, en triant les temps des fantômes.\n\n#### À retenir\nQuand des objets identiques interagissent, demande-toi si l'interaction change quelque chose une fois les étiquettes oubliées. Réponse : **100 secondes**."
   },
   {
    "id": "ct-interrupteurs",
@@ -2767,7 +2835,8 @@ window.PREPA_BANQUE = {
    "en": "Three switches downstairs control one bulb in the attic; you may go up only once. How do you identify the right switch?",
    "indice": "Une observation visuelle n'a que deux issues (allumée ou éteinte). Quelle autre grandeur physique peux-tu observer ?",
    "categorie": "logique",
-   "titre": "Trois interrupteurs, une ampoule au grenier"
+   "titre": "Trois interrupteurs, une ampoule au grenier",
+   "detail": "#### Ce qu'on cherche\nIdentifier, en une seule visite au grenier, lequel des 3 interrupteurs commande l'ampoule.\n\n#### Les notions en jeu\n- **Argument d'information** : il faut distinguer 3 cas ; une observation binaire (allumée / éteinte) n'en distingue que 2. Il faut une seconde grandeur observable.\n- **Mémoire physique** : une ampoule à incandescence chauffe quand elle est allumée et reste chaude quelques minutes.\n\n#### Le raisonnement pas à pas\n1. Allume l'interrupteur 1 pendant 5 à 10 minutes, puis éteins-le.\n2. Allume l'interrupteur 2 et monte immédiatement.\n3. Observe : allumée → 2 ; éteinte et chaude → 1 ; éteinte et froide → 3.\n\n#### À retenir\nCompte d'abord les cas à distinguer, puis cherche assez d'issues observables (ici : lumière × chaleur). Réponse : **utiliser la chaleur de l'ampoule**."
   },
   {
    "id": "ct-deux-gardiens",
@@ -2784,7 +2853,8 @@ window.PREPA_BANQUE = {
    "solution": "Demande à l'un d'eux : « Si je demandais à l'autre gardien quelle porte mène à la liberté, laquelle m'indiquerait-il ? » puis prends **l'autre porte**.\n- Si tu interroges le sincère, il rapporte fidèlement le mensonge de l'autre : il désigne la mauvaise porte.\n- Si tu interroges le menteur, il déforme la réponse (vraie) du sincère : il désigne aussi la mauvaise porte.\nAutre question valable : « Si je te demandais si cette porte mène à la liberté, que répondrais-tu ? » : la double négation du menteur donne la vérité.",
    "indice": "Construis une question dont la réponse passe par les deux gardiens : la vérité et le mensonge se composent alors toujours en un mensonge.",
    "categorie": "logique",
-   "titre": "Deux portes, deux gardiens, une question"
+   "titre": "Deux portes, deux gardiens, une question",
+   "detail": "#### Ce qu'on cherche\nUne question unique, posée à un seul gardien (sincère ou menteur, on ne sait pas), qui révèle la bonne porte.\n\n#### Les notions en jeu\n- **Composition de fonctions de vérité** : sincère = identité, menteur = négation. Passer par les deux gardiens compose identité et négation : toujours une négation, quel que soit l'ordre.\n- **Double négation** : demander au menteur ce qu'il répondrait lui-même annule son mensonge.\n\n#### Le raisonnement pas à pas\nQuestion : « Si je demandais à l'autre gardien quelle porte mène à la liberté, laquelle désignerait-il ? »\n- Au sincère : l'autre (menteur) désignerait la porte de la mort ; le sincère le rapporte fidèlement → porte de la mort.\n- Au menteur : l'autre (sincère) désignerait la liberté ; le menteur ment sur cette réponse → porte de la mort.\nDans les deux cas, la porte désignée est la mauvaise : prends l'autre.\n\n#### Les calculs en détail\n| interrogé | réponse de l'autre | réponse rapportée |\n|---|---|---|\n| sincère | mort (menteur) | mort |\n| menteur | liberté (sincère) | mort |\n\nVariante : « Si je te demandais si cette porte mène à la liberté, que répondrais-tu ? » ; menteur : non(non(vrai)) = vrai.\n\n#### À retenir\nRends la réponse indépendante de l'inconnue en faisant intervenir les deux comportements. Réponse : **demander ce que dirait l'autre, puis prendre l'autre porte**."
   },
   {
    "id": "ct-chevaliers-fripons",
@@ -2801,7 +2871,8 @@ window.PREPA_BANQUE = {
    "solution": "Un chevalier ne peut pas dire « je suis un fripon » : A est donc un **fripon**. Sa phrase est fausse, donc ils ne sont pas tous deux fripons : B est un **chevalier**.\nMéthode générale : supposer un cas, chercher la contradiction ; ou écrire chaque affirmation comme une équation logique « A est chevalier ⇔ la phrase est vraie ».",
    "indice": "Un chevalier pourrait-il prononcer cette phrase ?",
    "categorie": "logique",
-   "titre": "Chevaliers et fripons"
+   "titre": "Chevaliers et fripons",
+   "detail": "#### Ce qu'on cherche\nLa nature de A et de B, sachant que A dit « nous sommes tous les deux des fripons ».\n\n#### Les notions en jeu\n- **Équation logique** : « A est chevalier $\\iff$ ce qu'il dit est vrai ».\n- **Raisonnement par cas** et recherche de contradiction.\n\n#### Le raisonnement pas à pas\n1. Si A était chevalier, sa phrase serait vraie, donc A serait un fripon : contradiction. A est un fripon.\n2. A ment : « A et B sont fripons » est faux. Comme A est fripon, c'est que B n'est pas fripon : B est chevalier.\n\n#### Les calculs en détail\n| A | B | phrase « A et B fripons » | cohérent ? |\n|---|---|---|---|\n| chevalier | — | doit être vraie, mais A chevalier la rend fausse | non |\n| fripon | fripon | vraie, mais un fripon ment | non |\n| fripon | chevalier | fausse, et un fripon ment | **oui** |\n\n#### À retenir\nÉcris la table des cas et élimine les incohérents. Réponse : **A fripon, B chevalier**."
   },
   {
    "id": "ct-trois-oracles",
@@ -2816,7 +2887,8 @@ window.PREPA_BANQUE = {
    "solution": "Avec $E(Q)$ = « Si je te demandais Q, répondrais-tu da ? », Vrai et Faux répondent tous deux « da » si Q est vraie et « ja » sinon, quel que soit le sens de « da » (double négation).\n1. Demande à l'oracle B : $E$(« A est-il Aléatoire ? »). Si « da », C n'est pas Aléatoire ; si « ja », A n'est pas Aléatoire. Dans les deux cas tu connais un oracle X qui est Vrai ou Faux.\n2. Demande à X : $E$(« Es-tu Faux ? ») : tu sais s'il est Vrai ou Faux.\n3. Demande à X : $E$(« B est-il Aléatoire ? ») : tu en déduis le troisième par élimination.\nLe point clé : la question 1 est utile même si B est Aléatoire (sa réponse ne dit alors rien, mais aucun des deux cas ne désigne Aléatoire par erreur, car Aléatoire c'est B).",
    "indice": "Rends la question insensible à la fois au mensonge et à la langue : « Si je te demandais Q, répondrais-tu da ? » La première question sert à trouver un oracle qui n'est sûrement pas Aléatoire.",
    "categorie": "logique",
-   "titre": "Trois oracles : vrai, faux et aléatoire"
+   "titre": "Trois oracles : vrai, faux et aléatoire",
+   "detail": "#### Ce qu'on cherche\nIdentifier Vrai, Faux et Aléatoire en 3 questions fermées, réponses « da » / « ja » de sens inconnu.\n\n#### Les notions en jeu\n- **Question « contrefactuelle »** $E(Q)$ = « Si je te demandais Q, répondrais-tu da ? ». Pour Vrai comme pour Faux, la réponse est « da » si et seulement si Q est vraie : le mensonge et la langue s'annulent (double négation).\n- **Isoler un oracle non aléatoire** dès la première question.\n\n#### Le raisonnement pas à pas\n**Pourquoi $E(Q)$ marche** (cas de Faux, « da » = oui, Q vraie) : à Q il répondrait « non » = « ja » ; à « répondrais-tu da ? » la vraie réponse est non, il ment : « oui » = « da ». On vérifie de même les 3 autres cas : réponse « da » ssi Q vraie.\n1. Demande à B : $E$(« A est-il Aléatoire ? »).\n   - Si B n'est pas Aléatoire, sa réponse est fiable : « da » → A est Aléatoire, donc C ne l'est pas ; « ja » → A ne l'est pas.\n   - Si B est Aléatoire, sa réponse est quelconque, mais alors ni A ni C ne sont Aléatoires : la conclusion « C n'est pas Aléatoire » ou « A n'est pas Aléatoire » reste juste.\n   On connaît donc un oracle X qui est Vrai ou Faux.\n2. Demande à X : $E$(« Es-tu Vrai ? »). Comme $E$ renvoie « da » exactement quand la question posée est vraie, « da » signifie que X est Vrai, « ja » qu'il est Faux.\n3. Demande à X : $E$(« B est-il Aléatoire ? ») : on identifie Aléatoire parmi les deux restants, et le dernier est déduit.\n\n#### À retenir\nConstruis des questions dont la réponse ne dépend que du fait étudié (insensibles au mensonge et à la langue), puis utilise la première question pour écarter l'oracle aléatoire. Réponse : **la procédure en 3 questions ci-dessus**."
   },
   {
    "id": "ct-yeux-bleus",
@@ -2831,7 +2903,8 @@ window.PREPA_BANQUE = {
    "solution": "Par récurrence : avec $k$ insulaires aux yeux bleus, ils partent **tous le $k$-ième soir**. Ici, les 100 partent le centième soir.\n- $k = 1$ : l'unique ne voit aucun œil bleu, comprend que c'est lui, part le premier soir.\n- $k = 2$ : chacun voit un œil bleu ; si l'autre ne part pas le premier soir, c'est qu'il voyait lui aussi quelqu'un : ils partent le deuxième soir.\n- Au rang $k$, chacun en voit $k - 1$ ; ne voyant personne partir le soir $k - 1$, il conclut.\nL'annonce n'apporte aucun fait nouveau à chacun, mais crée une **connaissance commune** (tout le monde sait que tout le monde sait… à tout ordre) qui déclenche le compte à rebours.",
    "indice": "Commence avec 1 insulaire aux yeux bleus, puis 2, puis 3. Qu'est-ce que l'annonce a appris, alors que tout le monde voyait déjà des yeux bleus ?",
    "categorie": "logique",
-   "titre": "Les insulaires aux yeux bleus"
+   "titre": "Les insulaires aux yeux bleus",
+   "detail": "#### Ce qu'on cherche\nCe qui se passe après l'annonce « je vois au moins une personne aux yeux bleus » sur une île de 100 insulaires aux yeux bleus.\n\n#### Les notions en jeu\n- **Récurrence** sur le nombre $k$ d'insulaires aux yeux bleus.\n- **Connaissance commune** : un fait est connu de tous, que tous savent que tous le savent, et ainsi de suite à tout ordre. L'annonce publique transforme une connaissance partagée en connaissance commune.\n\n#### Le raisonnement pas à pas\n- **$k = 1$** : l'insulaire aux yeux bleus ne voit personne aux yeux bleus ; l'annonce lui apprend que c'est lui. Il part le 1ᵉʳ soir.\n- **$k = 2$** : chacun voit une personne aux yeux bleus et raisonne : « si je n'ai pas les yeux bleus, elle est seule et partira ce soir ». Personne ne part le 1ᵉʳ soir : chacun conclut avoir les yeux bleus ; les deux partent le 2ᵉ soir.\n- **Rang $k$** : chacun voit $k - 1$ personnes aux yeux bleus ; s'il n'avait pas les yeux bleus, elles partiraient le soir $k - 1$ (hypothèse de récurrence). Personne ne part ce soir-là : il conclut et tous partent le soir $k$.\n\n#### Les calculs en détail\nAvec 100 insulaires : rien ne se passe pendant 99 soirs ; les 100 partent le **100ᵉ soir**.\n\n#### Pourquoi l'annonce change tout\nAvant l'annonce, chacun sait déjà qu'il y a des yeux bleus (il en voit 99). Mais pour $k = 2$, A ne sait pas que B sait qu'il y en a au moins un (si A n'avait pas les yeux bleus, B n'en verrait aucun). Le compte à rebours repose sur une chaîne « A sait que B sait que C sait… » de profondeur 100 : seule une annonce publique la crée.\n\n#### À retenir\nÉnigmes de connaissance : récurrence sur le nombre d'agents, et distinguer « tout le monde sait » de « connaissance commune ». Réponse : **les 100 partent le 100ᵉ soir**."
   },
   {
    "id": "ct-anniversaire-cheryl",
@@ -2851,7 +2924,8 @@ window.PREPA_BANQUE = {
    "titre": "L'anniversaire de Cheryl (ce que l'autre sait)",
    "voir": [
     "ct-somme-produit"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLa date d'anniversaire déduite d'un dialogue entre Albert (qui connaît le mois) et Bernard (qui connaît le jour).\n\n#### Les notions en jeu\n- **Raisonnement épistémique** : chaque phrase élimine des dates en fonction de ce que l'orateur peut ou ne peut pas savoir.\n- **Unicité** : Bernard saurait immédiatement si son jour n'apparaissait qu'une fois dans la liste.\n\n#### Le raisonnement pas à pas\n| mois | jours |\n|---|---|\n| mai | 15, 16, 19 |\n| juin | 17, 18 |\n| juillet | 14, 16 |\n| août | 14, 15, 17 |\n\n1. Jours uniques : 18 (juin) et 19 (mai). « Je sais que Bernard ne sait pas » : le mois d'Albert ne contient aucun jour unique, donc ni mai ni juin. Restent : 14 et 16 juillet, 14, 15 et 17 août.\n2. Bernard : « maintenant je sais » : son jour est unique dans la liste réduite. 14 apparaît deux fois : éliminé. Restent 16 juillet, 15 août, 17 août.\n3. Albert : « alors moi aussi » : son mois ne contient plus qu'une date. Août en a deux (15, 17), juillet une (16) : c'est juillet.\n\n#### À retenir\nApplique chaque phrase comme un filtre sur la liste, en te mettant à la place de celui qui parle. Réponse : **16 juillet**."
   },
   {
    "id": "ct-somme-produit",
@@ -2866,7 +2940,8 @@ window.PREPA_BANQUE = {
    "solution": "1. P ne sait pas : le produit n'est pas un produit de deux premiers (ni de cas où une seule factorisation respecte les contraintes).\n2. S le savait : aucune façon d'écrire sa somme $s = a + b$ ne donne un produit qui identifierait les nombres. Les sommes paires sont exclues (Goldbach : somme de deux premiers), ainsi que $s - 2$ premier. Restent $s \\in \\{11, 17, 23, 27, 29, 35, 37, 41, 47, 53\\}$.\n3. P connaît alors les nombres : parmi les factorisations de son produit, une seule a une somme dans cette liste.\n4. S les connaît aussi : parmi les décompositions de sa somme, une seule passe l'étape 3. Seule $s = 17$ convient, avec le produit 52.\nRéponse : **4 et 13**. En entretien, on attend surtout la démarche (filtrer par « ce que l'autre sait ») ; la vérification complète se fait par ordinateur.",
    "indice": "« Je le savais » : aucune décomposition de la somme en deux entiers ne doit avoir un produit factorisable de façon unique. Que dit la conjecture de Goldbach sur les sommes paires ?",
    "categorie": "logique",
-   "titre": "Somme et produit (problème de Freudenthal)"
+   "titre": "Somme et produit (problème de Freudenthal)",
+   "detail": "#### Ce qu'on cherche\nLes entiers $1 < x < y$, $x + y \\le 100$, à partir du dialogue de S (somme) et P (produit).\n\n#### Les notions en jeu\n- **Filtrage épistémique** : chaque phrase restreint l'ensemble des couples possibles.\n- **Conjecture de Goldbach** (vérifiée bien au-delà de 100) : tout entier pair $\\ge 4$ est somme de deux premiers.\n- **Factorisation unique** : si le produit est $pq$ avec $p, q$ premiers distincts, P connaîtrait les nombres.\n\n#### Le raisonnement pas à pas\n1. « P ne sait pas » : le produit admet au moins deux factorisations valides.\n2. « S le savait » : **toute** décomposition $s = a + b$ a un produit ambigu. Toute somme paire s'écrit $p + q$ (Goldbach) : exclue. Si $s - 2$ est premier, $2 \\times (s - 2)$ serait identifiable : exclue. Il reste $s \\in \\{11, 17, 23, 27, 29, 35, 37, 41, 47, 53\\}$.\n3. « P sait maintenant » : parmi les factorisations de son produit, une seule a une somme dans la liste.\n4. « S sait aussi » : parmi les décompositions de sa somme, une seule a passé l'étape 3.\n\n#### Les calculs en détail\nPour $s = 17$ : décompositions (2,15), (3,14), (4,13), (5,12), (6,11), (7,10), (8,9). Produits et factorisations ayant une somme dans la liste :\n- 30 : (2,15) somme 17, (5,6) somme 11 → deux candidates, P ne saurait pas.\n- 42 : (3,14) 17, (2,21) 23 → deux.\n- **52 : (4,13) 17, (2,26) 28 → une seule** (28 n'est pas dans la liste).\n- 60 : (5,12) 17, (3,20) 23, (4,15) 19… → plusieurs.\n- 66 : (6,11) 17, (2,33) 35 → deux. 70 : (7,10) 17, (2,35) 37 → deux. 72 : (8,9) 17, (3,24) 27 → deux.\nSeule (4, 13) passe l'étape 3 pour $s = 17$ ; une vérification par programme sur toutes les sommes montre que 17 est la seule somme avec exactement un couple restant.\n\n#### À retenir\nOn attend la méthode : traduire chaque phrase en filtre, puis vérifier (à la main pour une somme, par programme pour toutes). Réponse : **4 et 13**."
   },
   {
    "id": "ct-ages-trois-filles",
@@ -2883,7 +2958,8 @@ window.PREPA_BANQUE = {
    "solution": "Triplets de produit 36 et sommes : (1,1,36) 38 ; (1,2,18) 21 ; (1,3,12) 16 ; (1,4,9) 14 ; (1,6,6) 13 ; (2,2,9) 13 ; (2,3,6) 11 ; (3,3,4) 10.\nLe numéro ne suffit pas : la somme vaut 13, ambiguë entre (1,6,6) et (2,2,9). « L'aînée » suppose une aînée unique : **2, 2 et 9 ans**.",
    "indice": "Liste les triplets de produit 36 et leurs sommes. Pourquoi le numéro de la maison ne suffit-il pas ?",
    "categorie": "logique",
-   "titre": "Les âges des trois filles (produit 36)"
+   "titre": "Les âges des trois filles (produit 36)",
+   "detail": "#### Ce qu'on cherche\nLes âges de trois filles de produit 36, sachant que la somme (connue du recenseur) ne suffisait pas et qu'il y a une aînée.\n\n#### Les notions en jeu\n- **Énumération exhaustive** des triplets.\n- **Information implicite** : « il me manque une information » signifie que la somme est ambiguë.\n\n#### Les calculs en détail\n| triplet | somme |\n|---|---|\n| (1, 1, 36) | 38 |\n| (1, 2, 18) | 21 |\n| (1, 3, 12) | 16 |\n| (1, 4, 9) | 14 |\n| (1, 6, 6) | 13 |\n| (2, 2, 9) | 13 |\n| (2, 3, 6) | 11 |\n| (3, 3, 4) | 10 |\n\nSeule la somme 13 apparaît deux fois : (1, 6, 6) et (2, 2, 9). « L'aînée » exclut deux jumelles aînées de 6 ans : (2, 2, 9).\n\n#### À retenir\nUne phrase comme « je ne peux pas conclure » est une information : elle désigne les cas ambigus. Réponse : **2, 2 et 9 ans**."
   },
   {
    "id": "ct-chapeaux",
@@ -2903,7 +2979,8 @@ window.PREPA_BANQUE = {
    "reponse": "99",
    "valeur": 99.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe nombre de prisonniers sauvés à coup sûr dans la file de 100 (noir ou blanc, on parle du dernier au premier).\n\n#### Les notions en jeu\n- **Bit de parité** : la parité du nombre de chapeaux noirs est une information d'un bit que le dernier peut transmettre.\n- **Propagation** : chaque réponse correcte donne aux suivants la couleur d'un chapeau qu'ils ne voient pas.\n\n#### Le raisonnement pas à pas\n1. Convention : le dernier dit « noir » s'il voit un nombre impair de chapeaux noirs, « blanc » sinon. Il a 1 chance sur 2 de se sauver.\n2. Le prisonnier suivant connaît la parité des noirs parmi les 99 de devant, voit les 98 devant lui : il en déduit sa couleur.\n3. Chaque prisonnier suivant connaît la parité annoncée, les couleurs (correctes) annoncées derrière lui, et voit celles de devant : il en déduit la sienne.\n\n#### Les calculs en détail\nExemple court (4 prisonniers, de l'arrière à l'avant : N, B, N, N). Le dernier voit B, N, N : 2 noirs, pair → il dit « blanc » (il se trompe, il était N). Le 3ᵉ voit N, N (2 noirs) ; parité annoncée paire, donc il est blanc → « blanc » ✔. Le 2ᵉ voit N (1 noir) ; il sait que lui + le 3ᵉ (blanc) + devant doivent faire pair : 1 noir devant, 0 derrière, donc il est noir ✔. Etc.\n\n#### À retenir\nUn seul bit (parité) bien choisi rend toute la chaîne déductible. Réponse : **99** (et 1 sur 2 pour le dernier)."
   },
   {
    "id": "ct-chapeaux-simultanes",
@@ -2922,7 +2999,8 @@ window.PREPA_BANQUE = {
    "reponse": "3/4",
    "valeur": 0.75,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLa meilleure probabilité de victoire pour 3 joueurs qui annoncent simultanément ou s'abstiennent.\n\n#### Les notions en jeu\n- **Compte des erreurs** : chaque annonce est juste avec probabilité $\\frac12$ (le chapeau de chacun est indépendant de ce qu'il voit) : on ne peut pas réduire le nombre total d'erreurs, seulement les **concentrer** sur peu de configurations.\n- **Codes correcteurs (Hamming)** pour la généralisation.\n\n#### Le raisonnement pas à pas\nStratégie : si tu vois deux chapeaux de même couleur, annonce la couleur opposée ; sinon, abstiens-toi.\n- Configuration mélangée (par exemple R, R, B) : le joueur B voit R, R et annonce B : juste. Les joueurs R voient R, B : ils s'abstiennent. Victoire.\n- Configuration unicolore (R, R, R) : chacun voit R, R et annonce B : tous faux. Défaite.\n\n#### Les calculs en détail\nConfigurations : $2^3 = 8$, dont 2 unicolores. $P(\\text{victoire}) = \\frac68 = \\frac34$.\nBilan des annonces : 6 configurations × 1 annonce juste = 6 justes ; 2 configurations × 3 annonces fausses = 6 fausses : autant de justes que de fausses, comme imposé, mais les fausses sont regroupées.\n\n#### À retenir\nSi chaque tentative a 50 %, regroupe les échecs sur le moins de cas possible. Avec $n = 2^k - 1$ joueurs : $1 - \\frac1{n+1}$. Réponse : **3/4**."
   },
   {
    "id": "ct-logiciens-file",
@@ -2939,7 +3017,8 @@ window.PREPA_BANQUE = {
    "solution": "- Le n° 3 dit non : les n° 1 et 2 ne portent pas tous les deux un bleu (sinon, les deux bleus étant pris, il saurait être rouge).\n- Le n° 2 dit non : s'il voyait un bleu sur le n° 1, il saurait (grâce au « non » du n° 3) ne pas en porter lui-même, donc être rouge. Puisqu'il ne sait pas, le n° 1 n'est pas bleu.\n- Le n° 1 répond donc **« oui, rouge »**, sans rien voir. Les couleurs des n° 2 et 3 restent indéterminées.\nLe moteur de ces énigmes : « s'il avait vu…, il aurait su ». Attention à la cohérence de l'énoncé : avec cinq logiciens et exactement 3 rouges et 2 bleus posés, le dernier de la file connaîtrait toujours sa couleur (il voit quatre chapeaux et sait ce qui reste).",
    "indice": "Le n° 3 dirait « oui » s'il voyait deux bleus. Le n° 2 sait ce que le « non » du n° 3 exclut : que dirait-il s'il voyait un bleu devant lui ?",
    "categorie": "logique",
-   "titre": "Trois logiciens en file, chapeaux tirés parmi 3 rouges et 2 bleus"
+   "titre": "Trois logiciens en file, chapeaux tirés parmi 3 rouges et 2 bleus",
+   "detail": "#### Ce qu'on cherche\nLa réponse du n° 1 (qui ne voit personne) après les « non » du n° 3 et du n° 2.\n\n#### Les notions en jeu\n- **Raisonnement « s'il avait vu…, il aurait su »**.\n- **Contraintes de stock** : 3 rouges et 2 bleus au total ; 3 chapeaux tirés.\n\n#### Le raisonnement pas à pas\n1. Le n° 3 voit les n° 1 et 2. S'il voyait deux bleus, il saurait être rouge (plus de bleu disponible). Il dit non : n° 1 et n° 2 ne sont pas tous deux bleus.\n2. Le n° 2 voit le n° 1 et a entendu le n° 3. Si le n° 1 était bleu, le n° 2 saurait ne pas être bleu (sinon les deux seraient bleus, exclu à l'étape 1) : il dirait « rouge ». Il dit non : le n° 1 n'est pas bleu.\n3. Le n° 1 en déduit : **rouge**.\n\n#### Vérification\nConfigurations (n° 1, n° 2, n° 3) cohérentes avec les deux « non » : (R, R, R), (R, R, B), (R, B, R), (R, B, B). Exemple (R, B, B) : le n° 3 voit R et B, il ne peut pas conclure ✔ ; le n° 2 voit R, il ne peut pas conclure ✔. Le n° 1 est rouge dans toutes, alors que les couleurs des n° 2 et 3 restent indéterminées.\n\n#### À retenir\nChaque « je ne sais pas » élimine les situations où l'on aurait su. Réponse : **le n° 1 dit « rouge »**."
   },
   {
    "id": "ct-prisonniers-ampoule",
@@ -2954,7 +3033,8 @@ window.PREPA_BANQUE = {
    "solution": "Un prisonnier est le **compteur**. Chaque autre prisonnier allume l'ampoule la première fois qu'il la trouve éteinte, puis ne la touche plus jamais. Le compteur éteint l'ampoule chaque fois qu'il la trouve allumée et ajoute 1 à son compte. Quand il atteint 99, il annonce que tous sont passés.\nDurée moyenne longue (de l'ordre de 10 000 passages) ; on peut l'accélérer par des schémas à plusieurs étapes, mais en entretien la correction de la stratégie compte d'abord.",
    "indice": "Désigne un compteur. Les autres n'ont le droit d'agir qu'une seule fois.",
    "categorie": "logique",
-   "titre": "100 prisonniers et une ampoule"
+   "titre": "100 prisonniers et une ampoule",
+   "detail": "#### Ce qu'on cherche\nUne stratégie sûre pour que quelqu'un annonce, sans erreur possible, que les 100 prisonniers sont tous passés.\n\n#### Les notions en jeu\n- **Canal d'un bit** (l'ampoule) et **protocole avec compteur** : un seul agent agrège l'information.\n- **Chaque prisonnier ne signale qu'une fois** pour éviter les doubles comptages.\n\n#### Le raisonnement pas à pas\n1. Un prisonnier désigné est le compteur.\n2. Chaque autre prisonnier : la **première** fois qu'il trouve l'ampoule éteinte, il l'allume ; ensuite il ne la touche plus jamais.\n3. Le compteur : chaque fois qu'il trouve l'ampoule allumée, il l'éteint et ajoute 1 à son compte.\n4. Quand le compte atteint 99, chacun des 99 autres a signalé son passage : il annonce.\n\n#### Les calculs en détail\nDurée : il faut que le compteur passe après chaque nouvel allumage ; il est appelé en moyenne une fois tous les 100 passages, et entre deux comptages il faut attendre qu'un nouveau prisonnier « non encore compté » passe. Ordre de grandeur : $\\approx 99 \\times 100 \\approx 10^4$ passages (soit environ 27 ans à un passage par jour).\n\n#### Vérification\nSi l'état initial de l'ampoule est inconnu, chaque prisonnier signale deux fois et le compteur va jusqu'à 198 : le résultat reste sûr.\n\n#### À retenir\nAvec un canal minuscule : un agrégateur unique et une règle « chacun signale une seule fois ». Réponse : **stratégie du compteur**."
   },
   {
    "id": "ct-prisonniers-boites",
@@ -2973,7 +3053,8 @@ window.PREPA_BANQUE = {
    "reponse": "0.3118",
    "valeur": 0.3118,
    "tolerance": 0.002,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa probabilité de succès de la meilleure stratégie : chacun des 100 prisonniers doit trouver son numéro en ouvrant au plus 50 boîtes.\n\n#### Les notions en jeu\n- **Décomposition en cycles d'une permutation** : la fonction « boîte $i$ → numéro contenu » est une permutation uniforme de $\\{1, \\dots, 100\\}$.\n- **Stratégie des cycles** : le prisonnier $k$ ouvre la boîte $k$, puis la boîte portant le numéro lu, etc. Il parcourt le cycle contenant $k$ et retrouve son numéro à la fin du cycle.\n- **Dénombrement** : le nombre de permutations de $n$ éléments ayant un cycle de longueur $\\ell > \\frac n2$ est $\\frac{n!}{\\ell}$ (choix des $\\ell$ éléments, $(\\ell - 1)!$ façons de les mettre en cycle, $(n - \\ell)!$ pour le reste : $\\binom n\\ell(\\ell - 1)!(n - \\ell)! = \\frac{n!}{\\ell}$).\n\n#### Le raisonnement pas à pas\n1. Tous réussissent si et seulement si aucun cycle ne dépasse 50.\n2. Il y a au plus un cycle de longueur $> 50$ ; les événements « cycle de longueur $\\ell$ » pour $\\ell = 51, \\dots, 100$ sont disjoints.\n3. $P(\\text{échec}) = \\sum_{\\ell=51}^{100}\\frac1\\ell$.\n\n#### Les calculs en détail\n$$P(\\text{succès}) = 1 - \\sum_{\\ell=51}^{100}\\frac1\\ell = 1 - (H_{100} - H_{50}) \\approx 1 - 0{,}6882 = 0{,}3118.$$\nPour $n \\to \\infty$ : $1 - \\ln 2 \\approx 0{,}307$. Au hasard : $\\left(\\frac12\\right)^{100} \\approx 8 \\times 10^{-31}$.\n\n#### À retenir\nLa stratégie ne change pas la probabilité individuelle (toujours $\\frac12$) mais rend les succès fortement corrélés. Réponse : **≈ 0,312**."
   },
   {
    "id": "ct-meurtriers-balle",
@@ -2988,7 +3069,8 @@ window.PREPA_BANQUE = {
    "solution": "Numérote-les de 1 à 100 et annonce : « Je tirerai sur le **plus petit numéro** parmi ceux qui s'enfuient. »\nLe n° 1 serait abattu dès qu'il s'enfuit (il est toujours le plus petit) : il reste. Sachant cela, le n° 2 serait le plus petit fuyard : il reste. Par récurrence, personne ne bouge. C'est le même raisonnement à rebours que pour les pirates.",
    "indice": "« Je tirerai sur le premier qui bouge » ne suffit pas si deux partent en même temps. Il faut une règle qui désigne toujours une victime unique, connue d'avance.",
    "categorie": "logique",
-   "titre": "100 détenus, un garde, une seule balle"
+   "titre": "100 détenus, un garde, une seule balle",
+   "detail": "#### Ce qu'on cherche\nUne règle qui dissuade tous les détenus de fuir, avec une seule balle.\n\n#### Les notions en jeu\n- **Induction à rebours** (comme les pirates).\n- **Règle déterministe** qui désigne une victime unique connue d'avance quel que soit l'ensemble des fuyards.\n\n#### Le raisonnement pas à pas\nAnnonce : « je tire sur le plus petit numéro parmi les fuyards ».\n1. Le n° 1 serait toujours le plus petit fuyard : s'il fuit, il meurt à coup sûr. Il reste.\n2. Sachant que le n° 1 reste, le n° 2 serait le plus petit fuyard : il reste.\n3. Par récurrence, chaque n° $k$ sait que $1, \\dots, k - 1$ restent : s'il fuit, il est le plus petit fuyard, donc il reste.\n\n#### Le piège\n« Je tire sur le premier qui bouge » ne marche pas : si deux détenus partent ensemble, chacun a une chance de survivre, donc tous ont intérêt à partir en groupe.\n\n#### À retenir\nUne menace crédible doit désigner une cible unique dans tous les scénarios. Réponse : **numéroter et viser le plus petit numéro des fuyards**."
   },
   {
    "id": "ct-coffres-inscriptions",
@@ -3005,7 +3087,8 @@ window.PREPA_BANQUE = {
    "solution": "- Or dans le coffre d'or : inscriptions d'or et d'argent vraies (deux), impossible.\n- Or dans le coffre d'argent : or faux, argent faux, plomb vrai (une), possible.\n- Or dans le coffre de plomb : argent vrai et plomb vrai (deux), impossible.\nL'or est dans le **coffre d'argent**. Méthode : énumérer les hypothèses, compter les contraintes.\nSi la règle devient « au plus une inscription vraie » ou « exactement une fausse », la méthode est la même : seule la règle de comptage change.",
    "indice": "Teste les trois hypothèses et compte les inscriptions vraies dans chaque cas.",
    "categorie": "logique",
-   "titre": "Trois coffres, une seule inscription vraie"
+   "titre": "Trois coffres, une seule inscription vraie",
+   "detail": "#### Ce qu'on cherche\nLe coffre contenant l'or, sachant qu'une seule inscription est vraie.\n\n#### Les notions en jeu\n- **Énumération des hypothèses** et **comptage des affirmations vraies** sous chacune.\n\n#### Les calculs en détail\n| or dans | « l'or est ici » (or) | « pas ici » (argent) | « pas dans le coffre d'or » (plomb) | vraies |\n|---|---|---|---|---|\n| or | V | V | F | 2 |\n| argent | F | F | V | **1** |\n| plomb | F | V | V | 2 |\n\nSeule l'hypothèse « argent » donne exactement une inscription vraie.\n\n#### À retenir\nHypothèse par hypothèse, compte les affirmations vraies et compare à la règle. Réponse : **le coffre d'argent**."
   },
   {
    "id": "ct-tigres-mouton",
@@ -3020,7 +3103,8 @@ window.PREPA_BANQUE = {
    "solution": "- 1 tigre : il mange le mouton (aucun risque).\n- 2 tigres : celui qui mangerait deviendrait mouton face à un tigre seul, donc mangé : personne ne mange.\n- 3 tigres : manger ramène au cas à 2 tigres, sûr : il mange.\nPar récurrence, le mouton est mangé si et seulement si le nombre de tigres est **impair**. Avec 100 tigres, **il survit**.",
    "indice": "Commence avec 1 tigre, puis 2, puis 3.",
    "categorie": "logique",
-   "titre": "Tigres et mouton sur une île"
+   "titre": "Tigres et mouton sur une île",
+   "detail": "#### Ce qu'on cherche\nSavoir si le mouton est mangé sur une île de 100 tigres rationnels (un tigre qui mange devient mouton).\n\n#### Les notions en jeu\n- **Récurrence** sur le nombre de tigres $n$ : manger fait passer à une situation avec $n - 1$ tigres où l'on est le mouton.\n- Notons $M(n)$ = « avec $n$ tigres, le mouton est mangé ».\n\n#### Le raisonnement pas à pas\n- $n = 1$ : le tigre mange sans risque : $M(1)$ vrai.\n- $n = 2$ : manger mènerait à 1 tigre + soi-même mouton, or $M(1)$ : on serait mangé. Personne ne mange : $M(2)$ faux.\n- $n = 3$ : manger mène à 2 tigres + soi-même mouton, or $M(2)$ faux : sûr. Un tigre mange : $M(3)$ vrai.\n- En général : $M(n) = \\text{non } M(n - 1)$, donc $M(n)$ vrai si et seulement si $n$ est impair.\n\n#### Les calculs en détail\n$n = 100$ est pair : $M(100)$ faux. Le mouton survit.\n\n#### À retenir\nRécurrence d'alternance : la décision dépend de la parité. Réponse : **le mouton n'est pas mangé**."
   },
   {
    "id": "ct-pieces-yeux-bandes",
@@ -3037,7 +3121,8 @@ window.PREPA_BANQUE = {
    "solution": "Prends 10 pièces quelconques : si elles contiennent $k$ faces, l'autre tas en contient $10 - k$. **Retourne les 10 pièces** du petit tas : il contient maintenant $10 - k$ faces, comme l'autre.",
    "indice": "Prends un tas de 10 pièces quelconques. S'il contient $k$ faces, combien l'autre tas en contient-il ?",
    "categorie": "logique",
-   "titre": "100 pièces, dont 10 côté face, les yeux bandés"
+   "titre": "100 pièces, dont 10 côté face, les yeux bandés",
+   "detail": "#### Ce qu'on cherche\nFormer, les yeux bandés, deux tas avec le même nombre de faces, à partir de 100 pièces dont exactement 10 côté face.\n\n#### Les notions en jeu\n- **Variable inconnue qui s'annule** : on ne connaît pas $k$, mais on crée une égalité vraie pour tout $k$.\n- **Retournement** : retourner un tas de $m$ pièces contenant $k$ faces donne $m - k$ faces.\n\n#### Le raisonnement pas à pas\n1. Sépare 10 pièces quelconques. Si elles contiennent $k$ faces, les 90 autres en contiennent $10 - k$.\n2. Retourne les 10 pièces : elles contiennent maintenant $10 - k$ faces.\n3. Les deux tas ont $10 - k$ faces.\n\n#### Les calculs en détail\nExemple : le petit tas contient 3 faces et 7 piles ; l'autre contient 7 faces. Après retournement, le petit tas a 7 faces. ✔\n\n#### À retenir\nChoisis la taille du tas égale au nombre total de faces, puis retourne. Réponse : **10 pièces quelconques, toutes retournées**."
   },
   {
    "id": "ct-cadenas",
@@ -3053,7 +3138,8 @@ window.PREPA_BANQUE = {
    "solution": "Tu fermes la boîte avec ton cadenas et l'envoies. Ton amie ajoute **son** cadenas et la renvoie. Tu retires le tien et la renvoies : elle l'ouvre avec sa clé. La boîte n'a jamais voyagé ouverte.\nC'est l'idée de l'échange de clés à la Diffie-Hellman (opérations qui commutent), utile pour parler de cryptographie.",
    "indice": "Le colis peut faire plusieurs allers-retours, et une boîte peut porter deux cadenas.",
    "categorie": "logique",
-   "titre": "Envoyer un objet sous cadenas sans partager de clé"
+   "titre": "Envoyer un objet sous cadenas sans partager de clé",
+   "detail": "#### Ce qu'on cherche\nEnvoyer un objet sous cadenas sans partager de clé.\n\n#### Les notions en jeu\n- **Opérations qui commutent** : poser ou retirer un cadenas ne dépend pas de l'ordre des autres cadenas.\n- **Protocole à trois passes** (Shamir), parent de l'échange de clés Diffie-Hellman.\n\n#### Le raisonnement pas à pas\n1. Tu verrouilles la boîte avec ton cadenas A et l'envoies.\n2. Ton amie ajoute son cadenas B et la renvoie (deux cadenas).\n3. Tu retires A et renvoies (cadenas B seul).\n4. Elle ouvre avec sa clé B.\n\n#### Vérification\nÀ chaque trajet, la boîte porte au moins un cadenas : la poste ne peut jamais l'ouvrir. Aucune clé ne voyage.\n\n#### À retenir\nDeux secrets privés + des opérations commutatives permettent de communiquer sans secret partagé. Réponse : **double verrouillage en trois envois**."
   },
   {
    "id": "ct-cinq-cartes-fitch",
@@ -3068,7 +3154,8 @@ window.PREPA_BANQUE = {
    "solution": "1. Deux cartes sont de la même suite (tiroirs : 5 cartes, 4 suites). L'assistant cache l'une et montre l'autre **en premier** : la suite est connue.\n2. Sur le cercle des valeurs 1 à 13, l'écart de l'une à l'autre dans un sens est entre 1 et 6. L'assistant cache celle qui est « après », à $d \\in \\{1, \\dots, 6\\}$ crans.\n3. Les trois autres cartes, ordonnées selon un ordre total convenu (valeur puis suite), sont présentées dans l'une des $3! = 6$ permutations, qui code $d$.\nLe magicien ajoute $d$ à la première carte.",
    "indice": "Parmi 5 cartes, deux sont de la même couleur (au sens de la suite : pique, cœur…). Sur un cercle de 13 valeurs, l'une est au plus 6 crans après l'autre.",
    "categorie": "logique",
-   "titre": "Le tour des cinq cartes (Fitch Cheney)"
+   "titre": "Le tour des cinq cartes (Fitch Cheney)",
+   "detail": "#### Ce qu'on cherche\nComment l'assistant code une carte cachée en montrant les 4 autres dans un ordre choisi.\n\n#### Les notions en jeu\n- **Principe des tiroirs** : 5 cartes, 4 suites → deux cartes au moins ont la même suite.\n- **Distance circulaire** : sur un cercle de 13 valeurs, de deux valeurs distinctes, l'une est à au plus 6 crans après l'autre dans le sens croissant ($6 + 7 = 13$).\n- **Permutations** : 3 cartes ordonnées offrent $3! = 6$ codes.\n\n#### Le raisonnement pas à pas\n1. Choisis deux cartes de même suite. Soit $a$ et $b$ leurs valeurs ; l'une, disons $b$, vérifie $b \\equiv a + d \\pmod{13}$ avec $1 \\le d \\le 6$. Cache $b$, montre $a$ en premier : le magicien connaît la suite et le point de départ.\n2. Les 3 autres cartes sont ordonnées par un ordre total convenu (valeur, puis suite en cas d'égalité) : petite (P), moyenne (M), grande (G).\n3. Code convenu : PMG = 1, PGM = 2, MPG = 3, MGP = 4, GPM = 5, GMP = 6.\n4. Le magicien lit $d$ et annonce la carte de la suite de la première carte, de valeur $a + d$ (modulo 13).\n\n#### Les calculs en détail\nExemple : cartes 3♠, 10♠, 7♥, D♦, 2♣. Pique : 3 et 10 ; de 10 à 3 en montant : 10 → J → Q → K → A → 2 → 3 = 6 crans. On cache 3♠, on montre 10♠, puis on code 6 = GMP avec (2♣, 7♥, D♦) : D♦, 7♥, 2♣. Le magicien : 10 + 6 = 16 ≡ 3 → 3♠. ✔\n\n#### À retenir\nCombine tiroirs (même suite), distance circulaire (≤ 6) et permutations (6 codes). Réponse : **voir la méthode ci-dessus**."
   },
   {
    "id": "ct-guetteur-espion",
@@ -3092,7 +3179,8 @@ window.PREPA_BANQUE = {
    "duree": 120,
    "voir": [
     "jeu-dichotomie"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de questions oui/non pour trouver un entier de 1 à 100.\n\n#### Les notions en jeu\n- **Information** : $k$ réponses binaires distinguent au plus $2^k$ cas ; il faut $2^k \\ge 100$.\n- **Dichotomie** : chaque question coupe l'ensemble des candidats en deux moitiés.\n\n#### Les calculs en détail\n$2^6 = 64 < 100 \\le 128 = 2^7$ : au moins 7 questions, et la dichotomie y arrive ($100 \\to 50 \\to 25 \\to 13 \\to 7 \\to 4 \\to 2 \\to 1$).\nComparaison : avec « plus grand / plus petit / trouvé » (3 issues), on borne aussi à 7 ; avec des pesées à 3 issues, $3^k$.\n\n#### À retenir\nNombre minimal de questions = $\\lceil\\log_2(\\text{nombre de cas})\\rceil$. Réponse : **7**."
   },
   {
    "id": "ct-zeros-factorielle",
@@ -3114,7 +3202,8 @@ window.PREPA_BANQUE = {
    "reponse": "24",
    "valeur": 24.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de zéros à la fin de $100!$.\n\n#### Les notions en jeu\n- Un zéro final = un facteur 10 = $2 \\times 5$ ; le nombre de zéros est $\\min(v_2, v_5)$, où $v_p(n!)$ est l'exposant de $p$ dans $n!$.\n- **Formule de Legendre** : $v_p(n!) = \\sum_{k \\ge 1}\\left\\lfloor \\frac{n}{p^k}\\right\\rfloor$ (les multiples de $p$ apportent un facteur, ceux de $p^2$ un second, etc.).\n\n#### Les calculs en détail\n$$v_5(100!) = \\left\\lfloor\\frac{100}{5}\\right\\rfloor + \\left\\lfloor\\frac{100}{25}\\right\\rfloor + \\left\\lfloor\\frac{100}{125}\\right\\rfloor = 20 + 4 + 0 = 24.$$\n$$v_2(100!) = 50 + 25 + 12 + 6 + 3 + 1 = 97 \\gg 24.$$\nZéros : $\\min(97, 24) = 24$.\n\n#### Le piège\nOublier les multiples de 25 (25, 50, 75, 100) qui apportent chacun **deux** facteurs 5 : on trouverait 20.\n\n#### À retenir\nZéros finaux de $n!$ = facteurs 5 de $n!$ (Legendre). Réponse : **24**."
   },
   {
    "id": "ct-dernier-chiffre",
@@ -3136,7 +3225,8 @@ window.PREPA_BANQUE = {
    "reponse": "9",
    "valeur": 9.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe dernier chiffre de $7^{2026}$.\n\n#### Les notions en jeu\n- **Arithmétique modulo 10** : le dernier chiffre d'un produit ne dépend que des derniers chiffres des facteurs.\n- **Périodicité des puissances** : les puissances modulo 10 deviennent périodiques ; ici $7^4 = 2401 \\equiv 1$.\n\n#### Les calculs en détail\n$7^1 = 7$, $7^2 = 49 \\to 9$, $7^3 \\to 9 \\times 7 = 63 \\to 3$, $7^4 \\to 3 \\times 7 = 21 \\to 1$ : cycle (7, 9, 3, 1) de période 4.\n$2026 = 4 \\times 506 + 2$, donc $7^{2026} = (7^4)^{506} \\times 7^2 \\equiv 1 \\times 49 \\equiv 9 \\pmod{10}$.\n\n#### À retenir\nTrouve la période des puissances modulo 10 (elle divise 4 pour un nombre premier avec 10, théorème d'Euler : $\\varphi(10) = 4$), puis réduis l'exposant. Réponse : **9**."
   },
   {
    "id": "ct-impairs",
@@ -3158,7 +3248,8 @@ window.PREPA_BANQUE = {
    "reponse": "2500",
    "valeur": 2500.0,
    "tolerance": 0.005,
-   "duree": 60
+   "duree": 60,
+   "detail": "#### Ce qu'on cherche\n$1 + 3 + 5 + \\dots + 99$.\n\n#### Les notions en jeu\n- **Somme arithmétique** = nombre de termes × moyenne du premier et du dernier.\n- **Identité** $\\sum_{k=1}^{n}(2k - 1) = n^2$ (preuve visuelle : chaque impair ajoute un « L » autour d'un carré).\n\n#### Les calculs en détail\nTermes : $99 = 2 \\times 50 - 1$, donc 50 termes. Moyenne : $\\frac{1 + 99}{2} = 50$. Somme : $50 \\times 50 = 2\\,500 = 50^2$.\n\n#### Vérification\nAvec la somme de Gauss : $1 + 2 + \\dots + 99 = \\frac{99 \\times 100}{2} = 4\\,950$ ; les pairs $2 + 4 + \\dots + 98 = 2 \\times \\frac{49 \\times 50}{2} = 2\\,450$ ; différence $2\\,500$. ✔\n\n#### À retenir\nSomme arithmétique : $n \\times \\frac{\\text{premier} + \\text{dernier}}{2}$. Réponse : **2 500**."
   },
   {
    "id": "ct-frobenius",
@@ -3179,7 +3270,8 @@ window.PREPA_BANQUE = {
    "reponse": "7",
    "valeur": 7.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe plus grand montant impossible à payer avec des pièces de 3 € et 5 €.\n\n#### Les notions en jeu\n- **Problème de Frobenius** : pour deux entiers $a, b$ premiers entre eux, le plus grand entier non représentable comme $ax + by$ ($x, y \\ge 0$) est $ab - a - b$.\n- **Argument des 3 consécutifs** : si $n, n + 1, n + 2$ sont payables, tout montant supérieur l'est (ajouter des pièces de 3).\n\n#### Les calculs en détail\nPayables : 3, 5, 6, 8 ($3 + 5$), 9, 10, 11, … ; 8, 9, 10 sont consécutifs, donc tout montant $\\ge 8$ est payable.\nImpayables : 1, 2, 4, 7. Le plus grand : **7** $= 3 \\times 5 - 3 - 5$.\n\n#### À retenir\nDeux pièces premières entre elles : tout est payable au-delà de $ab - a - b$, et il y a exactement $\\frac{(a-1)(b-1)}{2}$ montants impayables (ici 4). Réponse : **7**."
   },
   {
    "id": "ct-restes-chinois",
@@ -3200,7 +3292,8 @@ window.PREPA_BANQUE = {
    "reponse": "301",
    "valeur": 301.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe plus petit $n > 0$ de reste 1 dans la division par 2, 3, 4, 5, 6, et multiple de 7.\n\n#### Les notions en jeu\n- **PPCM** : $n - 1$ est divisible par 2, 3, 4, 5, 6 si et seulement s'il l'est par leur PPCM, $2^2 \\times 3 \\times 5 = 60$.\n- **Congruences et inverse modulaire** (théorème des restes chinois) : résoudre $60k + 1 \\equiv 0 \\pmod 7$.\n\n#### Le raisonnement pas à pas\n1. $n = 60k + 1$.\n2. $60 = 8 \\times 7 + 4$, donc $60 \\equiv 4 \\pmod 7$ : il faut $4k + 1 \\equiv 0$, soit $4k \\equiv 6 \\pmod 7$.\n3. Inverse de 4 modulo 7 : $4 \\times 2 = 8 \\equiv 1$, donc $k \\equiv 6 \\times 2 = 12 \\equiv 5 \\pmod 7$.\n\n#### Les calculs en détail\n$k = 5$ : $n = 301 = 7 \\times 43$. ✔ Contrôle des restes : $300$ est divisible par 2, 3, 4, 5, 6.\n\n#### À retenir\nConditions sur plusieurs restes → PPCM, puis une congruence linéaire à résoudre par inverse modulaire. Réponse : **301**."
   },
   {
    "id": "ct-multiples-3-5",
@@ -3221,7 +3314,8 @@ window.PREPA_BANQUE = {
    "reponse": "233168",
    "valeur": 233168.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLa somme des entiers de 1 à 999 multiples de 3 ou de 5.\n\n#### Les notions en jeu\n- **Inclusion-exclusion** : $|A \\cup B| = |A| + |B| - |A \\cap B|$, et de même pour les sommes ; les multiples de 3 et de 5 sont les multiples de 15.\n- **Somme des multiples de $k$** jusqu'à $N$ : $k(1 + 2 + \\dots + m) = k\\frac{m(m+1)}{2}$, avec $m = \\lfloor N/k \\rfloor$.\n\n#### Les calculs en détail\n- $k = 3$ : $m = 333$, $3 \\times \\frac{333 \\times 334}{2} = 3 \\times 55\\,611 = 166\\,833$.\n- $k = 5$ : $m = 199$, $5 \\times \\frac{199 \\times 200}{2} = 5 \\times 19\\,900 = 99\\,500$.\n- $k = 15$ : $m = 66$, $15 \\times \\frac{66 \\times 67}{2} = 15 \\times 2\\,211 = 33\\,165$.\n$$166\\,833 + 99\\,500 - 33\\,165 = 233\\,168.$$\n\n#### À retenir\n« Ou » → inclusion-exclusion ; ne compte pas deux fois les multiples communs. Réponse : **233 168**."
   },
   {
    "id": "ct-diviseurs",
@@ -3242,7 +3336,8 @@ window.PREPA_BANQUE = {
    "reponse": "24",
    "valeur": 24.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de diviseurs positifs de 360.\n\n#### Les notions en jeu\n- **Décomposition en facteurs premiers** (unique).\n- Un diviseur de $\\prod p_i^{e_i}$ est $\\prod p_i^{f_i}$ avec $0 \\le f_i \\le e_i$ : $\\tau(n) = \\prod(e_i + 1)$.\n\n#### Les calculs en détail\n$360 = 8 \\times 45 = 2^3 \\times 3^2 \\times 5^1$.\n$$\\tau(360) = (3 + 1)(2 + 1)(1 + 1) = 4 \\times 3 \\times 2 = 24.$$\n\n#### À retenir\nNombre de diviseurs = produit des (exposants + 1). Réponse : **24**."
   },
   {
    "id": "ct-e-pi",
@@ -3259,7 +3354,8 @@ window.PREPA_BANQUE = {
    "solution": "$e^{\\pi} > \\pi^{e} \\iff \\pi > e \\ln \\pi \\iff \\frac{1}{e} > \\frac{\\ln \\pi}{\\pi}$. Or $f(x) = \\frac{\\ln x}{x}$ a pour dérivée $\\frac{1 - \\ln x}{x^2}$, maximale en $x = e$ où elle vaut $1/e$. Donc $\\frac{\\ln \\pi}{\\pi} < \\frac{1}{e}$ : **$e^{\\pi}$ est plus grand** ($23{,}14$ contre $22{,}46$).",
    "indice": "Compare $\\frac{\\ln x}{x}$ en $x = e$ et $x = \\pi$.",
    "categorie": "nombres",
-   "titre": "Qui est le plus grand, $e^\\pi$ ou $\\pi^e$ ?"
+   "titre": "Qui est le plus grand, $e^\\pi$ ou $\\pi^e$ ?",
+   "detail": "#### Ce qu'on cherche\nComparer $e^\\pi$ et $\\pi^e$ sans calculatrice.\n\n#### Les notions en jeu\n- **Passage au logarithme** (fonction croissante) : $e^\\pi > \\pi^e \\iff \\pi > e\\ln\\pi \\iff \\frac{\\ln e}{e} > \\frac{\\ln\\pi}{\\pi}$.\n- **Étude de fonction** : $f(x) = \\frac{\\ln x}{x}$, $f'(x) = \\frac{1 - \\ln x}{x^2}$, positive avant $e$, négative après : maximum strict en $x = e$.\n\n#### Les calculs en détail\n$f(e) = \\frac1e$ est le maximum strict, et $\\pi \\ne e$, donc $f(\\pi) < f(e)$, d'où $\\frac{\\ln\\pi}{\\pi} < \\frac1e$, soit $e^\\pi > \\pi^e$.\nValeurs : $e^\\pi \\approx 23{,}14$, $\\pi^e \\approx 22{,}46$.\n\n#### À retenir\nComparer $a^b$ et $b^a$ → comparer $\\frac{\\ln a}{a}$ et $\\frac{\\ln b}{b}$. Réponse : **$e^\\pi$ est plus grand**."
   },
   {
    "id": "ct-tour-puissances",
@@ -3278,7 +3374,8 @@ window.PREPA_BANQUE = {
    "reponse": "sqrt(2)",
    "valeur": 1.4142135623730951,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe réel $x > 0$ tel que la tour infinie $x^{x^{x^{\\cdots}}}$ vaille 2.\n\n#### Les notions en jeu\n- **Autosimilarité** : la tour entière apparaît dans son propre exposant.\n- **Point fixe d'une suite récurrente** : la tour est la limite de $a_1 = x$, $a_{n+1} = x^{a_n}$ ; si elle converge vers $y$, alors $y = x^y$.\n\n#### Le raisonnement pas à pas\n1. Si la tour vaut $y = 2$, alors $x^2 = 2$, donc $x = \\sqrt2$.\n2. Vérification de la convergence : avec $x = \\sqrt2$, la suite $a_{n+1} = \\sqrt2^{\\,a_n}$ est croissante et majorée par 2 (si $a_n < 2$, $a_{n+1} < \\sqrt2^2 = 2$), donc elle converge vers un point fixe de $y = \\sqrt2^{\\,y}$ ; les points fixes sont 2 et 4, et la limite est 2.\n\n#### Les calculs en détail\n$a_1 = 1{,}414$, $a_2 = 1{,}414^{1{,}414} \\approx 1{,}633$, $a_3 \\approx 1{,}761$, … → 2.\n\n#### Le piège\nLa même méthode avec 4 donnerait aussi $x = \\sqrt2$ ($x^4 = 4$), mais la tour ne converge pas vers 4 : il faut vérifier la convergence et non seulement l'équation.\n\n#### À retenir\nUtilise l'autosimilarité pour obtenir une équation, puis vérifie que la limite existe et est bien la bonne racine. Réponse : **$\\sqrt2$**."
   },
   {
    "id": "ct-produit-max",
@@ -3299,7 +3396,8 @@ window.PREPA_BANQUE = {
    "reponse": "36",
    "valeur": 36.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe produit maximal d'entiers positifs de somme 10.\n\n#### Les notions en jeu\n- **Argument d'échange** : on montre qu'une solution optimale ne contient que des 2 et des 3.\n- Un terme $n \\ge 5$ se remplace par $2 + (n - 2)$, et $2(n - 2) > n \\iff n > 4$. Un 1 est inutile ($1 \\times a < 1 + a$). Un 4 vaut $2 \\times 2$. Trois 2 se remplacent par deux 3 ($9 > 8$).\n\n#### Les calculs en détail\nAu plus deux 2, le reste en 3 : $10 = 3 + 3 + 2 + 2$, produit $3 \\times 3 \\times 2 \\times 2 = 36$.\nComparaisons : $3 + 3 + 3 + 1 = 27$ ; $5 + 5 = 25$ ; $2 \\times 5 = 32$ ($2 + 2 + 2 + 2 + 2$).\n\n#### À retenir\nPour maximiser un produit à somme fixée : des 3 autant que possible (le réel optimal serait $e$). Réponse : **36**."
   },
   {
    "id": "ct-cheque-inverse",
@@ -3320,7 +3418,8 @@ window.PREPA_BANQUE = {
    "reponse": "31.63",
    "valeur": 31.63,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe montant du chèque, sachant que le client reçoit les dollars et cents inversés, dépense 5 cents, et qu'il lui reste le double du chèque.\n\n#### Les notions en jeu\n- **Mise en équation en cents** : un montant de $x$ dollars et $y$ cents vaut $100x + y$ cents.\n- **Équation diophantienne linéaire** et **réduction modulaire**.\n\n#### Le raisonnement pas à pas\n1. Reçu : $100y + x$ cents. Après dépense : $100y + x - 5$.\n2. Égalité : $100y + x - 5 = 2(100x + y) = 200x + 2y$, soit $98y - 199x = 5$.\n3. Modulo 98 : $199 = 2 \\times 98 + 3$, donc $-3x \\equiv 5$, soit $3x \\equiv -5 \\equiv 93 \\pmod{98}$, $x \\equiv 31$ (et $3 \\times 31 = 93$ ✔).\n4. $y = \\frac{5 + 199 \\times 31}{98} = \\frac{5 + 6169}{98} = \\frac{6174}{98} = 63$.\n\n#### Vérification\nChèque 31,63 \\$ ; reçu 63,31 \\$ ; après 5 cents : 63,26 \\$ $= 2 \\times 31{,}63$. ✔ Les autres solutions ($x = 31 + 98t$) dépassent 99.\n\n#### À retenir\nTraduis en entiers, puis réduis modulo un coefficient pour isoler une inconnue. Réponse : **31,63 \\$**."
   },
   {
    "id": "ct-autodescriptif",
@@ -3339,7 +3438,8 @@ window.PREPA_BANQUE = {
    "reponse": "6210001000",
    "valeur": 6210001000.0,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLe nombre à dix chiffres $a_0 a_1 \\dots a_9$ où $a_k$ est le nombre de chiffres $k$ qu'il contient.\n\n#### Les notions en jeu\n- **Contraintes de comptage** : $\\sum a_k = 10$ (on compte les 10 chiffres) et $\\sum k\\,a_k = 10$ (la somme des chiffres, chaque chiffre $k$ apparaissant $a_k$ fois, vaut aussi $\\sum a_k$).\n\n#### Le raisonnement pas à pas\n1. $\\sum_{k \\ge 1} k\\,a_k = 10$ limite fortement les chiffres non nuls : il y a beaucoup de zéros, donc $a_0$ est grand.\n2. Essaie $a_0 = 6$ : un chiffre vaut 6, donc $a_6 \\ge 1$ ; prends $a_6 = 1$.\n3. Les chiffres non nuls restants doivent totaliser $10 - 6 - 1 = 3$ et décrire le nombre : le chiffre $a_6 = 1$ est un « 1 », donc $a_1 \\ge 1$. Essaie $a_1 = 2$ (les 1 sont $a_6$ et $a_2$) et $a_2 = 1$ (le seul 2 est $a_1$) : chiffres non nuls 6, 2, 1, 1.\n4. Vérifie : $\\sum a_k = 6 + 2 + 1 + 1 = 10$ ✔ ; $\\sum k a_k = 1 \\times 2 + 2 \\times 1 + 6 \\times 1 = 10$ ✔.\n\n#### Les calculs en détail\n6210001000 : chiffres 0 : six (positions 3, 4, 5, 7, 8, 9) ✔ ; chiffres 1 : deux ✔ ; chiffres 2 : un ✔ ; chiffre 6 : un ✔ ; aucun 3, 4, 5, 7, 8, 9 ✔.\n\n#### À retenir\nÉcris les contraintes globales (sommes) avant de tâtonner. Réponse : **6 210 001 000** (unique)."
   },
   {
    "id": "ct-age-carre",
@@ -3360,7 +3460,8 @@ window.PREPA_BANQUE = {
    "reponse": "45",
    "valeur": 45.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nL'âge $x$ d'une personne vivante fin 2026 qui avait $x$ ans en l'an $x^2$.\n\n#### Les notions en jeu\n- **Encadrement** : $x^2$ doit être une année passée plausible, et l'année de naissance $x^2 - x$ aussi.\n\n#### Les calculs en détail\n| $x$ | $x^2$ | naissance $x^2 - x$ | âge fin 2026 |\n|---|---|---|---|\n| 44 | 1936 | 1892 | 134 ans : impossible |\n| 45 | 2025 | 1980 | 46 ans : plausible |\n| 46 | 2116 | — | dans le futur |\n\n#### À retenir\nEncadre la solution entre deux carrés consécutifs. Réponse : **45 ans** (né en 1980)."
   },
   {
    "id": "ct-chiffres-puissance",
@@ -3381,7 +3482,8 @@ window.PREPA_BANQUE = {
    "reponse": "31",
    "valeur": 31.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre de chiffres décimaux de $2^{100}$.\n\n#### Les notions en jeu\n- Un entier $N \\ge 1$ a $\\lfloor\\log_{10}N\\rfloor + 1$ chiffres.\n- $\\log_{10}2 \\approx 0{,}30103$ ; ou $2^{10} = 1024 \\approx 10^3$.\n\n#### Les calculs en détail\n$$\\log_{10}2^{100} = 100 \\times 0{,}30103 = 30{,}103 \\;\\Rightarrow\\; 10^{30} < 2^{100} < 10^{31} : 31 \\text{ chiffres}.$$\nMentalement : $2^{100} = 1024^{10} = 10^{30} \\times 1{,}024^{10}$ et $1{,}024^{10} \\approx e^{10 \\times 0{,}0237} \\approx e^{0{,}237} \\approx 1{,}27$.\n\n#### À retenir\nNombre de chiffres → logarithme décimal. Réponse : **31**."
   },
   {
    "id": "ct-irrationnel",
@@ -3398,7 +3500,8 @@ window.PREPA_BANQUE = {
    "solution": "1. Si $\\sqrt 2 = p/q$ avec $p, q$ premiers entre eux, $p^2 = 2q^2$ : $p$ est pair, $p = 2r$, d'où $q^2 = 2r^2$ : $q$ est pair. Contradiction.\n2. Si $p_1, \\dots, p_n$ sont tous les premiers, $N = p_1 \\cdots p_n + 1$ n'est divisible par aucun d'eux ; or $N > 1$ a un facteur premier : contradiction.",
    "indice": "Par l'absurde dans les deux cas : $\\sqrt 2 = p/q$ irréductible ; puis une liste finie $p_1, \\dots, p_n$ de tous les premiers.",
    "categorie": "nombres",
-   "titre": "Prouver que racine de 2 est irrationnel, et qu'il y a une infinité de premiers"
+   "titre": "Prouver que racine de 2 est irrationnel, et qu'il y a une infinité de premiers",
+   "detail": "#### Ce qu'on cherche\nDeux démonstrations classiques : $\\sqrt2$ est irrationnel ; il y a une infinité de nombres premiers.\n\n#### Les notions en jeu\n- **Raisonnement par l'absurde**.\n- **Fraction irréductible** : tout rationnel s'écrit $\\frac pq$ avec $p, q$ premiers entre eux.\n- **Parité** : si $p^2$ est pair, $p$ est pair (un impair au carré est impair).\n- Tout entier $N > 1$ a au moins un diviseur premier.\n\n#### Démonstration 1 : $\\sqrt2$ irrationnel\n1. Supposons $\\sqrt2 = \\frac pq$, fraction irréductible.\n2. $p^2 = 2q^2$ : $p^2$ est pair, donc $p$ aussi : $p = 2r$.\n3. $4r^2 = 2q^2$, soit $q^2 = 2r^2$ : $q$ est pair aussi.\n4. $p$ et $q$ sont tous deux pairs : contradiction avec l'irréductibilité.\n\n#### Démonstration 2 : infinité de premiers (Euclide)\n1. Supposons que $p_1, \\dots, p_n$ soient tous les nombres premiers.\n2. Pose $N = p_1 p_2 \\cdots p_n + 1 > 1$.\n3. Pour chaque $i$, $N \\equiv 1 \\pmod{p_i}$ : aucun $p_i$ ne divise $N$.\n4. Or $N$ a un diviseur premier, qui n'est pas dans la liste : contradiction.\n\n#### Le piège\n$N$ n'est pas forcément premier lui-même : $2 \\times 3 \\times 5 \\times 7 \\times 11 \\times 13 + 1 = 30\\,031 = 59 \\times 509$. Mais ses facteurs premiers sont nouveaux.\n\n#### À retenir\nLes deux preuves par l'absurde les plus demandées : sache-les rédiger en 30 secondes chacune."
   },
   {
    "id": "ct-casiers",
@@ -3421,6 +3524,7 @@ window.PREPA_BANQUE = {
    "valeur": 10.0,
    "tolerance": 0.005,
    "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre de casiers ouverts après 100 passages, le passage $k$ basculant les multiples de $k$.\n\n#### Les notions en jeu\n- **Nombre de diviseurs** : le casier $n$ est basculé une fois par diviseur $k$ de $n$.\n- **Appariement des diviseurs** : $d \\leftrightarrow \\frac nd$ ; un diviseur est seul dans sa paire seulement si $d = \\frac nd$, c'est-à-dire $n = d^2$.\n- Un casier fermé au départ est ouvert à la fin s'il a été basculé un nombre impair de fois.\n\n#### Les calculs en détail\nNombre impair de diviseurs $\\iff$ carré parfait. Carrés de 1 à 100 : $1^2, 2^2, \\dots, 10^2$ : **10 casiers** (1, 4, 9, 16, 25, 36, 49, 64, 81, 100).\nExemple : 12 a les diviseurs (1, 12), (2, 6), (3, 4) : 6 bascules, fermé. 36 : (1, 36), (2, 18), (3, 12), (4, 9), 6 seul : 9 bascules, ouvert.\n\n#### À retenir\n« Basculé par chaque diviseur » → parité du nombre de diviseurs → carrés parfaits. Réponse : **10**.",
    "essentiel": true
   },
   {
@@ -3442,7 +3546,8 @@ window.PREPA_BANQUE = {
    "titre": "12 pièces, une fausse, 3 pesées",
    "voir": [
     "ct-billes-plus-lourde"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nUne stratégie en 3 pesées qui identifie la fausse pièce parmi 12 **et** dit si elle est plus lourde ou plus légère.\n\n#### Les notions en jeu\n- **Argument d'information** : une pesée a 3 issues (gauche, droite, équilibre), donc $k$ pesées distinguent au plus $3^k$ situations. Ici $12 \\times 2 = 24$ situations (quelle pièce × quel sens) et $3^3 = 27 \\ge 24$ : ce n'est pas exclu.\n- **Pesée équilibrée en information** : chaque pesée doit répartir les situations restantes en trois groupes d'au plus $3^{k-1}$ (où $k$ est le nombre de pesées restantes).\n- **Pièces de référence** : une pièce dont on sait qu'elle est vraie sert à compléter un plateau.\n\n#### Le raisonnement pas à pas\n**Pesée 1** : $\\{1, 2, 3, 4\\}$ contre $\\{5, 6, 7, 8\\}$. Les 24 situations se répartissent en 8 (gauche lourde : 1–4 lourde ou 5–8 légère), 8 (droite lourde) et 8 (équilibre : 9–12, lourde ou légère). Chaque groupe $\\le 9 = 3^2$. ✔\n\n**Cas équilibre** (1 à 8 sont vraies) : pesée 2 : $\\{9, 10, 11\\}$ contre $\\{1, 2, 3\\}$.\n- Plus lourd : 9, 10 ou 11 est lourde → pesée 3 : 9 contre 10 (le plus lourd est la fausse ; équilibre → 11).\n- Plus léger : même chose avec « légère ».\n- Équilibre : c'est 12 → pesée 3 : 12 contre 1 donne le sens.\n\n**Cas $\\{1,2,3,4\\}$ plus lourd** : 8 situations : $1^+, 2^+, 3^+, 4^+, 5^-, 6^-, 7^-, 8^-$. Pesée 2 : $\\{1, 2, 5\\}$ contre $\\{3, 6, 9\\}$ (9 est vraie).\n\n| situation | effet sur la pesée 2 |\n|---|---|\n| $1^+$ ou $2^+$ | gauche lourde |\n| $6^-$ | gauche lourde (droite allégée) |\n| $3^+$ | droite lourde |\n| $5^-$ | droite lourde (gauche allégée) |\n| $4^+$, $7^-$, $8^-$ | équilibre (pièces absentes) |\n\n- Gauche lourde ($1^+, 2^+, 6^-$) : pesée 3 : 1 contre 2 ; le plus lourd est la fausse ; équilibre → 6 légère.\n- Droite lourde ($3^+, 5^-$) : pesée 3 : 3 contre 9 ; 3 plus lourde → 3 ; équilibre → 5 légère.\n- Équilibre ($4^+, 7^-, 8^-$) : pesée 3 : 7 contre 8 ; le plus léger est la fausse ; équilibre → 4 lourde.\n\n**Cas $\\{5,6,7,8\\}$ plus lourd** : symétrique.\n\n#### Vérification\nChaque branche finale contient au plus 3 situations avant la dernière pesée, et la dernière pesée les sépare toujours en 3 issues distinctes. Les 24 situations mènent à 24 résultats différents.\n\n#### À retenir\nCommence par compter (situations vs $3^k$), puis conçois chaque pesée pour couper les cas en trois groupes de taille à peu près égale. Réponse : **3 pesées suffisent** (stratégie ci-dessus)."
   },
   {
    "id": "ct-billes-plus-lourde",
@@ -3463,7 +3568,8 @@ window.PREPA_BANQUE = {
    "reponse": "2",
    "valeur": 2.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de pesées pour trouver la bille lourde parmi 9.\n\n#### Les notions en jeu\n- **Recherche ternaire** : une pesée de $a$ contre $a$ billes a trois issues et localise la lourde dans un des trois groupes.\n- **Borne inférieure par l'information** : avec $k$ pesées, au plus $3^k$ issues ; il faut $3^k \\ge n$, soit $k \\ge \\lceil\\log_3 n\\rceil$.\n\n#### Les calculs en détail\n- Pesée 1 : 3 contre 3 → la lourde est dans un groupe de 3.\n- Pesée 2 : 1 contre 1 → la lourde est identifiée.\n- Borne : $3^1 = 3 < 9$, donc 1 pesée ne suffit pas ; $3^2 = 9$ : 2 pesées sont optimales.\n\n#### À retenir\nPesée = 3 issues → coupe en trois, pas en deux. Réponse : **2**."
   },
   {
    "id": "ct-piles-pieces-une-pesee",
@@ -3484,7 +3590,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nUne seule pesée électronique pour trouver laquelle des 10 piles contient des pièces de 11 g au lieu de 10 g.\n\n#### Les notions en jeu\n- **Codage par quantités** : une balance électronique renvoie un nombre ; on choisit des quantités différentes dans chaque pile pour que l'excédent identifie la pile (comme une signature).\n\n#### Le raisonnement pas à pas\n1. Prends $i$ pièces de la pile $i$ ($i = 1, \\dots, 10$) : $1 + 2 + \\dots + 10 = 55$ pièces.\n2. Si la pile $k$ est fausse, chacune de ses $k$ pièces pèse 1 g de trop : excédent $k$ grammes.\n\n#### Les calculs en détail\nPoids attendu si tout est vrai : $55 \\times 10 = 550$ g. Poids mesuré $550 + k$ g → la pile fausse est la $k$-ième. Exemple : 557 g → pile 7.\n\n#### Variante\nSi plusieurs piles peuvent être fausses : prends $1, 2, 4, 8, \\dots, 512$ pièces (puissances de 2) ; l'excédent écrit en binaire donne l'ensemble des piles fausses.\n\n#### À retenir\nUne mesure numérique peut porter beaucoup d'information si l'on code les échantillons. Réponse : **1 pesée**."
   },
   {
    "id": "ct-poids-balance",
@@ -3505,7 +3612,8 @@ window.PREPA_BANQUE = {
    "reponse": "4",
    "valeur": 4.0,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de poids permettant de peser toute masse entière de 1 à 40 g, les poids pouvant aller sur les deux plateaux.\n\n#### Les notions en jeu\n- **Trois états par poids** : du côté de l'objet ($-1$), absent ($0$), du côté opposé ($+1$).\n- **Système ternaire équilibré** : tout entier de $-\\frac{3^k - 1}{2}$ à $\\frac{3^k - 1}{2}$ s'écrit de façon unique $\\sum_{i<k} c_i 3^i$ avec $c_i \\in \\{-1, 0, 1\\}$.\n\n#### Le raisonnement pas à pas\n1. Borne : avec $k$ poids, il y a $3^k$ combinaisons de signes ; en enlevant la combinaison nulle et en ne gardant que les masses positives (symétrie), au plus $\\frac{3^k - 1}{2}$ masses positives.\n2. $k = 3$ : $\\frac{27 - 1}{2} = 13 < 40$. $k = 4$ : $\\frac{81 - 1}{2} = 40$. Il faut au moins 4 poids.\n3. Les poids $1, 3, 9, 27$ atteignent la borne grâce au ternaire équilibré.\n\n#### Les calculs en détail\nExemples : $2 = 3 - 1$ ; $5 = 9 - 3 - 1$ ; $20 = 27 - 9 + 3 - 1$ ; $40 = 27 + 9 + 3 + 1$.\n\n#### À retenir\nNombre d'états par objet → base du système de numération. Réponse : **4 poids : 1, 3, 9, 27 g**."
   },
   {
    "id": "ct-cordes",
@@ -3523,7 +3631,8 @@ window.PREPA_BANQUE = {
    "en": "Two ropes each burn in exactly one hour, but unevenly. How do you measure 45 minutes?",
    "indice": "Allumer une corde par les deux bouts divise son temps de combustion par deux, quelle que soit l'irrégularité.",
    "categorie": "pesees",
-   "titre": "Deux cordes qui brûlent en une heure"
+   "titre": "Deux cordes qui brûlent en une heure",
+   "detail": "#### Ce qu'on cherche\nMesurer 45 minutes avec deux cordes qui brûlent chacune en 1 h de façon irrégulière.\n\n#### Les notions en jeu\n- **Allumer aux deux bouts** : les deux fronts de flamme se rejoignent quand la somme des temps consumés vaut le temps total, donc au bout de la moitié du temps restant, **quelle que soit l'irrégularité**.\n\n#### Le raisonnement pas à pas\n1. $t = 0$ : allume A aux deux bouts et B à un bout.\n2. $t = 30$ min : A est entièrement brûlée. B a brûlé 30 min « de combustion » ; il lui reste 30 min. Allume l'autre bout de B.\n3. B finit en $\\frac{30}2 = 15$ min.\n\n#### Les calculs en détail\n$30 + 15 = 45$ minutes.\n\n#### À retenir\nOn ne peut pas couper une corde « à la moitié de sa durée », mais on peut diviser son temps restant par 2. Réponse : **A aux deux bouts, B à un bout ; quand A finit, allume l'autre bout de B**."
   },
   {
    "id": "ct-sabliers",
@@ -3540,7 +3649,8 @@ window.PREPA_BANQUE = {
    "solution": "- $t = 0$ : retourne les deux sabliers.\n- $t = 7$ : le petit est vide, retourne-le.\n- $t = 11$ : le grand est vide ; le petit coule depuis 4 minutes (4 minutes de sable en bas, 3 en haut). Retourne-le : les 4 minutes passées en bas remontent.\n- $t = 15$ : le petit se vide. **15 minutes**.\nPrincipe : quand un sablier se vide, retourner l'autre « rend » la durée qu'il vient d'écouler.",
    "indice": "Lance les deux en même temps. Que reste-t-il dans le grand quand le petit est vide ?",
    "categorie": "pesees",
-   "titre": "Sabliers de 7 et 11 minutes pour mesurer 15 minutes"
+   "titre": "Sabliers de 7 et 11 minutes pour mesurer 15 minutes",
+   "detail": "#### Ce qu'on cherche\nMesurer exactement 15 minutes avec des sabliers de 7 et 11 minutes.\n\n#### Les notions en jeu\n- **Retourner un sablier en cours** inverse le sable déjà écoulé : il reste à couler exactement le temps déjà écoulé.\n- **Combinaisons linéaires** : $15 = 11 + 4$ et $4 = 11 - 7$.\n\n#### Le raisonnement pas à pas\n1. $t = 0$ : retourne les deux.\n2. $t = 7$ : le petit est vide ; retourne-le (il recommence 7 min).\n3. $t = 11$ : le grand est vide ; le petit coule depuis 4 min (4 min en bas, 3 en haut). Retourne-le : il reste 4 min à couler.\n4. $t = 15$ : le petit est vide.\n\n#### Vérification\nMéthode alternative : démarrer le chronométrage à $t = 7$ (quand le petit se vide) : le grand se vide à $t = 11$ (4 min), on le retourne : $4 + 11 = 15$ min, fin à $t = 22$. Plus long en temps total mais tout aussi exacte.\n\n#### À retenir\nAvec des sabliers, on construit des différences ($11 - 7 = 4$) en retournant au bon moment. Réponse : **15 minutes à $t = 15$ comme ci-dessus**."
   },
   {
    "id": "ct-cruches",
@@ -3561,7 +3671,8 @@ window.PREPA_BANQUE = {
    "reponse": "6",
    "valeur": 6.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nObtenir exactement 4 L avec des cruches de 3 L et 5 L, en un minimum d'opérations.\n\n#### Les notions en jeu\n- **États** $(x, y)$ = contenus des cruches de 5 L et 3 L ; opérations : remplir, vider, transvaser.\n- **Identité de Bézout** : les quantités atteignables sont les multiples de $\\gcd(a, b)$ (ici $\\gcd(3, 5) = 1$, tout entier de 0 à 5) ; $4 = 3 \\times 3 - 5$.\n- **Parcours en largeur** pour le minimum d'opérations.\n\n#### Les calculs en détail\n| étape | opération | (5 L, 3 L) |\n|---|---|---|\n| 1 | remplir 5 | (5, 0) |\n| 2 | verser 5 → 3 | (2, 3) |\n| 3 | vider 3 | (2, 0) |\n| 4 | verser 5 → 3 | (0, 2) |\n| 5 | remplir 5 | (5, 2) |\n| 6 | verser 5 → 3 (1 L) | (4, 3) |\n\nL'autre sens (remplir la petite d'abord) demande 8 opérations.\n\n#### À retenir\nProblèmes de cruches = graphe d'états + plus court chemin ; Bézout dit ce qui est atteignable. Réponse : **6 opérations**."
   },
   {
    "id": "ct-vin-eau",
@@ -3578,7 +3689,8 @@ window.PREPA_BANQUE = {
    "solution": "**Autant** : chaque verre a son volume initial ; le vin qui manque dans le verre de vin se trouve dans le verre d'eau, et il a été remplacé exactement par le même volume d'eau. Le résultat ne dépend ni du mélange ni du nombre d'allers-retours.",
    "indice": "Les deux verres ont retrouvé leur volume initial. Ce qui manque de vin dans le verre de vin, où est-il ?",
    "categorie": "pesees",
-   "titre": "Une cuillère de vin dans l'eau, puis une d'eau dans le vin"
+   "titre": "Une cuillère de vin dans l'eau, puis une d'eau dans le vin",
+   "detail": "#### Ce qu'on cherche\nComparer la quantité de vin dans le verre d'eau et d'eau dans le verre de vin après un aller-retour d'une cuillère.\n\n#### Les notions en jeu\n- **Conservation des volumes** : chaque verre retrouve son volume initial $V$.\n- **Bilan** : si le verre de vin contient $V - x$ de vin, il contient $x$ d'eau (pour faire $V$) ; le vin manquant ($x$) est forcément dans le verre d'eau.\n\n#### Les calculs en détail\nVérification avec des nombres : $V = 100$, cuillère $c = 10$.\n- Après le premier transfert : eau = 100 eau + 10 vin (110).\n- La cuillère du mélange contient $\\frac{10}{110} \\times 10 = \\frac{10}{11}$ de vin et $\\frac{100}{11}$ d'eau.\n- Verre de vin : $90 + \\frac{10}{11}$ de vin et $\\frac{100}{11}$ d'eau. Verre d'eau : $10 - \\frac{10}{11} = \\frac{100}{11}$ de vin.\nEau dans le vin $= \\frac{100}{11}$ = vin dans l'eau. ✔\n\n#### À retenir\nUn argument de conservation remplace le calcul et vaut pour n'importe quel nombre d'allers-retours. Réponse : **autant**."
   },
   {
    "id": "ct-pommes-de-terre",
@@ -3599,7 +3711,8 @@ window.PREPA_BANQUE = {
    "reponse": "50",
    "valeur": 50.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa masse des pommes de terre après séchage de 99 % à 98 % d'eau.\n\n#### Les notions en jeu\n- **Quantité invariante** : la matière sèche ne s'évapore pas.\n- **Pourcentage d'un total** : si la matière sèche $s$ représente une fraction $f$ du total $T$, alors $T = \\frac{s}{f}$.\n\n#### Les calculs en détail\nMatière sèche : $1\\,\\%$ de 100 kg = 1 kg. Après séchage, elle représente $2\\,\\%$ : $T = \\frac{1}{0{,}02} = 50$ kg.\n\n#### Vérification\n50 kg dont 1 kg sec et 49 kg d'eau : $\\frac{49}{50} = 98\\,\\%$. ✔\n\n#### Le piège\nRaisonner « 1 % d'eau en moins, donc environ 99 kg » : on doit raisonner sur la part qui ne change pas. Passer de 99 % à 98 % d'eau fait doubler la part sèche (1 % → 2 %), donc diviser le total par 2.\n\n#### À retenir\nCalcule toujours via la partie invariante. Réponse : **50 kg**."
   },
   {
    "id": "ct-barre-or",
@@ -3620,7 +3733,8 @@ window.PREPA_BANQUE = {
    "reponse": "2",
    "valeur": 2.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de coupes d'une barre de 7 segments pour payer 1 segment par jour pendant 7 jours, en pouvant reprendre la monnaie.\n\n#### Les notions en jeu\n- **Écriture binaire** : avec des morceaux de 1, 2, 4, on forme toutes les sommes de 0 à 7 ($2^3 - 1$).\n- Payer chaque soir revient à ce que l'ouvrier détienne exactement $j$ segments le soir du jour $j$.\n\n#### Les calculs en détail\n| jour | l'ouvrier détient | échange |\n|---|---|---|\n| 1 | 1 | donne 1 |\n| 2 | 2 | donne 2, reprend 1 |\n| 3 | 2 + 1 | donne 1 |\n| 4 | 4 | donne 4, reprend 2 et 1 |\n| 5 | 4 + 1 | donne 1 |\n| 6 | 4 + 2 | donne 2, reprend 1 |\n| 7 | 4 + 2 + 1 | donne 1 |\n\nDeux coupes (après le 1ᵉʳ et le 3ᵉ segment) donnent les morceaux 1, 2, 4. Une seule coupe donne deux morceaux $a + b = 7$, qui ne forment que 0, $a$, $b$, 7 : pas toutes les valeurs.\n\n#### À retenir\nReprésenter toutes les valeurs avec peu de pièces → puissances de 2. Réponse : **2 coupes**."
   },
   {
    "id": "ct-vin-empoisonne",
@@ -3642,7 +3756,8 @@ window.PREPA_BANQUE = {
    "reponse": "10",
    "valeur": 10.0,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de rats pour identifier la bouteille empoisonnée parmi 1 000 en une seule vague de 24 h.\n\n#### Les notions en jeu\n- **Information** : chaque rat donne un bit (mort ou vivant) ; $r$ rats donnent au plus $2^r$ résultats distincts, il en faut au moins 1 000.\n- **Codage binaire** : numéroter les bouteilles de 0 à 999 en binaire.\n\n#### Le raisonnement pas à pas\n1. $2^9 = 512 < 1\\,000 \\le 2^{10} = 1\\,024$ : au moins 10 rats.\n2. Le rat $i$ ($i = 0, \\dots, 9$) boit une goutte de chaque bouteille dont le bit $i$ vaut 1.\n3. Après 24 h, le rat $i$ est mort si et seulement si le bit $i$ de la bouteille empoisonnée vaut 1.\n\n#### Les calculs en détail\nExemple : bouteille 613 $= 1001100101_2$ ; les rats 0, 2, 5, 6, 9 meurent : $1 + 4 + 32 + 64 + 512 = 613$. ✔\n\n#### À retenir\nTests en parallèle à réponse binaire → codage binaire, $\\lceil\\log_2 n\\rceil$ tests. Réponse : **10 rats**."
   },
   {
    "id": "ct-p-triangle-aigu",
@@ -3666,7 +3781,8 @@ window.PREPA_BANQUE = {
    "duree": 300,
    "voir": [
     "proba-demi-cercle"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLa probabilité que le triangle formé par trois points uniformes et indépendants sur un cercle ait ses trois angles aigus.\n\n#### Les notions en jeu\n- **Angle inscrit** : un angle inscrit vaut la moitié de l'angle au centre qui intercepte le même arc. Un angle inscrit est droit exactement quand il intercepte un demi-cercle (diamètre), obtus quand il intercepte plus d'un demi-cercle.\n- **Conséquence** : un triangle inscrit est aigu si et seulement si le centre du cercle est strictement à l'intérieur du triangle, c'est-à-dire si les trois points ne tiennent **pas** dans un même demi-cercle.\n- **Événements disjoints et complémentaire** : $P(A) = 1 - P(\\bar A)$, et une union d'événements deux à deux disjoints a pour probabilité la somme.\n\n#### Le raisonnement pas à pas\n1. On calcule plutôt la probabilité du contraire : « les trois points sont dans un même demi-cercle ».\n2. Nomme les points $A$, $B$, $C$. Soit $E_A$ l'événement : « en partant de $A$ et en tournant dans le sens trigonométrique, on rencontre $B$ et $C$ avant d'avoir fait un demi-tour ». Autrement dit, le demi-cercle qui commence en $A$ contient les deux autres.\n3. Si les trois points sont dans un demi-cercle, exactement un des trois points est le « premier » dans le sens trigonométrique : les événements $E_A$, $E_B$, $E_C$ sont disjoints (deux d'entre eux ne peuvent pas avoir lieu en même temps, sauf sur un événement de probabilité nulle) et leur union est l'événement cherché.\n4. $P(E_A)$ : la position de $B$ par rapport à $A$ est uniforme sur le cercle, donc $B$ tombe dans le demi-cercle qui suit $A$ avec probabilité $\\frac12$ ; idem pour $C$, indépendamment.\n\n#### Les calculs en détail\n$$P(E_A) = \\frac12 \\times \\frac12 = \\frac14, \\qquad P(\\text{même demi-cercle}) = 3 \\times \\frac14 = \\frac34,$$\n$$P(\\text{triangle aigu}) = 1 - \\frac34 = \\frac14.$$\n\n#### Vérification\n- Généralisation connue : $n$ points uniformes sont dans un même demi-cercle avec probabilité $\\frac{n}{2^{n-1}}$. Pour $n = 2$ : $1$ (évident, deux points sont toujours dans un demi-cercle). Pour $n = 3$ : $\\frac34$. ✔\n- Ordre de grandeur : les triangles « au hasard » sont plus souvent obtus qu'aigus, ce qui correspond à l'intuition (un angle obtus apparaît dès qu'un arc dépasse un demi-cercle).\n\n#### À retenir\nQuand un événement « au moins un parmi plusieurs » se découpe naturellement selon **qui joue un rôle spécial** (ici, le premier point du demi-cercle), découpe-le en événements disjoints et utilise la symétrie : un seul calcul, multiplié par le nombre de rôles. Réponse : **1/4**."
   },
   {
    "id": "ct-p-rendez-vous",
@@ -3687,7 +3803,8 @@ window.PREPA_BANQUE = {
    "reponse": "7/16",
    "valeur": 0.4375,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que deux arrivées uniformes et indépendantes sur une heure soient séparées d'au plus 15 minutes.\n\n#### Les notions en jeu\n- **Couple de variables uniformes indépendantes** : si $X$ et $Y$ sont uniformes sur $[0, 1]$ et indépendantes, le point $(X, Y)$ est uniforme dans le carré $[0, 1]^2$, et la probabilité d'un événement est **l'aire** de la région correspondante.\n- **Probabilité géométrique** : on transforme une question de probabilité en une question d'aire.\n\n#### Le raisonnement pas à pas\n1. Mesure le temps en heures depuis 8 h : $X, Y$ uniformes sur $[0, 1]$, 15 minutes $= \\frac14$ d'heure.\n2. Ils se rencontrent si celui qui arrive en premier attend encore quand l'autre arrive : $|X - Y| \\le \\frac14$.\n3. Dans le carré, c'est une bande autour de la diagonale $y = x$. Son complémentaire est formé de deux triangles rectangles isocèles : $y > x + \\frac14$ (en haut à gauche) et $y < x - \\frac14$ (en bas à droite).\n4. Chaque triangle a pour côtés de l'angle droit $1 - \\frac14 = \\frac34$.\n\n#### Les calculs en détail\nAire d'un triangle : $\\frac12 \\times \\frac34 \\times \\frac34 = \\frac{9}{32}$. Deux triangles : $\\frac{9}{16}$.\n$$P(\\text{rencontre}) = 1 - \\frac{9}{16} = \\frac{7}{16} \\approx 0{,}44.$$\n\n#### Vérification\n- Cas limites : attente nulle → aire de la bande nulle → probabilité 0 ; attente d'une heure → bande = tout le carré → probabilité 1. Formule générale pour une attente $t$ (en fraction de l'heure) : $1 - (1 - t)^2 = 2t - t^2$ ; pour $t = \\frac14$ : $\\frac12 - \\frac1{16} = \\frac7{16}$. ✔\n\n#### À retenir\nDeux instants uniformes indépendants → un point uniforme dans un carré → une aire. Le complémentaire (deux triangles) se calcule bien plus vite que la bande. Réponse : **7/16**."
   },
   {
    "id": "ct-p-buffon",
@@ -3708,7 +3825,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/pi",
    "valeur": 0.6366197723675814,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLa probabilité qu'une aiguille de longueur 1, lancée au hasard sur des lames de largeur 1, coupe une des lignes de séparation.\n\n#### Les notions en jeu\n- **Paramétrer la position** par des variables dont la loi est simple : la distance $x$ du **centre** de l'aiguille à la ligne la plus proche, et l'angle aigu $\\theta$ entre l'aiguille et les lignes.\n- **Symétries** : $x$ est uniforme sur $[0, \\frac12]$ (le centre tombe n'importe où dans une lame, et on ne garde que la distance à la ligne la plus proche) ; $\\theta$ est uniforme sur $[0, \\frac\\pi2]$ ; les deux sont indépendants.\n- **Probabilité = aire favorable / aire totale** pour un couple uniforme sur un rectangle, et calcul de l'aire sous une courbe par une intégrale.\n\n#### Le raisonnement pas à pas\n1. La demi-aiguille projetée perpendiculairement aux lignes mesure $\\frac12\\sin\\theta$.\n2. L'aiguille coupe la ligne la plus proche si et seulement si cette projection atteint la ligne : $x \\le \\frac12\\sin\\theta$.\n3. Le couple $(\\theta, x)$ est uniforme sur le rectangle $[0, \\frac\\pi2] \\times [0, \\frac12]$, d'aire $\\frac\\pi4$.\n4. La zone favorable est sous la courbe $x = \\frac12\\sin\\theta$.\n\n#### Les calculs en détail\n$$\\text{aire favorable} = \\int_0^{\\pi/2} \\frac12\\sin\\theta\\,d\\theta = \\frac12\\left[-\\cos\\theta\\right]_0^{\\pi/2} = \\frac12(0 + 1) = \\frac12.$$\n$$P = \\frac{1/2}{\\pi/4} = \\frac2\\pi \\approx 0{,}637.$$\n\n#### Vérification\n- Formule générale pour une aiguille de longueur $\\ell \\le d$ (largeur des lames) : $P = \\frac{2\\ell}{\\pi d}$. Elle est proportionnelle à $\\ell$, ce qui est cohérent avec l'argument de la « nouille » : par linéarité de l'espérance, le nombre moyen de croisements d'une courbe ne dépend que de sa longueur. Un cercle de diamètre $d$ (longueur $\\pi d$) coupe toujours exactement 2 lignes : $2 = c \\times \\pi d$, donc $c = \\frac{2}{\\pi d}$. ✔\n- C'est historiquement une façon d'estimer $\\pi$ par simulation.\n\n#### À retenir\nChoisis des coordonnées dans lesquelles la loi est uniforme (centre + angle), écris la condition géométrique, puis intègre. Réponse : **$2/\\pi \\approx 0{,}637$**."
   },
   {
    "id": "ct-p-bertrand-corde",
@@ -3724,7 +3842,8 @@ window.PREPA_BANQUE = {
    "solution": "- Deux extrémités uniformes sur le cercle : **1/3**.\n- Un rayon uniforme puis un point uniforme sur ce rayon, corde perpendiculaire : **1/2**.\n- Milieu de la corde uniforme dans le disque : **1/4**.\nLeçon : une probabilité n'a de sens qu'avec un modèle précis. En entretien, dire « ça dépend » **et** donner les trois réponses.",
    "indice": "Le résultat dépend de ce que « au hasard » veut dire. Propose trois façons de tirer une corde.",
    "categorie": "probas",
-   "titre": "Paradoxe de Bertrand : une corde « au hasard »"
+   "titre": "Paradoxe de Bertrand : une corde « au hasard »",
+   "detail": "#### Ce qu'on cherche\nLa probabilité qu'une corde « au hasard » d'un cercle soit plus longue que le côté du triangle équilatéral inscrit. Le but est de comprendre pourquoi la question est **mal posée**.\n\n#### Les notions en jeu\n- Une probabilité dépend d'un **modèle** (un espace de probabilité) : « au hasard » n'a de sens que si l'on précise la loi.\n- Pour un cercle de rayon 1, le côté du triangle équilatéral inscrit vaut $\\sqrt3$. Une corde à distance $d$ du centre a pour longueur $2\\sqrt{1 - d^2}$ ; elle dépasse $\\sqrt3$ si et seulement si $d < \\frac12$.\n\n#### Le raisonnement pas à pas, modèle par modèle\n1. **Deux extrémités uniformes sur le cercle.** Fixe la première extrémité (symétrie). La corde est plus longue que $\\sqrt3$ si l'angle au centre entre les deux extrémités dépasse $120°$, c'est-à-dire si la seconde extrémité tombe dans l'arc de $120°$ « opposé » : probabilité $\\frac{120}{360} = \\frac13$.\n2. **Rayon uniforme puis point uniforme sur ce rayon**, la corde étant perpendiculaire au rayon en ce point : la distance $d$ au centre est uniforme sur $[0, 1]$ ; $P(d < \\frac12) = \\frac12$.\n3. **Milieu de la corde uniforme dans le disque** : la corde est longue si son milieu est dans le disque de rayon $\\frac12$ ; rapport des aires $\\frac{\\pi/4}{\\pi} = \\frac14$.\n\n#### Les calculs en détail\n| Modèle | Variable uniforme | Condition | Probabilité |\n|---|---|---|---|\n| deux points sur le cercle | angle au centre | angle $> 120°$ | $1/3$ |\n| point sur un rayon | distance $d \\in [0,1]$ | $d < 1/2$ | $1/2$ |\n| milieu dans le disque | milieu (aire) | milieu dans le disque de rayon $1/2$ | $1/4$ |\n\n#### Vérification\nLes trois modèles sont tous « naturels » et donnent des lois différentes de $d$ : densité uniforme (modèle 2), densité $2d$ (modèle 3, plus de cordes proches du bord… donc courtes), etc. Il n'y a donc pas de contradiction : ce sont trois expériences différentes.\n\n#### À retenir\nEn entretien, réponds « ça dépend du protocole », donne les trois réponses avec leur modèle, et explique la leçon : toute probabilité suppose un modèle précis (en finance : quelle loi des rendements, quelle période, quel échantillonnage). Réponses : **1/3, 1/2 ou 1/4**."
   },
   {
    "id": "ct-p-de-repetition",
@@ -3738,14 +3857,15 @@ window.PREPA_BANQUE = {
    ],
    "type": "numerique",
    "question": "On lance un dé jusqu'à obtenir une face déjà sortie. Combien de lancers en moyenne (le lancer de la répétition compris) ?",
-   "solution": "$\\mathbb{P}(N > k) = \\frac{6 \\cdot 5 \\cdots (6 - k + 1)}{6^k}$ pour $k \\le 6$.\n$$\\mathbb{E}[N] = 1 + 1 + \\frac56 + \\frac{5 \\cdot 4}{36} + \\frac{120}{216} + \\frac{360}{1296} + \\frac{720}{7776} = \\frac{1223}{324} \\approx 3{,}77.$$\nRéponse : **$1223/324 \\approx 3{,}77$**. C'est le problème des anniversaires avec 6 « jours ».",
+   "solution": "$\\mathbb{P}(N > k) = \\frac{6 \\cdot 5 \\cdots (6 - k + 1)}{6^k}$ pour $k \\le 6$.\n$$\\mathbb{E}[N] = 1 + 1 + \\frac{30}{36} + \\frac{120}{216} + \\frac{360}{1296} + \\frac{720}{7776} + \\frac{720}{46656} = \\frac{1223}{324} \\approx 3{,}77.$$\nRéponse : **$1223/324 \\approx 3{,}77$**. C'est le problème des anniversaires avec 6 « jours ».",
    "indice": "$\\mathbb{E}[N] = \\sum_{k \\ge 0} \\mathbb{P}(N > k)$, et $N > k$ signifie que les $k$ premiers lancers sont tous différents.",
    "categorie": "probas",
    "titre": "Lancer un dé jusqu'à revoir une face",
    "reponse": "1223/324",
    "valeur": 3.7746913580246915,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nL'espérance du nombre $N$ de lancers d'un dé nécessaires pour obtenir une face déjà sortie (le lancer de la répétition compris).\n\n#### Les notions en jeu\n- **Formule de l'espérance par la queue** : pour une variable à valeurs entières positives, $E[N] = \\sum_{k \\ge 0} P(N > k)$. (Chaque entier $k < N$ compte pour 1 dans la somme, et il y en a exactement $N$.)\n- **Dénombrement de suites sans répétition** : $k$ lancers tous différents : $6 \\times 5 \\times \\dots \\times (6 - k + 1)$ issues favorables sur $6^k$.\n- C'est le **problème des anniversaires** avec 6 « jours ».\n\n#### Le raisonnement pas à pas\n1. $N > k$ signifie : les $k$ premiers lancers sont tous différents (pas encore de répétition).\n2. Donc $P(N > k) = \\frac{6 \\cdot 5 \\cdots (6 - k + 1)}{6^k}$ pour $0 \\le k \\le 6$, et $P(N > 7) = 0$ (sept lancers d'un dé à six faces contiennent forcément une répétition : principe des tiroirs).\n3. On somme ces probabilités de $k = 0$ à $k = 6$.\n\n#### Les calculs en détail\n| $k$ | $P(N > k)$ | valeur |\n|---|---|---|\n| 0 | $1$ | 1 |\n| 1 | $6/6$ | 1 |\n| 2 | $30/36$ | 0,8333 |\n| 3 | $120/216$ | 0,5556 |\n| 4 | $360/1296$ | 0,2778 |\n| 5 | $720/7776$ | 0,0926 |\n| 6 | $720/46656$ | 0,0154 |\n\n$$E[N] = 1 + 1 + \\frac56 + \\frac59 + \\frac5{18} + \\frac5{54} + \\frac5{324} = \\frac{324 + 324 + 270 + 180 + 90 + 30 + 5}{324} = \\frac{1223}{324} \\approx 3{,}77.$$\n\n#### Vérification\n- $N$ est entre 2 et 7 : une espérance de 3,77 est plausible.\n- Pour 365 jours, le même calcul donne environ 24,6 personnes en moyenne avant la première coïncidence d'anniversaire : les répétitions arrivent vite (de l'ordre de $\\sqrt{\\pi n / 2}$, ici $\\sqrt{3\\pi} \\approx 3{,}07$, plus 1 lancer, soit environ 4).\n\n#### À retenir\nPour l'espérance d'un « temps avant la première X », la formule $E[N] = \\sum P(N > k)$ évite de calculer la loi exacte de $N$. Réponse : **1223/324 ≈ 3,77**."
   },
   {
    "id": "ct-p-cube-oppose",
@@ -3766,7 +3886,8 @@ window.PREPA_BANQUE = {
    "reponse": "10",
    "valeur": 10.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe temps moyen d'une marche aléatoire sur les arêtes d'un cube pour aller d'un sommet au sommet opposé.\n\n#### Les notions en jeu\n- **Chaîne de Markov et réduction par symétrie** : tous les sommets à la même distance (en nombre d'arêtes) du but jouent le même rôle ; on ne garde que la distance $k \\in \\{0, 1, 2, 3\\}$.\n- **Équations du premier pas** : $e_k = 1 + \\sum_j P(k \\to j)\\, e_j$ (on fait un pas, puis on repart du nouvel état), avec $e_0 = 0$.\n\n#### Le raisonnement pas à pas\n1. Les 8 sommets du cube s'écrivent $(x, y, z) \\in \\{0, 1\\}^3$ ; le but est $(1, 1, 1)$. La distance au but est le nombre de coordonnées encore à 0. Un pas change une coordonnée au hasard.\n2. Depuis la distance 3 (départ) : les 3 arêtes rapprochent → distance 2.\n3. Depuis la distance 2 : une coordonnée sur trois est déjà « bonne » ; la changer éloigne (→ 3) avec probabilité $\\frac13$, sinon on se rapproche (→ 1) avec probabilité $\\frac23$.\n4. Depuis la distance 1 : on atteint le but avec probabilité $\\frac13$, sinon on recule à la distance 2 avec probabilité $\\frac23$.\n\n#### Les calculs en détail\n$$e_3 = 1 + e_2, \\qquad e_2 = 1 + \\tfrac13 e_3 + \\tfrac23 e_1, \\qquad e_1 = 1 + \\tfrac23 e_2.$$\nRemplace $e_3$ et $e_1$ dans la deuxième équation :\n$$e_2 = 1 + \\tfrac13(1 + e_2) + \\tfrac23\\left(1 + \\tfrac23 e_2\\right) = 2 + \\tfrac13 e_2 + \\tfrac49 e_2 = 2 + \\tfrac79 e_2,$$\ndonc $\\frac29 e_2 = 2$, $e_2 = 9$, puis $e_1 = 1 + 6 = 7$ et $e_3 = 10$.\n\n#### Vérification\n- Contrôle dans l'équation de $e_2$ : $1 + \\frac{10}3 + \\frac{14}3 = 1 + 8 = 9$. ✔\n- Résultat général (théorème de Kac, pour une marche sur un graphe régulier) : le temps de retour moyen à un sommet vaut le nombre de sommets, 8 ; le temps d'atteinte du sommet opposé (10) est du même ordre. ✔\n\n#### À retenir\nMarche aléatoire + symétrie → réduire à quelques états (ici la distance), écrire les équations du premier pas, résoudre le petit système linéaire. Réponse : **10** minutes."
   },
   {
    "id": "ct-p-piece-equitable",
@@ -3786,7 +3907,8 @@ window.PREPA_BANQUE = {
    "titre": "Fabriquer un tirage équitable avec une pièce biaisée",
    "voir": [
     "algo-rand7"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nUne procédure qui produit un résultat parfaitement équitable (probabilité $\\frac12$ – $\\frac12$) à partir d'une pièce de biais $p$ inconnu, et son coût moyen en lancers.\n\n#### Les notions en jeu\n- **Indépendance** : deux lancers successifs donnent PF avec probabilité $p(1 - p)$ et FP avec probabilité $(1 - p)p$ : **la même**, quel que soit $p$.\n- **Rejet (on recommence)** : conditionner sur le fait d'avoir accepté ne change pas le rapport entre les issues acceptées.\n- **Loi géométrique** : si chaque essai réussit avec probabilité $s$, le nombre d'essais suit une loi géométrique d'espérance $\\frac1s$.\n\n#### Le raisonnement pas à pas\n1. Lance la pièce deux fois.\n2. PF → réponds « pile » ; FP → réponds « face » ; PP ou FF → oublie et recommence.\n3. Sachant qu'on s'arrête, chacune des deux issues acceptées a probabilité $\\frac{p(1-p)}{2p(1-p)} = \\frac12$ : le tirage est équitable.\n4. Une paire est acceptée avec probabilité $s = 2p(1 - p)$.\n\n#### Les calculs en détail\nNombre moyen de paires : $\\frac1{2p(1-p)}$ ; nombre moyen de lancers : $\\frac{2}{2p(1-p)} = \\frac{1}{p(1-p)}$.\n- $p = \\frac12$ : $\\frac1{1/4} = 4$ lancers.\n- $p = 0{,}9$ : $\\frac1{0{,}09} \\approx 11$ lancers.\n\n#### Vérification\nLe coût explose quand $p$ s'approche de 0 ou 1, ce qui est logique : il faut attendre une rare alternance. Améliorations possibles (pour la culture) : réutiliser les paires rejetées PP/FF comme une nouvelle pièce biaisée (extracteurs de Peres), qui approche la limite d'entropie.\n\n#### À retenir\nPour fabriquer de l'équitable avec un biais inconnu, cherche deux issues **de même probabilité par symétrie** (ici PF et FP) et rejette le reste. Réponse : **méthode de von Neumann, $\\frac{1}{p(1-p)}$ lancers en moyenne**."
   },
   {
    "id": "ct-p-urnes-bleues",
@@ -3807,7 +3929,8 @@ window.PREPA_BANQUE = {
    "reponse": "13/18",
    "valeur": 0.7222222222222222,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLa meilleure façon de répartir 5 boules bleues et 5 rouges dans deux urnes non vides pour maximiser la probabilité de tirer une bleue (urne choisie au hasard, puis boule au hasard dans l'urne).\n\n#### Les notions en jeu\n- **Formule des probabilités totales** : $P(\\text{bleue}) = \\frac12 P(\\text{bleue} \\mid U_1) + \\frac12 P(\\text{bleue} \\mid U_2)$.\n- **Optimisation sous contrainte** : chaque terme est au plus 1 ; il faut décider comment « dépenser » les boules bleues.\n\n#### Le raisonnement pas à pas\n1. Chaque urne compte pour $\\frac12$, quelle que soit sa taille : une urne contenant **une seule boule bleue** donne une probabilité 1 pour un coût d'une seule boule bleue.\n2. Toutes les autres boules (4 bleues, 5 rouges) vont dans la seconde urne, qui donne $\\frac49$.\n3. Optimalité : la première urne ne peut pas faire mieux que 1. Pour la seconde, avec les boules restantes, le maximum est atteint en gardant le plus possible de bleues et en ajoutant le moins possible de rouges ; or les rouges doivent bien aller quelque part, et les mettre dans la première urne la ferait descendre sous 1 bien plus que la seconde ne gagnerait. On peut vérifier toutes les répartitions (ou les principales) par un petit tableau.\n\n#### Les calculs en détail\n$$P = \\frac12 \\times 1 + \\frac12 \\times \\frac49 = \\frac12 + \\frac29 = \\frac{13}{18} \\approx 0{,}722.$$\nComparaisons : répartition égale (même proportion partout) : $\\frac12$. Une bleue et une rouge d'un côté : $\\frac12 \\cdot \\frac12 + \\frac12 \\cdot \\frac48 = \\frac12$. Deux bleues seules d'un côté : $\\frac12 + \\frac12 \\cdot \\frac38 = \\frac{11}{16} \\approx 0{,}69 < 0{,}72$.\n\n#### Vérification\nLe meilleur choix a bien la forme « une urne sûre minimale + tout le reste ». La probabilité dépasse $\\frac12$ (la proportion globale), ce qui est possible car le tirage n'est pas uniforme sur les boules (une boule seule dans son urne pèse beaucoup plus).\n\n#### À retenir\nQuand chaque « groupe » a le même poids quelle que soit sa taille, mets un élément favorable isolé dans un groupe : c'est le levier le moins cher. Réponse : **une bleue seule, le reste dans l'autre urne : 13/18**."
   },
   {
    "id": "ct-p-chaussettes",
@@ -3828,7 +3951,8 @@ window.PREPA_BANQUE = {
    "reponse": "4",
    "valeur": 4.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe plus petit nombre total $n$ de chaussettes (dont $r$ rouges) tel que deux chaussettes tirées sans remise soient toutes deux rouges avec probabilité exactement $\\frac12$.\n\n#### Les notions en jeu\n- **Tirage sans remise** : $P(\\text{deux rouges}) = \\frac{r}{n} \\times \\frac{r - 1}{n - 1}$ (ou $\\binom r2 / \\binom n2$).\n- **Équation en entiers** (équation diophantienne) et encadrement pour réduire la recherche.\n\n#### Le raisonnement pas à pas\n1. Condition : $\\frac{r(r - 1)}{n(n - 1)} = \\frac12$, soit $2r(r - 1) = n(n - 1)$.\n2. Il faut au moins une chaussette noire (sinon la probabilité vaudrait 1) : $r < n$, et $r \\ge 2$.\n3. Encadrement : $\\frac{r}{n} > \\frac{r-1}{n-1}$ (car $r < n$), donc $\\left(\\frac rn\\right)^2 > \\frac12 > \\left(\\frac{r-1}{n-1}\\right)^2$, d'où $\\frac{r}{n} > \\frac{1}{\\sqrt2}$ et $\\frac{r - 1}{n - 1} < \\frac1{\\sqrt2}$ : $r$ est l'entier juste au-dessus de $\\frac{n}{\\sqrt2}$.\n4. On teste les petites valeurs de $n$.\n\n#### Les calculs en détail\n- $n = 2$ : $r = 2$ impossible (pas de noire).\n- $n = 3$ : $r = 3$ impossible ; $r = 2$ donne $\\frac{2}{6} = \\frac13$.\n- $n = 4$ : $r = 3$ donne $\\frac{3 \\times 2}{4 \\times 3} = \\frac{6}{12} = \\frac12$. ✔\n\nLe plus petit total est **4** (3 rouges, 1 noire).\n\n#### Vérification\nL'équation $2r(r-1) = n(n-1)$ se ramène à une équation de Pell, d'où des solutions de plus en plus espacées : $(n, r) = (4, 3), (21, 15), (120, 85), \\dots$ Pour $n = 21$ : $\\frac{15 \\times 14}{21 \\times 20} = \\frac{210}{420} = \\frac12$. ✔\n\n#### À retenir\nTraduire en équation entière, encadrer avec $\\sqrt{\\frac12}$, tester les petits cas. Réponse : **4 chaussettes**."
   },
   {
    "id": "ct-p-cartes-broyees",
@@ -3849,7 +3973,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/221",
    "valeur": 0.004524886877828055,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que deux cartes tirées parmi les 32 restantes soient deux as, après avoir détruit 20 cartes sans les regarder.\n\n#### Les notions en jeu\n- **Symétrie (échangeabilité)** : après un mélange uniforme, toute suite de positions a la même loi. Jeter des cartes **sans les regarder** ne donne aucune information : les deux cartes tirées ensuite sont deux cartes uniformément choisies parmi les 52.\n- **Tirage sans remise** : $\\frac{4}{52} \\times \\frac{3}{51}$.\n\n#### Le raisonnement pas à pas\n1. Imagine le jeu mélangé posé en ligne : les 20 premières cartes vont au broyeur, les cartes 21 et 22 sont tirées.\n2. Les positions 21 et 22 d'un jeu uniformément mélangé contiennent une paire de cartes distinctes uniforme, exactement comme les positions 1 et 2.\n3. Donc la probabilité est la même que si l'on tirait directement deux cartes du jeu complet.\n\n#### Les calculs en détail\n$$P = \\frac{4}{52} \\times \\frac{3}{51} = \\frac{12}{2652} = \\frac{1}{221} \\approx 0{,}45\\,\\%.$$\nAvec des combinaisons : $\\binom42 / \\binom{52}2 = \\frac{6}{1326} = \\frac1{221}$. ✔\n\n#### Vérification (par le calcul long)\nOn pourrait conditionner sur le nombre $j$ d'as broyés (loi hypergéométrique), puis tirer deux as parmi les $4 - j$ restants dans 32 cartes ; la somme pondérée redonne $\\frac1{221}$. La symétrie évite ce calcul.\n\n#### À retenir\nUne information **non observée** ne change pas les probabilités : retirer des cartes sans les regarder ne fait rien. Réponse : **1/221**."
   },
   {
    "id": "ct-p-pari-60-piles",
@@ -3870,7 +3995,8 @@ window.PREPA_BANQUE = {
    "reponse": "0.0284",
    "valeur": 0.0284,
    "tolerance": 0.003,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLa probabilité d'obtenir au moins 60 piles en 100 lancers, et la décision : payer 1 € pour gagner 10 € dans ce cas.\n\n#### Les notions en jeu\n- **Loi binomiale** $\\mathcal B(100, \\frac12)$ : moyenne $np = 50$, variance $np(1 - p) = 25$, écart-type 5.\n- **Approximation normale** (théorème central limite) avec **correction de continuité** : $P(X \\ge 60) \\approx P(Y \\ge 59{,}5)$ pour $Y$ normale de même moyenne et variance.\n- **Espérance de gain** : on joue si $E[\\text{gain}] >$ mise.\n\n#### Le raisonnement pas à pas\n1. Centre et réduis : $z = \\frac{59{,}5 - 50}{5} = 1{,}9$.\n2. Lis la table : $P(Z \\ge 1{,}9) = 1 - \\Phi(1{,}9) \\approx 0{,}0287$.\n3. Calcul exact (binomial) : $\\sum_{k \\ge 60} \\binom{100}{k} 2^{-100} \\approx 0{,}0284$.\n4. Gain moyen : $10 \\times 0{,}0284 \\approx 0{,}28$ €, très inférieur à la mise de 1 €.\n\n#### Les calculs en détail\nSans correction de continuité : $z = 2$, $1 - \\Phi(2) \\approx 0{,}0228$, moins précis. Avec correction : $0{,}0287$, très proche de la valeur exacte $0{,}0284$.\nSeuil de rentabilité : il faudrait $P \\ge \\frac{1}{10} = 10\\,\\%$, soit environ $z \\le 1{,}28$, c'est-à-dire « au moins 57 piles ».\n\n#### Vérification\n60 piles, c'est 2 écarts-types au-dessus de la moyenne : quelques pourcents, cohérent avec la règle 68 – 95 – 99,7.\n\n#### À retenir\nBinomiale avec grand $n$ → normale de moyenne $np$ et d'écart-type $\\sqrt{np(1-p)}$, avec la correction ±0,5. Puis compare l'espérance au prix. Réponse : **≈ 2,8 % ; ne pas jouer** (espérance ≈ 0,28 € pour 1 €)."
   },
   {
    "id": "ct-p-roulette-russe",
@@ -3891,7 +4017,8 @@ window.PREPA_BANQUE = {
    "reponse": "3/4",
    "valeur": 0.75,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nAprès un coup à vide de l'adversaire, faut-il faire tourner le barillet avant de tirer, et quelle est la meilleure probabilité de survie ?\n\n#### Les notions en jeu\n- **Probabilité conditionnelle** : l'information « la chambre précédente était vide » change la loi de la chambre suivante, car les balles sont **adjacentes** (pas indépendantes).\n- **Équiprobabilité** des positions de départ après une rotation uniforme.\n\n#### Le raisonnement pas à pas\n1. Numérote les chambres dans l'ordre de tir : B, B, V, V, V, V (cycliquement). La chambre courante est uniforme parmi les 6.\n2. On sait qu'elle était vide : elle est l'une des 4 chambres V, chacune avec probabilité $\\frac14$.\n3. La chambre suivante est une balle seulement si la chambre courante est la **dernière** V (celle qui précède le premier B). Dans les 3 autres cas, elle est vide.\n4. Si l'on fait tourner : la chambre devient uniforme parmi les 6, dont 4 vides.\n\n#### Les calculs en détail\n- Sans tourner : $P(\\text{survie}) = \\frac34 = 0{,}75$.\n- En tournant : $P(\\text{survie}) = \\frac46 = \\frac23 \\approx 0{,}667$.\n\n#### Vérification\nVariante classique : si les balles étaient placées **au hasard** (pas forcément adjacentes), la réponse changerait (calcul conditionnel différent). Ici l'adjacence crée une corrélation favorable : les vides se suivent.\n\n#### À retenir\nUne information passée est utile quand les événements sont **corrélés** (ici par la structure du barillet) ; refaire tourner détruit cette information. Réponse : **tirer sans tourner, survie 3/4**."
   },
   {
    "id": "ct-p-six-sachant-pairs",
@@ -3910,7 +4037,8 @@ window.PREPA_BANQUE = {
    "reponse": "3/2",
    "valeur": 1.5,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\n$E[N \\mid \\text{tous les lancers sont pairs}]$, où $N$ est le nombre de lancers jusqu'au premier 6.\n\n#### Les notions en jeu\n- **Espérance conditionnelle** : $E[N \\mid A] = \\sum_n n\\, P(N = n \\mid A)$, avec $P(N = n \\mid A) = \\frac{P(N = n, A)}{P(A)}$.\n- **Loi géométrique** : si $P(N = n) \\propto q^{n-1}$, $N$ est géométrique de paramètre $1 - q$, d'espérance $\\frac1{1 - q}$.\n\n#### Le raisonnement pas à pas\n1. L'événement « $N = n$ et tous les lancers pairs » : les $n - 1$ premiers lancers sont dans $\\{2, 4\\}$ (pairs mais pas 6), puis un 6.\n2. $P(N = n, A) = \\left(\\frac26\\right)^{n-1} \\times \\frac16 = \\frac16\\left(\\frac13\\right)^{n-1}$.\n3. En sommant sur $n$ : $P(A) = \\frac16 \\times \\frac{1}{1 - 1/3} = \\frac14$.\n4. Donc $P(N = n \\mid A) = \\frac{\\frac16 (1/3)^{n-1}}{1/4} = \\frac23\\left(\\frac13\\right)^{n-1}$ : loi géométrique de paramètre $\\frac23$.\n\n#### Les calculs en détail\n$$E[N \\mid A] = \\frac{1}{2/3} = \\frac32.$$\nComparaison naïve fausse : « conditionner aux pairs revient à lancer un dé à 3 faces $\\{2, 4, 6\\}$ », ce qui donnerait 3. C'est faux car l'événement $A$ n'est pas indépendant de $N$ : les longues suites ont beaucoup plus de chances d'inclure un impair, donc elles sont « éliminées » par le conditionnement.\n\n#### Vérification\nReformulation équivalente : lance jusqu'au premier résultat dans $\\{1, 3, 5, 6\\}$ (probabilité $\\frac46 = \\frac23$ à chaque lancer), et garde l'expérience seulement si ce résultat est un 6. L'instant d'arrêt est géométrique de paramètre $\\frac23$ et la décision de garder (6 parmi $\\{1, 3, 5, 6\\}$, probabilité $\\frac14$) est **indépendante** de cet instant : $E = \\frac32$, et $P(A) = \\frac14$. ✔\n\n#### À retenir\nConditionner par un événement qui dépend de la longueur de l'expérience déforme la loi de cette longueur : calcule toujours $P(N = n, A)$ puis normalise. Réponse : **3/2**."
   },
   {
    "id": "ct-p-morceau-milieu",
@@ -3934,7 +4062,8 @@ window.PREPA_BANQUE = {
    "duree": 240,
    "voir": [
     "proba-baton-plus-long"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLa longueur moyenne du morceau qui contient le milieu d'un bâton de longueur 1 cassé en un point uniforme $U$.\n\n#### Les notions en jeu\n- Le milieu $\\frac12$ est toujours dans le morceau le plus long (un morceau qui contient le milieu mesure au moins $\\frac12$).\n- **Loi d'une fonction d'une uniforme** : $\\max(U, 1 - U)$ est uniforme sur $[\\frac12, 1]$.\n- **Espérance d'une uniforme** sur $[a, b]$ : $\\frac{a + b}2$.\n\n#### Le raisonnement pas à pas\n1. Les morceaux mesurent $U$ et $1 - U$. Celui qui contient le milieu est le plus long : $M = \\max(U, 1 - U)$.\n2. Pour $m \\in [\\frac12, 1]$ : $P(M \\le m) = P(1 - m \\le U \\le m) = 2m - 1$, fonction de répartition d'une uniforme sur $[\\frac12, 1]$.\n\n#### Les calculs en détail\n$$E[M] = \\int_0^1 \\max(u, 1 - u)\\,du = 2\\int_{1/2}^1 u\\,du = 2 \\times \\frac{1 - 1/4}{2} = \\frac34.$$\n\n#### Vérification\nLe morceau le plus court mesure en moyenne $1 - \\frac34 = \\frac14$. Paradoxe de l'inspection : en choisissant un morceau **par un point fixe** (le milieu), on tombe plus souvent sur un long morceau.\n\n#### À retenir\n« Le morceau qui contient un point donné » est biaisé vers les grands morceaux (paradoxe de l'autobus). Réponse : **3/4**."
   },
   {
    "id": "ct-p-baton-casse-deux-fois",
@@ -3953,7 +4082,8 @@ window.PREPA_BANQUE = {
    "reponse": "2*ln(2)-1",
    "valeur": 0.3862943611198906,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que trois morceaux forment un triangle quand on casse d'abord le bâton en un point uniforme, puis le **plus long** morceau en un point uniforme.\n\n#### Les notions en jeu\n- **Inégalité triangulaire** : trois longueurs de somme 1 forment un triangle si et seulement si chacune est strictement inférieure à $\\frac12$.\n- **Probabilité conditionnelle puis intégration** : $P = E[P(\\text{triangle} \\mid L)]$ (formule des probabilités totales, version continue).\n- $L = \\max(U, 1 - U)$ est uniforme sur $[\\frac12, 1]$, de densité 2.\n\n#### Le raisonnement pas à pas\n1. Après la première cassure, le plus long morceau mesure $L$, le plus court $1 - L < \\frac12$ (déjà bon).\n2. On casse le morceau de longueur $L$ en $V$ et $L - V$, avec $V$ uniforme sur $[0, L]$.\n3. Il faut $V < \\frac12$ et $L - V < \\frac12$, soit $L - \\frac12 < V < \\frac12$ : un intervalle de longueur $1 - L$.\n4. Conditionnellement à $L = \\ell$ : $P = \\frac{1 - \\ell}{\\ell}$.\n\n#### Les calculs en détail\n$$P = \\int_{1/2}^1 \\frac{1 - \\ell}{\\ell} \\times 2\\,d\\ell = 2\\left[\\ln\\ell - \\ell\\right]_{1/2}^{1} = 2\\left((0 - 1) - (\\ln\\tfrac12 - \\tfrac12)\\right) = 2\\left(\\ln 2 - \\tfrac12\\right) = 2\\ln2 - 1 \\approx 0{,}386.$$\n\n#### Vérification\n- Casser le bâton en deux points uniformes **simultanés** donne $\\frac14$ ; casser un morceau **au hasard** (pas forcément le plus long) donne $\\frac12(2\\ln 2 - 1) \\approx 0{,}193$ (moitié du temps on casse le petit et on échoue). Choisir le plus long améliore logiquement la probabilité : $0{,}386 > 0{,}25$. ✔\n\n#### À retenir\nConditionne sur la première étape, écris la condition de l'inégalité triangulaire (« tous les morceaux < 1/2 »), puis intègre contre la densité. Réponse : **$2\\ln 2 - 1 \\approx 0{,}386$**."
   },
   {
    "id": "ct-p-un-et-six",
@@ -3974,7 +4104,8 @@ window.PREPA_BANQUE = {
    "reponse": "9",
    "valeur": 9.0,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers d'un dé pour avoir vu à la fois un 1 et un 6.\n\n#### Les notions en jeu\n- **Temps d'attente géométrique** : si un événement a probabilité $p$ à chaque lancer, il faut en moyenne $\\frac1p$ lancers.\n- **Linéarité de l'espérance** : le temps total est la somme de deux phases.\n- C'est le **problème du collectionneur** restreint à deux vignettes.\n\n#### Le raisonnement pas à pas\n1. Phase 1 : attendre le premier des deux (1 ou 6), probabilité $\\frac26$ par lancer → $\\frac{6}{2} = 3$ lancers en moyenne.\n2. Phase 2 : il manque une face précise, probabilité $\\frac16$ → 6 lancers en moyenne.\n\n#### Les calculs en détail\n$$E[N] = 3 + 6 = 9.$$\nAutre méthode : $N = \\max(T_1, T_6)$ et $E[\\max] = E[T_1] + E[T_6] - E[\\min] = 6 + 6 - 3 = 9$. ✔\n\n#### Vérification\nCollectionneur complet (les 6 faces) : $6\\left(1 + \\frac12 + \\dots + \\frac16\\right) = 14{,}7$ lancers ; avec deux faces, $6\\left(\\frac12 + 1\\right) = 9$, même formule restreinte. ✔\n\n#### À retenir\nDécoupe en phases où la probabilité de succès est constante, et additionne les espérances géométriques. Réponse : **9**."
   },
   {
    "id": "ct-p-total-atteint",
@@ -3993,7 +4124,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/7",
    "valeur": 0.2857142857142857,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa probabilité $p_n$ que la somme cumulée des lancers d'un dé passe exactement par la valeur $n$, quand $n$ est grand.\n\n#### Les notions en jeu\n- **Récurrence par le dernier pas** : on atteint $n$ en venant de $n - k$ ($k = 1, \\dots, 6$) puis en tirant $k$ : $p_n = \\frac16\\sum_{k=1}^{6} p_{n-k}$, avec $p_0 = 1$ et $p_m = 0$ pour $m < 0$.\n- **Théorème du renouvellement** : si les pas sont positifs de moyenne $\\mu$, la proportion des entiers visités tend vers $\\frac1\\mu$ (sous une condition de non-périodicité, satisfaite ici).\n\n#### Le raisonnement pas à pas\n1. Sur une longue distance $D$, la somme fait environ $\\frac{D}{3{,}5}$ pas, et chaque pas « touche » un entier.\n2. La fraction des entiers touchés est donc environ $\\frac{1}{3{,}5} = \\frac27$, et par stationnarité chaque grand entier est touché avec cette probabilité.\n3. Argument rigoureux (identité de renouvellement) : pour tout $n \\ge 0$, le total « saute par-dessus » $n$ exactement une fois, depuis le dernier total visité $j \\le n$. Ce dernier total vaut $j$ avec probabilité $p_j \\times P(X > n - j)$ ($X$ = un lancer). Donc\n$$\\sum_{i=0}^{5} p_{n-i}\\,P(X > i) = 1.$$\nSi $p_n \\to \\ell$, il vient $\\ell \\sum_{i=0}^{5} P(X > i) = \\ell\\,E[X] = 1$, soit $\\ell = \\frac{1}{3{,}5}$ (on retrouve la formule de l'espérance par la queue).\n\n#### Les calculs en détail (petites valeurs)\n$p_1 = \\frac16 \\approx 0{,}167$ ; $p_2 = \\frac16(1 + \\frac16) = \\frac{7}{36} \\approx 0{,}194$ ; $p_3 = \\frac{49}{216} \\approx 0{,}227$ ; … ; $p_6 = \\frac{7^5}{6^6} \\approx 0{,}360$ (pic) ; puis la suite oscille et converge vers $\\frac27 \\approx 0{,}2857$.\n\n#### Vérification\n$p_n$ est une moyenne des 6 valeurs précédentes : la suite se « lisse » et converge ; le maximum vers $n = 6$ vient de ce que tous les chemins courts y mènent encore.\n\n#### À retenir\n« Proportion d'entiers touchés par une marche à pas positifs » = 1 / (pas moyen). Réponse : **2/7 ≈ 0,286**."
   },
   {
    "id": "ct-p-deuce-tennis",
@@ -4014,7 +4146,8 @@ window.PREPA_BANQUE = {
    "reponse": "9/13",
    "valeur": 0.6923076923076923,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLa probabilité de gagner un jeu de tennis depuis « égalité » quand on gagne chaque point avec probabilité $p = 0{,}6$ (et $q = 0{,}4$).\n\n#### Les notions en jeu\n- **Équation de premier pas sur un bloc de deux points** : depuis l'égalité, après deux points, on a gagné (PP, probabilité $p^2$), perdu (QQ, $q^2$), ou on est revenu à l'égalité (PQ ou QP, $2pq$).\n- **Équation de point fixe** : la probabilité $w$ de gagner depuis l'égalité vérifie $w = p^2 + 2pq\\,w$.\n\n#### Le raisonnement pas à pas\n1. Après deux points, seule l'alternance ramène au même état.\n2. $w = p^2 \\times 1 + q^2 \\times 0 + 2pq \\times w$.\n3. $w(1 - 2pq) = p^2$, et $1 - 2pq = p^2 + q^2$ (car $(p + q)^2 = 1$).\n\n#### Les calculs en détail\n$$w = \\frac{p^2}{p^2 + q^2} = \\frac{0{,}36}{0{,}36 + 0{,}16} = \\frac{0{,}36}{0{,}52} = \\frac{9}{13} \\approx 0{,}692.$$\n\n#### Vérification\n- $p = \\frac12$ : $w = \\frac12$ (symétrie). ✔ $p = 1$ : $w = 1$. ✔\n- L'avantage s'amplifie : 60 % par point donnent 69 % par jeu. C'est pourquoi les petits écarts de niveau deviennent de gros écarts sur un match.\n\n#### À retenir\nQuand le jeu peut revenir à l'état de départ, écris une équation de point fixe sur un « cycle » et résous-la. Réponse : **9/13**."
   },
   {
    "id": "ct-p-garcon-mardi",
@@ -4033,7 +4166,8 @@ window.PREPA_BANQUE = {
    "reponse": "13/27",
    "valeur": 0.48148148148148145,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{deux garçons} \\mid \\text{au moins un garçon né un mardi})$, avec sexes et jours équiprobables et indépendants.\n\n#### Les notions en jeu\n- **Univers équiprobable** : chaque enfant est un couple (sexe, jour) parmi $2 \\times 7 = 14$ ; une famille est un couple ordonné (aîné, cadet) parmi $14^2 = 196$ issues équiprobables.\n- **Probabilité conditionnelle par dénombrement** : $P(A \\mid B) = \\frac{|A \\cap B|}{|B|}$.\n- **Complémentaire** pour compter « au moins un ».\n\n#### Le raisonnement pas à pas\n1. $B$ = « au moins un enfant est (garçon, mardi) ». Complémentaire : aucun des deux ne l'est : $13 \\times 13 = 169$ familles. Donc $|B| = 196 - 169 = 27$.\n2. $A \\cap B$ = deux garçons dont au moins un né un mardi. Familles de deux garçons : $7 \\times 7 = 49$ ; parmi elles, aucun né un mardi : $6 \\times 6 = 36$. Donc $|A \\cap B| = 49 - 36 = 13$.\n\n#### Les calculs en détail\n$$P = \\frac{13}{27} \\approx 0{,}481.$$\nDécompte direct de $B$ : aîné garçon-mardi et cadet quelconque (14), plus cadet garçon-mardi et aîné quelconque (14), moins le cas compté deux fois (les deux garçons-mardi) : $14 + 14 - 1 = 27$. ✔\n\n#### Vérification\n- « Au moins un garçon » donne $\\frac13$ ; « l'aîné est un garçon » donne $\\frac12$. L'information « né un mardi » rend la description presque individuelle, d'où une réponse proche de $\\frac12$.\n- Si l'information était « garçon né un jour précis » avec $d$ jours possibles : $\\frac{2d - 1}{4d - 1}$ ; $d = 1$ donne $\\frac13$, $d = 7$ donne $\\frac{13}{27}$, $d \\to \\infty$ donne $\\frac12$. ✔\n\n#### À retenir\nParadoxes des enfants : compte dans l'univers des couples ordonnés, utilise le complémentaire pour « au moins un ». La réponse dépend aussi du **protocole** qui a produit l'information. Réponse : **13/27**."
   },
   {
    "id": "ct-p-paires-rouge-noire",
@@ -4054,7 +4188,8 @@ window.PREPA_BANQUE = {
    "reponse": "26",
    "valeur": 26.0,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de paires de cartes voisines de couleurs différentes dans un jeu de 52 cartes (26 rouges, 26 noires) mélangé.\n\n#### Les notions en jeu\n- **Variables indicatrices et linéarité de l'espérance** : le nombre de paires différentes est $\\sum_{i=1}^{51} \\mathbb 1_i$, où $\\mathbb 1_i$ vaut 1 si les cartes $i$ et $i + 1$ diffèrent. $E[\\sum \\mathbb 1_i] = \\sum P(\\mathbb 1_i = 1)$, même si les indicatrices sont dépendantes.\n- **Symétrie** : chaque paire de positions voisines contient une paire uniforme de cartes distinctes.\n\n#### Le raisonnement pas à pas\n1. Pour une paire de positions voisines : la première carte est rouge avec probabilité $\\frac{26}{52}$, et alors la seconde est noire avec probabilité $\\frac{26}{51}$ ; même chose dans l'autre ordre.\n2. $P(\\text{couleurs différentes}) = 2 \\times \\frac{26}{52} \\times \\frac{26}{51} = \\frac{26}{51}$.\n3. Il y a 51 paires de voisines.\n\n#### Les calculs en détail\n$$E = 51 \\times \\frac{26}{51} = 26.$$\n\n#### Vérification\nAvec remise (couleurs indépendantes), on aurait $51 \\times \\frac12 = 25{,}5$ ; sans remise, une carte rouge rend la suivante légèrement plus probablement noire, d'où un peu plus : 26. ✔ Généralisation : $r$ rouges et $b$ noires : $\\frac{2rb}{r + b}$.\n\n#### À retenir\n« Nombre moyen de… » = somme d'indicatrices ; la linéarité marche sans indépendance. Réponse : **26**."
   },
   {
    "id": "ct-p-ivrogne-falaise",
@@ -4075,7 +4210,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/2",
    "valeur": 0.5,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLa probabilité qu'une marche aléatoire, partant à 1 pas du bord, qui avance vers le bord avec probabilité $\\frac13$ et s'en éloigne avec $\\frac23$, atteigne un jour le bord.\n\n#### Les notions en jeu\n- **Probabilité d'atteinte et équation de premier pas.**\n- **Propriété de Markov forte et décomposition** : partir de 2 pas, c'est devoir « descendre d'un pas » deux fois de suite, de façon indépendante : probabilité $x^2$.\n- **Choix de la bonne racine** : la probabilité d'atteinte est la **plus petite** solution positive de l'équation (résultat classique sur les marches transientes).\n\n#### Le raisonnement pas à pas\n1. Soit $x$ la probabilité de tomber en partant d'un pas du bord.\n2. Premier pas : vers le bord ($\\frac13$) → il tombe ; vers l'intérieur ($\\frac23$) → il est à 2 pas, et doit descendre deux fois : $x^2$.\n3. $x = \\frac13 + \\frac23 x^2$.\n\n#### Les calculs en détail\n$2x^2 - 3x + 1 = 0$, discriminant $9 - 8 = 1$, racines $x = \\frac{3 \\pm 1}{4}$ : $1$ ou $\\frac12$.\nLa marche dérive vers l'intérieur (pas moyen $= \\frac23 - \\frac13 = +\\frac13$ vers l'intérieur) : elle peut s'échapper pour toujours, donc $x < 1$, et $x = \\frac12$.\n\n#### Vérification\n- Formule générale : avec probabilité $p < \\frac12$ vers le bord, $x = \\frac{p}{1 - p}$ ; ici $\\frac{1/3}{2/3} = \\frac12$. ✔\n- Si $p \\ge \\frac12$, la seule racine valable est 1 : il tombe presque sûrement (même pour $p = \\frac12$, marche récurrente).\n- C'est le problème de la **ruine du joueur** face à un casino infiniment riche.\n\n#### À retenir\nMarche biaisée, état à distance $k$ : probabilité $x^k$ ; équation du second degré, et on prend la plus petite racine quand la dérive éloigne. Réponse : **1/2**."
   },
   {
    "id": "ct-p-sans-piles-consecutifs",
@@ -4096,7 +4232,8 @@ window.PREPA_BANQUE = {
    "reponse": "9/64",
    "valeur": 0.140625,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLa probabilité qu'en 10 lancers d'une pièce équilibrée, il n'y ait jamais deux piles consécutifs.\n\n#### Les notions en jeu\n- **Dénombrement par récurrence** sur la longueur, en regardant le début de la suite.\n- **Suite de Fibonacci** : $a_n = a_{n-1} + a_{n-2}$.\n- **Équiprobabilité** des $2^{10}$ suites.\n\n#### Le raisonnement pas à pas\n1. Soit $a_n$ le nombre de suites de longueur $n$ sans PP.\n2. Une telle suite commence soit par F (et le reste est une suite valide de longueur $n - 1$), soit par P, et alors le symbole suivant est forcément F, suivi d'une suite valide de longueur $n - 2$.\n3. Donc $a_n = a_{n-1} + a_{n-2}$, avec $a_1 = 2$ (P, F) et $a_2 = 3$ (PF, FP, FF).\n\n#### Les calculs en détail\n| $n$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| $a_n$ | 2 | 3 | 5 | 8 | 13 | 21 | 34 | 55 | 89 | 144 |\n\n$$P = \\frac{144}{2^{10}} = \\frac{144}{1024} = \\frac{9}{64} \\approx 0{,}141.$$\n\n#### Vérification\n$a_3 = 5$ : les suites de longueur 3 sans PP sont FFF, FFP, FPF, PFF, PFP. ✔\n\n#### À retenir\n« Pas deux X consécutifs » → récurrence sur le premier symbole → Fibonacci. Réponse : **9/64**."
   },
   {
    "id": "ct-p-trois-piles-cinq-faces",
@@ -4115,7 +4252,8 @@ window.PREPA_BANQUE = {
    "reponse": "31/38",
    "valeur": 0.8157894736842105,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa probabilité d'obtenir 3 piles consécutifs avant 5 faces consécutives, avec une pièce équilibrée.\n\n#### Les notions en jeu\n- **États de Markov** : seule compte la série en cours (son symbole). On définit $a$ = probabilité de gagner juste après qu'une nouvelle série de piles a commencé (un pile vient de sortir), $b$ = la même juste après qu'une nouvelle série de faces a commencé.\n- **Probabilité de compléter une série** : après un pile, en obtenir 2 de plus d'affilée : $\\frac14$ ; après une face, en obtenir 4 de plus : $\\frac1{16}$.\n\n#### Le raisonnement pas à pas\n1. Depuis l'état « un pile vient de sortir » : soit les deux lancers suivants sont P (probabilité $\\frac14$, victoire), soit une face apparaît avant : on est alors dans l'état « une face vient de sortir ». Donc $a = \\frac14 + \\frac34 b$.\n2. Depuis l'état « une face vient de sortir » : soit les 4 suivants sont F (probabilité $\\frac1{16}$, défaite), soit un pile apparaît avant : état $a$. Donc $b = \\frac{15}{16} a$.\n3. Au départ, le premier lancer met dans l'état $a$ ou $b$ avec probabilité $\\frac12$ chacun.\n\n#### Les calculs en détail\n$$a = \\frac14 + \\frac34 \\cdot \\frac{15}{16} a = \\frac14 + \\frac{45}{64}a \\;\\Rightarrow\\; \\frac{19}{64}a = \\frac14 \\;\\Rightarrow\\; a = \\frac{16}{19}, \\quad b = \\frac{15}{16} \\cdot \\frac{16}{19} = \\frac{15}{19}.$$\n$$P = \\frac{a + b}{2} = \\frac{31}{38} \\approx 0{,}816.$$\n\n#### Vérification\nIntuition : 3 piles sont bien plus faciles que 5 faces ; le rapport des probabilités de compléter ($\\frac14$ contre $\\frac1{16}$) pousse fortement vers les piles. ✔\n\n#### À retenir\nCourses entre motifs : définis un état par série en cours, écris une équation par état, résous. Réponse : **31/38**."
   },
   {
    "id": "ct-p-egalite-piles",
@@ -4136,7 +4274,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/3",
    "valeur": 0.3333333333333333,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que deux joueurs qui lancent simultanément leur pièce chaque tour obtiennent leur premier pile au même tour.\n\n#### Les notions en jeu\n- **Conditionnement sur le premier tour décisif** : les tours où rien ne se passe (deux faces) ne changent rien, on recommence à l'identique.\n- Si à chaque tour, les issues « finales » ont des probabilités $\\alpha$, $\\beta$, …, la probabilité que l'issue finale soit celle de probabilité $\\alpha$ vaut $\\frac{\\alpha}{\\alpha + \\beta + \\dots}$.\n\n#### Le raisonnement pas à pas\nÀ chaque tour : deux piles $\\frac14$ (égalité), exactement un pile $\\frac12$ (un vainqueur), deux faces $\\frac14$ (on recommence).\n\n#### Les calculs en détail\n$$P(\\text{égalité}) = \\frac{1/4}{1/4 + 1/2} = \\frac13.$$\nAutre méthode : $\\sum_{n \\ge 1} \\left(\\frac14\\right)^{n-1} \\cdot \\frac14 = \\frac{1/4}{1 - 1/4} = \\frac13$. ✔\n\n#### Vérification\nChaque joueur gagne avec probabilité $\\frac13$ (symétrie et total 1). ✔\n\n#### À retenir\nLes tours « nuls » se suppriment : ne garde que les issues qui terminent le jeu et normalise. Réponse : **1/3**."
   },
   {
    "id": "ct-p-racines-reelles",
@@ -4155,7 +4294,8 @@ window.PREPA_BANQUE = {
    "reponse": "(5+3*ln(4))/36",
    "valeur": 0.25441341898221315,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que $ax^2 + bx + c = 0$ ait des racines réelles quand $a$, $b$, $c$ sont indépendants et uniformes sur $[0, 1]$.\n\n#### Les notions en jeu\n- **Discriminant** : racines réelles si et seulement si $b^2 - 4ac \\ge 0$.\n- **Loi d'un produit** de deux uniformes : $P(ac \\le t) = t - t\\ln t$ pour $t \\in ]0, 1]$.\n- **Conditionnement sur $b$** puis intégration : $P = \\int_0^1 P\\left(ac \\le \\frac{b^2}4\\right)db$.\n- **Intégration par parties** : $\\int_0^1 b^2\\ln b\\,db = -\\frac19$.\n\n#### Le raisonnement pas à pas\n1. Loi de $ac$ : $P(ac \\le t) = \\int_0^1 P\\left(c \\le \\frac ta\\right)da$. Si $a \\le t$, la probabilité vaut 1 ; sinon elle vaut $\\frac ta$. Donc $P(ac \\le t) = t + \\int_t^1 \\frac ta\\,da = t - t\\ln t$.\n2. Pour $b \\in [0, 1]$, $\\frac{b^2}4 \\le \\frac14 \\le 1$ : on peut appliquer la formule avec $t = \\frac{b^2}4$.\n3. On intègre sur $b$.\n\n#### Les calculs en détail\n$$P = \\int_0^1 \\frac{b^2}{4}\\left(1 - \\ln\\frac{b^2}{4}\\right)db = \\int_0^1 \\frac{b^2}4\\,db - \\int_0^1 \\frac{b^2}4\\left(2\\ln b - \\ln 4\\right)db.$$\n- $\\int_0^1 \\frac{b^2}4\\,db = \\frac1{12}$.\n- $\\int_0^1 \\frac{b^2}4 \\ln 4\\,db = \\frac{\\ln 4}{12}$.\n- $\\int_0^1 \\frac{b^2}{2}\\ln b\\,db = \\frac12 \\times \\left(-\\frac19\\right) = -\\frac1{18}$ (par parties : $\\int_0^1 b^2\\ln b\\,db = \\left[\\frac{b^3}3\\ln b\\right]_0^1 - \\int_0^1 \\frac{b^2}3\\,db = -\\frac19$).\n\n$$P = \\frac1{12} + \\frac{\\ln 4}{12} + \\frac1{18} = \\frac{3 + 2}{36} + \\frac{3\\ln4}{36} = \\frac{5 + 3\\ln 4}{36} \\approx \\frac{5 + 4{,}159}{36} \\approx 0{,}254.$$\n\n#### Vérification\nIl faut un $b$ assez grand face à $4ac$ : environ une chance sur quatre est plausible. Une simulation de quelques millions de triplets donne 0,254. ✔\n\n#### À retenir\nCondition sur plusieurs uniformes : conditionne sur l'une, utilise la loi d'un produit ($t - t\\ln t$), intègre par parties. Réponse : **$(5 + 3\\ln 4)/36 \\approx 0{,}254$**."
   },
   {
    "id": "ct-p-craps",
@@ -4174,7 +4314,8 @@ window.PREPA_BANQUE = {
    "reponse": "244/495",
    "valeur": 0.49292929292929294,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa probabilité de gagner au craps.\n\n#### Les notions en jeu\n- **Loi de la somme de deux dés** : $P(S = s) = \\frac{6 - |s - 7|}{36}$ pour $s = 2, \\dots, 12$.\n- **Course entre deux événements** répétés : la probabilité que $k$ sorte avant 7 vaut $\\frac{p_k}{p_k + p_7}$ (les autres totaux ne font que retarder).\n- **Probabilités totales** sur le premier lancer.\n\n#### Le raisonnement pas à pas\n1. Premier lancer : 7 ou 11 → gagné : $\\frac{6 + 2}{36} = \\frac{8}{36}$. 2, 3, 12 → perdu : $\\frac{1 + 2 + 1}{36} = \\frac4{36}$.\n2. Sinon le point $k \\in \\{4, 5, 6, 8, 9, 10\\}$ est établi avec probabilité $p_k$, puis gagné avec probabilité $\\frac{p_k}{p_k + 6/36}$.\n\n#### Les calculs en détail\n| point $k$ | $p_k$ | $\\frac{p_k}{p_k + p_7}$ | contribution $p_k \\cdot \\frac{p_k}{p_k + p_7}$ |\n|---|---|---|---|\n| 4 ou 10 | $3/36$ | $3/9 = 1/3$ | $1/36$ chacun |\n| 5 ou 9 | $4/36$ | $4/10 = 2/5$ | $2/45$ chacun |\n| 6 ou 8 | $5/36$ | $5/11$ | $25/396$ chacun |\n\n$$P = \\frac{8}{36} + 2\\left(\\frac1{36} + \\frac2{45} + \\frac{25}{396}\\right).$$\nAu dénominateur commun 1980 : $\\frac{8}{36} = \\frac{440}{1980}$, $\\frac1{36} = \\frac{55}{1980}$, $\\frac2{45} = \\frac{88}{1980}$, $\\frac{25}{396} = \\frac{125}{1980}$.\n$$P = \\frac{440 + 2(55 + 88 + 125)}{1980} = \\frac{440 + 536}{1980} = \\frac{976}{1980} = \\frac{244}{495} \\approx 0{,}4929.$$\n\n#### Vérification\nL'avantage de la maison est $1 - 2 \\times 0{,}4929 \\approx 1{,}4\\,\\%$, la valeur connue du « pass line ». ✔\n\n#### À retenir\nJeu qui se répète jusqu'à une issue : course « $k$ avant 7 » = $\\frac{p_k}{p_k + p_7}$, puis probabilités totales. Réponse : **244/495 ≈ 0,493**."
   },
   {
    "id": "ct-p-distance-centre",
@@ -4195,7 +4336,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/3",
    "valeur": 0.6666666666666666,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLa distance moyenne au centre d'un point uniforme dans le disque de rayon 1.\n\n#### Les notions en jeu\n- **Uniforme dans un disque** : la probabilité est proportionnelle à l'aire, donc $P(R \\le r) = \\frac{\\pi r^2}{\\pi} = r^2$.\n- **Densité** = dérivée de la fonction de répartition : $f_R(r) = 2r$.\n- **Espérance** : $E[R] = \\int r f_R(r)\\,dr$.\n\n#### Le raisonnement pas à pas\n1. Le piège : croire $R$ uniforme sur $[0, 1]$ (moyenne $\\frac12$). Les couronnes extérieures sont plus grandes, donc plus probables.\n2. $F_R(r) = r^2$, $f_R(r) = 2r$.\n\n#### Les calculs en détail\n$$E[R] = \\int_0^1 r \\cdot 2r\\,dr = \\left[\\frac{2r^3}{3}\\right]_0^1 = \\frac23.$$\n\n#### Vérification\nLa médiane de $R$ vaut $\\frac1{\\sqrt2} \\approx 0{,}707$ : la moitié de l'aire est au-delà, cohérent avec une moyenne de 0,67. En dimension $d$ (boule) : $E[R] = \\frac{d}{d+1}$ ; $d = 1$ donne $\\frac12$, $d = 2$ donne $\\frac23$. ✔\n\n#### À retenir\nUniforme dans une région : passe par l'aire (ou le volume) pour obtenir la fonction de répartition de la distance. Réponse : **2/3**."
   },
   {
    "id": "ct-p-succession-laplace",
@@ -4216,7 +4358,8 @@ window.PREPA_BANQUE = {
    "reponse": "4/5",
    "valeur": 0.8,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que le 4ᵉ lancer donne pile, sachant 3 piles sur 3, quand le biais $p$ est a priori uniforme sur $[0, 1]$.\n\n#### Les notions en jeu\n- **Formule de Bayes en continu** : densité a posteriori $\\propto$ vraisemblance × densité a priori : $\\pi(p \\mid \\text{données}) \\propto p^3 \\times 1$.\n- **Loi bêta** : densité $\\propto p^{\\alpha-1}(1-p)^{\\beta-1}$, moyenne $\\frac{\\alpha}{\\alpha + \\beta}$. Uniforme = Bêta(1, 1).\n- **Probabilité prédictive** : $P(\\text{pile suivant} \\mid \\text{données}) = E[p \\mid \\text{données}]$.\n\n#### Le raisonnement pas à pas\n1. Après $k$ piles en $n$ lancers, l'a posteriori est Bêta$(k + 1, n - k + 1)$.\n2. Ici Bêta$(4, 1)$, densité $4p^3$.\n3. Probabilité du pile suivant = moyenne a posteriori.\n\n#### Les calculs en détail\n$$P = \\int_0^1 p \\cdot 4p^3\\,dp = \\frac45, \\qquad \\text{ou} \\quad \\frac{k + 1}{n + 2} = \\frac{3 + 1}{3 + 2} = \\frac45.$$\n\n#### Vérification\nL'estimateur fréquentiste $\\frac kn = 1$ serait absurde (certitude après 3 lancers). Laplace « ajoute un pile et une face imaginaires » : $\\frac{3 + 1}{3 + 2}$. ✔\n\n#### À retenir\nA priori uniforme + données binaires → Bêta ; prédiction = moyenne a posteriori $\\frac{k+1}{n+2}$. Réponse : **4/5**."
   },
   {
    "id": "ct-p-sharpe-negatif",
@@ -4237,7 +4380,8 @@ window.PREPA_BANQUE = {
    "reponse": "N(-1)",
    "valeur": 0.15865525393145707,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa probabilité qu'une année de rendement gaussien, de moyenne $\\mu$ égale à l'écart-type $\\sigma$ (Sharpe 1, taux sans risque nul), soit négative.\n\n#### Les notions en jeu\n- **Ratio de Sharpe** : $\\frac{\\mu - r_f}{\\sigma}$ ; ici $\\mu = \\sigma$.\n- **Centrage-réduction** : si $R \\sim \\mathcal N(\\mu, \\sigma^2)$, $P(R < 0) = P\\left(Z < \\frac{0 - \\mu}{\\sigma}\\right) = \\Phi(-\\text{Sharpe})$.\n\n#### Les calculs en détail\n$$P(R < 0) = \\Phi(-1) \\approx 0{,}159.$$\nTable : $\\Phi(1) \\approx 0{,}841$, donc $\\Phi(-1) = 1 - 0{,}841 = 0{,}159$ (règle des 68 % : 16 % de chaque côté).\n\n#### Vérification et extensions\n- Sharpe 2 : $\\Phi(-2) \\approx 2{,}3\\,\\%$ ; Sharpe 0,5 : $\\Phi(-0{,}5) \\approx 31\\,\\%$.\n- Sur un mois (Sharpe annuel 1) : $\\mu$ est divisé par 12 et $\\sigma$ par $\\sqrt{12}$, donc le Sharpe mensuel vaut $\\frac1{\\sqrt{12}} \\approx 0{,}29$ et $P \\approx \\Phi(-0{,}29) \\approx 39\\,\\%$ : beaucoup de mois perdants même pour une bonne stratégie.\n\n#### À retenir\n$P(\\text{perte}) = \\Phi(-\\text{Sharpe})$ sur l'horizon considéré, et le Sharpe varie comme la racine de l'horizon. Réponse : **$\\Phi(-1) \\approx 0{,}159$**, environ une année sur six."
   },
   {
    "id": "ct-p-grenouille-nenuphars",
@@ -4259,7 +4403,8 @@ window.PREPA_BANQUE = {
    "duree": 300,
    "voir": [
     "proba-records"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de sauts pour traverser 10 nénuphars (le 10ᵉ étant l'autre rive), chaque saut allant uniformément vers l'un des nénuphars devant.\n\n#### Les notions en jeu\n- **Indicatrices et linéarité** : nombre de sauts = nombre de nénuphars sur lesquels la grenouille se pose.\n- **Symétrie** : le nénuphar situé à $k$ positions de l'arrivée est visité avec probabilité $\\frac1k$.\n- **Nombres harmoniques** $H_n = 1 + \\frac12 + \\dots + \\frac1n$.\n\n#### Le raisonnement pas à pas\n1. Repère chaque position par sa distance $d$ à l'autre rive : départ $d = 10$, arrivée $d = 0$, nénuphars $d = 1, \\dots, 9$. Depuis la distance $m$, la grenouille saute vers une distance uniforme dans $\\{0, 1, \\dots, m - 1\\}$.\n2. Fixe $k \\in \\{0, \\dots, 9\\}$ et regarde le premier saut qui atterrit à une distance $\\le k$ (il existe, puisqu'elle finit en 0). Juste avant, elle était à une distance $m > k$ ; sachant qu'elle atterrit dans $\\{0, \\dots, k\\}$, l'atterrissage est uniforme sur ces $k + 1$ positions. Donc la position $k$ est visitée avec probabilité $\\frac{1}{k + 1}$.\n3. Le nombre de sauts est le nombre de positions où elle se pose (arrivée comprise) : $\\sum_{k=0}^{9} \\mathbb 1_{\\{k \\text{ visité}\\}}$.\n\n#### Les calculs en détail\n$$E = \\sum_{k=0}^{9} \\frac1{k+1} = H_{10} = \\frac{7381}{2520} \\approx 2{,}929.$$\nVérification par récurrence : $e_n = 1 + \\frac1n\\sum_{j < n} e_j$, $e_0 = 0$ : $e_1 = 1$, $e_2 = 1 + \\frac12 = 1{,}5$, $e_3 = 1 + \\frac{2{,}5}{3} = 1{,}833$… $= H_n$. ✔\n\n#### Vérification\n$H_{10} \\approx \\ln 10 + 0{,}577 \\approx 2{,}88$, cohérent avec 2,93.\n\n#### À retenir\n« Nombre moyen d'étapes » = somme des probabilités de visite ; le choix uniforme vers l'avant donne $\\frac1k$ et donc une somme harmonique, de l'ordre de $\\ln n$. Réponse : **$H_{10} = 7381/2520 \\approx 2{,}93$**."
   },
   {
    "id": "ct-p-des-efron",
@@ -4277,7 +4422,8 @@ window.PREPA_BANQUE = {
    "titre": "Les dés non transitifs",
    "voir": [
     "proba-penney-ppf-pff"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nPourquoi choisir son dé en premier est un désavantage, avec un exemple de dés non transitifs.\n\n#### Les notions en jeu\n- **Relation « bat le plus souvent »** : A bat B si $P(A > B) > \\frac12$. Elle n'est **pas transitive** en général.\n- **Calcul de $P(A > B)$** pour deux dés indépendants : on parcourt les faces de A et on compte la proportion de faces de B battues.\n\n#### Le raisonnement pas à pas\nDés : A = (2, 2, 4, 4, 9, 9), B = (1, 1, 6, 6, 8, 8), C = (3, 3, 5, 5, 7, 7). Chaque dé a trois valeurs, chacune avec probabilité $\\frac13$.\n\n#### Les calculs en détail\n- **A contre B** : A = 2 bat seulement 1 ($\\frac13$) ; A = 4 bat 1 ($\\frac13$) ; A = 9 bat tout (1). $P(A > B) = \\frac13\\left(\\frac13 + \\frac13 + 1\\right) = \\frac59$.\n- **B contre C** : B = 1 ne bat rien (0) ; B = 6 bat 3 et 5 ($\\frac23$) ; B = 8 bat tout (1). $P(B > C) = \\frac13\\left(0 + \\frac23 + 1\\right) = \\frac59$.\n- **C contre A** : C = 3 bat 2 ($\\frac13$) ; C = 5 bat 2 et 4 ($\\frac23$) ; C = 7 bat 2 et 4 ($\\frac23$). $P(C > A) = \\frac13\\left(\\frac13 + \\frac23 + \\frac23\\right) = \\frac59$.\n\nDonc A bat B, B bat C et C bat A, chacun avec probabilité $\\frac59 \\approx 0{,}56$.\n\n#### Vérification\nIl n'y a pas d'égalité possible (toutes les valeurs sont distinctes entre deux dés), donc $P(\\text{perdre}) = \\frac49$. Les moyennes ne classent pas les dés de façon cohérente avec les duels : A et B ont la même moyenne 5, C aussi.\n\n#### À retenir\nComparer deux à deux ne donne pas toujours un classement : si l'adversaire choisit après toi, il prend le dé qui bat le tien. En finance : une stratégie qui bat B sur la majorité des jours n'est pas forcément « meilleure » qu'une troisième. Réponse : **le second joueur gagne toujours avec probabilité 5/9**."
   },
   {
    "id": "ct-p-simpson",
@@ -4294,7 +4440,8 @@ window.PREPA_BANQUE = {
    "solution": "Oui. Traitement A : légers 81/87 (93 %), graves 192/263 (73 %), total 273/350 (78 %). Traitement B : légers 234/270 (87 %), graves 55/80 (69 %), total 289/350 (83 %). A gagne dans chaque groupe mais perd au total, car il a surtout traité des cas graves.\nLeçon : une variable de confusion (la gravité, ou en finance le régime de marché, le secteur, la taille) peut inverser une conclusion agrégée. Toujours regarder les sous-groupes et la composition.",
    "indice": "Les deux traitements n'ont pas été donnés aux mêmes proportions de cas graves.",
    "categorie": "probas",
-   "titre": "Le paradoxe de Simpson"
+   "titre": "Le paradoxe de Simpson",
+   "detail": "#### Ce qu'on cherche\nComprendre comment un traitement peut être meilleur dans chaque sous-groupe et pire au total, et la leçon pour un backtest.\n\n#### Les notions en jeu\n- **Moyenne pondérée** : un taux global est la moyenne des taux des sous-groupes, **pondérée par la composition** de chaque traitement.\n- **Variable de confusion** : une variable (la gravité) qui influence à la fois le choix du traitement et le résultat.\n\n#### Le raisonnement pas à pas\n1. Taux de guérison par groupe : les cas légers guérissent beaucoup mieux que les graves, quel que soit le traitement.\n2. A a surtout traité des cas graves (263 sur 350), B surtout des cas légers (270 sur 350).\n3. Le total de A est donc tiré vers le bas par sa composition, pas par son efficacité.\n\n#### Les calculs en détail\n| | légers | graves | total |\n|---|---|---|---|\n| A | 81/87 = 93 % | 192/263 = 73 % | 273/350 = 78 % |\n| B | 234/270 = 87 % | 55/80 = 69 % | 289/350 = 83 % |\n\nTotal de A comme moyenne pondérée : $\\frac{87}{350} \\times 93\\,\\% + \\frac{263}{350} \\times 73\\,\\% \\approx 0{,}25 \\times 93 + 0{,}75 \\times 73 \\approx 78\\,\\%$. Pour B : $\\frac{270}{350} \\times 87 + \\frac{80}{350} \\times 69 \\approx 0{,}77 \\times 87 + 0{,}23 \\times 69 \\approx 83\\,\\%$.\n\n#### Vérification\nSi les deux traitements avaient la même composition (par exemple 50/50), A gagnerait aussi au total. Le paradoxe vient uniquement des poids différents.\n\n#### À retenir\nAvant de conclure sur un agrégat, regarde les sous-groupes et la composition ; compare à composition égale (standardisation, régression avec la variable de contrôle). En backtest : régime de marché, secteur, taille, période. Réponse : **oui, c'est possible (paradoxe de Simpson)**."
   },
   {
    "id": "ct-chevaux",
@@ -4317,6 +4464,7 @@ window.PREPA_BANQUE = {
    "valeur": 7.0,
    "tolerance": 0.005,
    "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de courses (5 chevaux par course, sans chronomètre) pour trouver les 3 plus rapides parmi 25.\n\n#### Les notions en jeu\n- **Information d'ordre** : une course ne donne qu'un classement relatif.\n- **Élimination par dominance** : un cheval est éliminé dès qu'on sait qu'au moins trois chevaux sont plus rapides que lui.\n\n#### Le raisonnement pas à pas\n1. Courses 1 à 5 : chaque groupe A, B, C, D, E est classé (A1 > A2 > …). Il faut courir chaque cheval au moins une fois, d'où au moins 5 courses.\n2. Course 6 : les vainqueurs A1, …, E1 ; disons A1 > B1 > C1 > D1 > E1. A1 est le plus rapide de tous.\n3. Éliminations : D1 et E1 ont au moins 3 plus rapides (A1, B1, C1) : éliminés avec tout leur groupe. B3 a B1, B2 et A1 devant lui ; C2 a C1, B1, A1 devant lui ; A4 a A1, A2, A3 devant lui.\n4. Restent pour les places 2 et 3 : A2, A3, B1, B2, C1 : exactement 5 chevaux.\n5. Course 7 : ces 5 ; les deux premiers sont 2ᵉ et 3ᵉ au total.\n\n#### Vérification\n6 courses ne suffisent pas : après les 5 courses de groupes, une seule course ne peut pas à la fois trouver le plus rapide et classer les candidats aux places suivantes dans tous les cas.\n\n#### À retenir\nAprès chaque étape, liste exactement les candidats restants en comptant qui les domine. Réponse : **7 courses**.",
    "essentiel": true
   },
   {
@@ -4340,6 +4488,7 @@ window.PREPA_BANQUE = {
    "valeur": 14.0,
    "tolerance": 0.005,
    "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLe nombre de lâchers au pire, avec la meilleure stratégie, pour trouver l'étage critique avec 2 œufs et 100 étages.\n\n#### Les notions en jeu\n- **Stratégie minimax** : on minimise le pire cas.\n- **Équilibrage** : avec un budget de $n$ lâchers, chaque saut du premier œuf doit laisser au second œuf assez de lâchers pour finir ; le saut diminue donc de 1 à chaque fois.\n- **Somme triangulaire** : $1 + 2 + \\dots + n = \\frac{n(n+1)}2$.\n\n#### Le raisonnement pas à pas\n1. Avec $n$ lâchers au pire, lâche le premier œuf à l'étage $n$. S'il casse, teste les étages 1 à $n - 1$ un à un avec le second : au pire $1 + (n - 1) = n$ lâchers.\n2. S'il ne casse pas, il reste $n - 1$ lâchers : monte de $n - 1$ étages, etc.\n3. On couvre au plus $n + (n - 1) + \\dots + 1 = \\frac{n(n + 1)}{2}$ étages.\n\n#### Les calculs en détail\n$\\frac{13 \\times 14}{2} = 91 < 100$ ; $\\frac{14 \\times 15}{2} = 105 \\ge 100$ : $n = 14$.\nÉtages du premier œuf : 14, 27 ($+13$), 39 ($+12$), 50, 60, 69, 77, 84, 90, 95, 99, 100.\n\n#### Vérification\nGénéralisation par programmation dynamique : $f(e, k)$ = nombre maximal d'étages traités avec $e$ œufs et $k$ lâchers vérifie $f(e, k) = f(e - 1, k - 1) + 1 + f(e, k - 1)$ ; $f(2, k) = \\frac{k(k+1)}{2}$.\n\n#### À retenir\nMinimax : rends le pire cas identique dans chaque branche. Réponse : **14 lâchers**.",
    "essentiel": true
   },
   {
@@ -4365,7 +4514,8 @@ window.PREPA_BANQUE = {
    "duree": 300,
    "voir": [
     "ct-riviere"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe temps minimal pour faire traverser 4 personnes (1, 2, 5, 10 min) avec une lampe, deux par deux.\n\n#### Les notions en jeu\n- **Regrouper les plus lents** : le temps d'une traversée est celui du plus lent ; faire passer 5 et 10 ensemble « cache » le 5 derrière le 10.\n- **Allers-retours** : la lampe doit revenir, idéalement portée par les plus rapides.\n\n#### Les calculs en détail\n| traversée | qui | durée | cumul |\n|---|---|---|---|\n| aller | 1 et 2 | 2 | 2 |\n| retour | 1 | 1 | 3 |\n| aller | 5 et 10 | 10 | 13 |\n| retour | 2 | 2 | 15 |\n| aller | 1 et 2 | 2 | 17 |\n\nStratégie naïve (1 accompagne chacun) : $10 + 1 + 5 + 1 + 2 = 19$.\n\n#### Vérification\nRègle générale pour les deux plus lents $a \\le b$ avec les deux plus rapides $x \\le y$ : coût $\\min(2y + x + b,\\ 2x + a + b)$ ; ici $\\min(4 + 1 + 10, 2 + 5 + 10) = \\min(15, 17) = 15$ pour les deux plus lents, plus 2 pour la dernière traversée : 17. ✔\n\n#### À retenir\nCompare les deux schémas classiques et regroupe les lents. Réponse : **17 minutes**."
   },
   {
    "id": "ct-pasteques",
@@ -4387,7 +4537,8 @@ window.PREPA_BANQUE = {
    "duree": 300,
    "voir": [
     "ct-chevaux"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de pesées (comparaisons) au pire pour trouver les deux plus lourdes de 16 pastèques.\n\n#### Les notions en jeu\n- **Tournoi à élimination** : trouver le maximum demande $n - 1$ comparaisons (chaque comparaison élimine une seule candidate).\n- **Candidates au deuxième rang** : la deuxième plus lourde n'a perdu que contre la plus lourde, donc elle a affronté directement la gagnante : il y a autant de candidates que de tours gagnés par la gagnante, $\\log_2 n$.\n\n#### Les calculs en détail\n- Maximum : $16 - 1 = 15$ pesées.\n- Candidates au deuxième rang : $\\log_2 16 = 4$ ; leur maximum : $4 - 1 = 3$ pesées.\n- Total : $15 + 3 = 18$.\n\n#### Vérification\nFormule optimale connue (Kislitsyn) : $n + \\lceil\\log_2 n\\rceil - 2 = 16 + 4 - 2 = 18$. ✔\n\n#### À retenir\nGarde la trace de qui a perdu contre qui : l'information du tournoi sert pour le deuxième. Réponse : **18**."
   },
   {
    "id": "ct-celebrite",
@@ -4403,7 +4554,8 @@ window.PREPA_BANQUE = {
    "solution": "1. Élimination : garde un candidat $c$ ; pour chaque autre personne $x$, si $c$ connaît $x$, alors $c$ est éliminé et $x$ devient candidat ; sinon $x$ est éliminé. $n - 1$ questions.\n2. Vérification : $c$ ne connaît personne et tout le monde connaît $c$ : au plus $2(n - 1)$ questions.\nTotal moins de $3n$ questions, contre $n^2$ en testant toutes les paires.",
    "indice": "Chaque question élimine quelqu'un : si A connaît B, A n'est pas la célébrité ; sinon B ne l'est pas.",
    "categorie": "recherche",
-   "titre": "Trouver la célébrité d'une soirée"
+   "titre": "Trouver la célébrité d'une soirée",
+   "detail": "#### Ce qu'on cherche\nUn algorithme en $O(n)$ questions « A connaît-il B ? » pour trouver la célébrité (connue de tous, ne connaissant personne).\n\n#### Les notions en jeu\n- **Élimination à chaque question** : si A connaît B, A n'est pas la célébrité ; sinon B ne l'est pas (sinon A la connaîtrait). Chaque question élimine exactement une personne.\n- **Phase de vérification** : le dernier candidat n'est qu'un candidat.\n\n#### Le raisonnement pas à pas\n1. Candidat $c$ = personne 1. Pour $x = 2, \\dots, n$ : si $c$ connaît $x$, $c \\leftarrow x$. Après $n - 1$ questions, toute personne sauf $c$ a été éliminée.\n2. Vérifie : pour tout $x \\ne c$, « $c$ connaît-il $x$ ? » doit être non, et « $x$ connaît-il $c$ ? » doit être oui. Au plus $2(n - 1)$ questions (certaines déjà posées).\n3. Si une vérification échoue, il n'y a pas de célébrité.\n\n#### Les calculs en détail\nTotal $\\le 3(n - 1)$ questions, contre $n(n - 1)$ en testant toutes les paires.\n\n#### Vérification\nIl y a au plus une célébrité : deux célébrités se connaîtraient (l'une connaît l'autre), contradiction.\n\n#### À retenir\nQuand chaque test élimine un candidat, une passe linéaire suffit, puis on vérifie. Réponse : **élimination puis vérification, < 3n questions**."
   },
   {
    "id": "ct-nombre-manquant",
@@ -4419,7 +4571,8 @@ window.PREPA_BANQUE = {
    "solution": "Manquant : $n(n + 1)/2$ moins la somme de la liste (ou le ou exclusif de $1, \\dots, n$ et de la liste, qui évite les dépassements).\nDoublon dans une liste de $n + 1$ entiers pris dans $1..n$ : somme de la liste moins $n(n + 1)/2$ ; sans pouvoir sommer, l'algorithme de Floyd (lièvre et tortue) sur la suite $i \\mapsto t[i]$ trouve le cycle, dont l'entrée est le doublon, en $O(n)$ et $O(1)$ de mémoire.",
    "indice": "Que vaut $1 + 2 + \\dots + n$ ?",
    "categorie": "recherche",
-   "titre": "Le nombre manquant (ou le doublon) dans une liste"
+   "titre": "Le nombre manquant (ou le doublon) dans une liste",
+   "detail": "#### Ce qu'on cherche\nTrouver le nombre manquant de $1..n$ (et la variante du doublon) en $O(n)$ temps et $O(1)$ mémoire.\n\n#### Les notions en jeu\n- **Somme de Gauss** : $1 + 2 + \\dots + n = \\frac{n(n + 1)}{2}$.\n- **Ou exclusif** : $a \\oplus a = 0$ et $a \\oplus 0 = a$, commutatif : XOR de $1..n$ et de la liste = le manquant ; pas de dépassement de capacité.\n- **Algorithme de Floyd** (lièvre et tortue) pour détecter l'entrée d'un cycle.\n\n#### Le raisonnement pas à pas\n1. Manquant : $\\frac{n(n + 1)}{2} - \\sum(\\text{liste})$.\n2. Doublon dans $n + 1$ valeurs prises dans $1..n$ : $\\sum(\\text{liste}) - \\frac{n(n + 1)}{2}$ (si la liste contient exactement une fois chaque nombre plus le doublon).\n3. Version sans modifier ni sommer : vois $t$ comme une fonction $i \\mapsto t[i]$ ; deux indices pointent vers la même valeur (le doublon), donc la suite $0, t[0], t[t[0]], \\dots$ entre dans un cycle dont l'**entrée** est le doublon. Floyd : la tortue avance d'un pas, le lièvre de deux jusqu'à leur rencontre ; puis une tortue repart du début et elles avancent d'un pas jusqu'à se rejoindre, à l'entrée du cycle.\n\n#### Les calculs en détail\nExemple : liste 3, 7, 1, 2, 8, 4, 5 avec $n = 8$ : $\\frac{8 \\times 9}{2} = 36$, somme $= 30$, manquant $= 6$. ✔\n\n#### À retenir\nUn invariant global (somme, XOR) remplace une table de présence. Réponse : **somme attendue moins somme observée (ou XOR) ; Floyd pour le doublon**."
   },
   {
    "id": "ct-pain-grille",
@@ -4440,7 +4593,8 @@ window.PREPA_BANQUE = {
    "reponse": "90",
    "valeur": 90.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe temps minimal pour griller les deux faces de 3 tranches dans une poêle à 2 places (30 s par face).\n\n#### Les notions en jeu\n- **Borne inférieure par la capacité** : 6 faces × 30 s / 2 places = 90 s.\n- **Ordonnancement sans temps mort** : ne jamais laisser une place vide.\n\n#### Les calculs en détail\n| période | place 1 | place 2 |\n|---|---|---|\n| 0–30 s | A face 1 | B face 1 |\n| 30–60 s | A face 2 | C face 1 |\n| 60–90 s | B face 2 | C face 2 |\n\nApproche naïve (A et B entières, puis C seule) : $60 + 60 = 120$ s avec une place vide pendant 60 s.\n\n#### À retenir\nCalcule la borne « travail total / capacité », puis cherche un ordonnancement qui l'atteint. Réponse : **90 secondes**."
   },
   {
    "id": "ct-pneus",
@@ -4461,7 +4615,8 @@ window.PREPA_BANQUE = {
    "reponse": "25000",
    "valeur": 25000.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLa distance maximale avec 5 pneus de 20 000 km dont 4 roulent à la fois.\n\n#### Les notions en jeu\n- **Ressource totale** : $5 \\times 20\\,000 = 100\\,000$ km-pneu.\n- **Consommation** : 4 km-pneu par km parcouru.\n- **Équité de la rotation** pour atteindre la borne.\n\n#### Les calculs en détail\n$$D = \\frac{100\\,000}{4} = 25\\,000 \\text{ km}.$$\nRéalisation : 5 tronçons de 5 000 km ; à chaque tronçon, un pneu différent est au repos. Chaque pneu roule $4 \\times 5\\,000 = 20\\,000$ km. ✔\n\n#### À retenir\nRessource totale / consommation par unité, puis une rotation équitable. Réponse : **25 000 km**."
   },
   {
    "id": "ct-riviere",
@@ -4482,7 +4637,8 @@ window.PREPA_BANQUE = {
    "reponse": "11",
    "valeur": 11.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de traversées pour faire passer 3 missionnaires et 3 cannibales avec une barque de 2 places, sans que les cannibales soient plus nombreux que les missionnaires sur une rive où il y a des missionnaires.\n\n#### Les notions en jeu\n- **Graphe d'états** : état = (missionnaires, cannibales sur la rive de départ, côté de la barque) ; arêtes = traversées légales.\n- **Parcours en largeur (BFS)** : il donne le plus court chemin dans un graphe non pondéré.\n\n#### Les calculs en détail\nÉtat = (M, C) sur la rive de départ.\n\n| n° | traversée | rive de départ | rive d'arrivée |\n|---|---|---|---|\n| 0 | — | (3, 3) | (0, 0) |\n| 1 | CC partent | (3, 1) | (0, 2) |\n| 2 | C revient | (3, 2) | (0, 1) |\n| 3 | CC partent | (3, 0) | (0, 3) |\n| 4 | C revient | (3, 1) | (0, 2) |\n| 5 | MM partent | (1, 1) | (2, 2) |\n| 6 | MC revient | (2, 2) | (1, 1) |\n| 7 | MM partent | (0, 2) | (3, 1) |\n| 8 | C revient | (0, 3) | (3, 0) |\n| 9 | CC partent | (0, 1) | (3, 2) |\n| 10 | C revient | (0, 2) | (3, 1) |\n| 11 | CC partent | (0, 0) | (3, 3) |\n\nChaque état respecte la contrainte (sur chaque rive, M = 0 ou M ≥ C).\n\n#### À retenir\nPuzzle de déplacements → graphe d'états + BFS ; la méthode compte autant que la réponse. Réponse : **11 traversées**."
   },
   {
    "id": "ct-hanoi",
@@ -4503,7 +4659,8 @@ window.PREPA_BANQUE = {
    "reponse": "1023",
    "valeur": 1023.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de déplacements pour une tour de Hanoï de 10 disques.\n\n#### Les notions en jeu\n- **Récurrence** : pour bouger le grand disque, les $n - 1$ disques du dessus doivent être sur la tige intermédiaire ; puis ils doivent revenir dessus : $T_n = 2T_{n-1} + 1$.\n- **Résolution** : $T_n + 1 = 2(T_{n-1} + 1)$, donc $T_n + 1 = 2^n$.\n\n#### Les calculs en détail\n$T_1 = 1$, $T_2 = 3$, $T_3 = 7$, …, $T_{10} = 2^{10} - 1 = 1\\,023$.\nPour 64 disques : $2^{64} - 1 \\approx 1{,}8 \\times 10^{19}$ déplacements ; à un par seconde, environ 585 milliards d'années.\n\n#### Vérification de l'optimalité\nLe plus grand disque doit bouger au moins une fois, et à ce moment les $n - 1$ autres sont tous sur la troisième tige : il a fallu au moins $T_{n-1}$ coups avant et $T_{n-1}$ après.\n\n#### À retenir\nRécurrence $T_n = 2T_{n-1} + 1$ → $2^n - 1$. Réponse : **1 023**."
   },
   {
    "id": "ct-tri-cinq",
@@ -4523,7 +4680,8 @@ window.PREPA_BANQUE = {
    "reponse": "7",
    "valeur": 7.0,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de comparaisons au pire pour trier 5 éléments.\n\n#### Les notions en jeu\n- **Arbre de décision** : un algorithme de tri par comparaisons est un arbre binaire dont les feuilles sont les $n!$ ordres possibles ; sa hauteur est au moins $\\lceil\\log_2 n!\\rceil$.\n- **Insertion binaire** : insérer un élément dans une chaîne triée de $k$ éléments demande $\\lceil\\log_2(k + 1)\\rceil$ comparaisons.\n\n#### Le raisonnement pas à pas\n1. Borne : $5! = 120$, $2^6 = 64 < 120 \\le 128 = 2^7$ : au moins 7 comparaisons.\n2. Algorithme (Ford-Johnson) :\n   - comparer $a$ et $b$ (on nomme $a < b$), puis $c$ et $d$ ($c < d$) : 2 comparaisons ;\n   - comparer $b$ et $d$ (on nomme $b < d$) : on a la chaîne $a < b < d$ et l'information $c < d$ : 3 comparaisons au total ;\n   - insérer $e$ dans la chaîne $a < b < d$ (3 éléments, 4 places) : 2 comparaisons ;\n   - insérer $c$ parmi les éléments plus petits que $d$ (au plus $a$, $b$ et éventuellement $e$ : au plus 3 éléments, 4 places) : 2 comparaisons.\n\n#### Les calculs en détail\n$2 + 1 + 2 + 2 = 7$ comparaisons, égal à la borne.\n\n#### À retenir\nBorne d'information $\\lceil\\log_2 n!\\rceil$ pour les tris par comparaisons ($\\approx n\\log_2 n$), et l'insertion dans une chaîne de $2^k - 1$ éléments est la plus efficace. Réponse : **7**."
   },
   {
    "id": "ct-stations-circuit",
@@ -4539,7 +4697,8 @@ window.PREPA_BANQUE = {
    "solution": "Pars d'une station quelconque avec un réservoir « virtuel » qui peut devenir négatif ; la courbe du niveau revient à 0 après un tour. Pars de la station où ce niveau est **minimal** : depuis ce point, le niveau ne descend jamais sous son départ, donc reste positif. Un seul passage suffit pour trouver ce minimum : $O(n)$.",
    "indice": "Trace le niveau d'essence cumulé (essence prise moins essence consommée) en partant de n'importe où. Où est son minimum ?",
    "categorie": "recherche",
-   "titre": "Faire le tour d'un circuit de stations-service"
+   "titre": "Faire le tour d'un circuit de stations-service",
+   "detail": "#### Ce qu'on cherche\nMontrer qu'il existe une station de départ permettant de faire le tour, et la trouver en un passage.\n\n#### Les notions en jeu\n- **Somme cumulée** : en partant d'une station quelconque, $S_k = \\sum_{i<k}(g_i - c_i)$, où $g_i$ est l'essence prise à la station $i$ et $c_i$ la consommation jusqu'à la suivante. Après un tour, $S_n = 0$ (l'essence suffit exactement).\n- **Minimum d'une courbe** : en partant du point où la courbe est minimale, tous les niveaux relatifs sont $\\ge 0$.\n\n#### Le raisonnement pas à pas\n1. Calcule $S_k$ en partant de la station 0, en autorisant des valeurs négatives (« réservoir virtuel »).\n2. Soit $m$ l'indice où $S_m$ est minimal.\n3. En partant de $m$, le niveau à la station $k$ est $S_k - S_m \\ge 0$ pour $k$ après $m$, et après avoir bouclé, $S_n - S_m + S_k = S_k - S_m \\ge 0$ aussi. On ne tombe jamais en panne.\n\n#### Les calculs en détail\nExemple : bilans $g_i - c_i = (+2, -3, +1, -1, +1)$, somme 0. Cumuls depuis 0 : $0, 2, -1, 0, -1, 0$. Minimum $-1$ atteint pour la première fois avant la station 2 : partir de la station 2 donne $1, 0, 1, 3, 0$, jamais négatif. ✔\n\n#### À retenir\nUne somme cumulée qui revient à 0 → partir de son minimum. Algorithme en une passe : $O(n)$. Réponse : **partir de la station où le cumul est minimal**."
   },
   {
    "id": "ct-p-as-avant-rois",
@@ -4565,7 +4724,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/70",
    "valeur": 0.014285714285714285,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que les 4 as sortent tous avant le premier roi.\n\n#### Les notions en jeu\n- **Ordre relatif** : dans un mélange uniforme, l'ordre relatif d'un sous-ensemble de cartes est uniforme ; les autres cartes n'influencent pas cet ordre.\n- **Combinaisons** : positions des 4 as parmi les 8 places relatives : $\\binom84 = 70$ choix équiprobables.\n\n#### Le raisonnement pas à pas\n1. Ne garde que les 8 cartes (4 as, 4 rois) ; leur ordre relatif est uniforme.\n2. L'événement exige que les 4 as occupent les 4 premières places relatives : 1 configuration sur 70.\n\n#### Les calculs en détail\n$$P = \\frac{1}{\\binom84} = \\frac{1}{70}.$$\nPar produit séquentiel : la première des 8 cartes est un as ($\\frac48$), la suivante aussi ($\\frac37$), etc. : $\\frac48 \\cdot \\frac37 \\cdot \\frac26 \\cdot \\frac15 = \\frac{24}{1680} = \\frac1{70}$. ✔\n\n#### À retenir\nLes cartes « neutres » ne comptent pas : réduis-toi à l'ordre relatif des cartes concernées. Réponse : **1/70**."
   },
   {
    "id": "ct-p-roi-dame-avant-as",
@@ -4589,7 +4749,8 @@ window.PREPA_BANQUE = {
    "duree": 90,
    "voir": [
     "ct-p-as-avant-rois"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\n$P(\\text{roi et dame de cœur sortent tous deux avant l'as de cœur})$.\n\n#### Les notions en jeu\n- **Ordre relatif** : dans un mélange uniforme, l'ordre relatif de 3 cartes données est uniforme parmi les $3! = 6$ ordres. Les autres cartes n'y changent rien.\n- **Reformulation** : « R et D avant A » ⟺ « A est la dernière des trois ».\n\n#### Les calculs en détail\n- Ordres : RDA, DRA, RAD, DAR, ARD, ADR.\n- Favorables : RDA, DRA, soit 2 sur 6 : $\\frac13$.\n- Ou directement : chacune des trois cartes a la même chance d'être la dernière : $\\frac13$.\n\n#### À retenir\nRéponse : **1/3**."
   },
   {
    "id": "ct-p-cartes-entre-as-rouges",
@@ -4614,7 +4775,8 @@ window.PREPA_BANQUE = {
    "reponse": "50/3",
    "valeur": 16.666666666666668,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de cartes strictement entre l'as de cœur et l'as de carreau.\n\n#### Les notions en jeu\n- **Indicatrices** : $X = \\sum_{c}\\mathbb 1_{\\{c \\text{ entre les deux as}\\}}$ sur les 50 autres cartes.\n- **Ordre relatif de 3 cartes** : la carte $c$ est au milieu de $\\{c, A\\heartsuit, A\\diamondsuit\\}$ avec probabilité $\\frac13$.\n\n#### Les calculs en détail\n$$E[X] = 50 \\times \\frac13 = \\frac{50}{3} \\approx 16{,}7.$$\nContrôle : les 2 as découpent les 50 autres cartes en 3 groupes de taille moyenne égale, $\\frac{50}{3}$ chacun (formule $\\frac{N - k}{k + 1}$).\n\n#### À retenir\nRéponse : **50/3**."
   },
   {
    "id": "ct-p-inversions-tri-bulles",
@@ -4634,7 +4796,8 @@ window.PREPA_BANQUE = {
    "reponse": "45/2",
    "valeur": 22.5,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen d'échanges du tri à bulles sur une permutation aléatoire de 10 éléments.\n\n#### Les notions en jeu\n- **Inversion** : paire $(i < j)$ avec $a_i > a_j$. Un échange de deux voisins mal ordonnés supprime exactement une inversion et n'en crée aucune : nombre d'échanges = nombre d'inversions.\n- **Symétrie** : chaque paire est inversée avec probabilité $\\frac12$.\n- **Indicatrices**.\n\n#### Les calculs en détail\n$$E = \\binom{10}{2} \\times \\frac12 = \\frac{45}{2} = 22{,}5.$$\nEn général $\\frac{n(n-1)}{4}$ : tri à bulles et tri par insertion sont en $\\Theta(n^2)$ en moyenne.\n\n#### À retenir\nRéponse : **22,5**."
   },
   {
    "id": "ct-p-deux-parapluies",
@@ -4658,7 +4821,8 @@ window.PREPA_BANQUE = {
    "reponse": "7/90",
    "valeur": 0.07777777777777778,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa proportion de trajets faits sous la pluie sans parapluie, à long terme.\n\n#### Les notions en jeu\n- **Chaîne de Markov** sur l'état $s$ = nombre de parapluies au point de départ du trajet (0, 1, 2).\n- **Loi stationnaire** $\\pi$ : $\\pi = \\pi P$, $\\sum\\pi = 1$ ; la proportion de temps passé dans chaque état converge vers $\\pi$ (théorème ergodique).\n\n#### Le raisonnement pas à pas\nAvec $q = 1 - p$ :\n- Depuis 0 : on part sans parapluie, l'arrivée en a 2 → état 2.\n- Depuis 1 : pluie → on emporte le parapluie, l'arrivée en a 2 → état 2 ; pas de pluie → état 1.\n- Depuis 2 : pluie → l'arrivée (qui en avait 0) en a 1 → état 1 ; pas de pluie → état 0.\n\n#### Les calculs en détail\nÉquations : $\\pi_0 = q\\pi_2$ ; $\\pi_1 = q\\pi_1 + p\\pi_2 \\Rightarrow \\pi_1 = \\pi_2$ ; normalisation $q\\pi_2 + 2\\pi_2 = 1 \\Rightarrow \\pi_2 = \\frac{1}{3 - p}$.\n$$\\pi_0 = \\frac{q}{3 - p}, \\qquad P(\\text{mouillé}) = p\\,\\pi_0 = \\frac{p(1 - p)}{3 - p} = \\frac{0{,}3 \\times 0{,}7}{2{,}7} = \\frac{0{,}21}{2{,}7} = \\frac{7}{90} \\approx 7{,}8\\,\\%.$$\n\n#### À retenir\nModélise l'état minimal, écris la loi stationnaire, puis la fréquence de l'événement. Réponse : **7/90**."
   },
   {
    "id": "ct-p-repetition-de",
@@ -4679,7 +4843,8 @@ window.PREPA_BANQUE = {
    "reponse": "1223/324",
    "valeur": 3.7746913580246915,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers d'un dé jusqu'à une face déjà vue.\n\n#### Les notions en jeu\n- **Espérance par la queue** : $E[N] = \\sum_{k \\ge 0}P(N > k)$.\n- $P(N > k) = \\frac{6 \\cdot 5 \\cdots (6 - k + 1)}{6^k}$ (les $k$ premiers lancers sont distincts).\n\n#### Les calculs en détail\n| $k$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |\n|---|---|---|---|---|---|---|---|\n| $P(N > k)$ | 1 | 1 | $\\frac{30}{36}$ | $\\frac{120}{216}$ | $\\frac{360}{1296}$ | $\\frac{720}{7776}$ | $\\frac{720}{46656}$ |\n\n$$E[N] = \\frac{324 + 324 + 270 + 180 + 90 + 30 + 5}{324} = \\frac{1223}{324} \\approx 3{,}77.$$\n(Le terme $k = 6$ vaut $\\frac{720}{46656} = \\frac{5}{324}$ ; tous les lancers suivants sont forcément des répétitions.)\n\n#### À retenir\nVersion miniature du paradoxe des anniversaires. Réponse : **1223/324 ≈ 3,77**."
   },
   {
    "id": "ct-p-six-piles-avant-quatre-faces",
@@ -4700,7 +4865,8 @@ window.PREPA_BANQUE = {
    "reponse": "65/256",
    "valeur": 0.25390625,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{6 piles avant 4 faces})$ avec une pièce équilibrée.\n\n#### Les notions en jeu\n- **Prolonger artificiellement le jeu** : la partie est décidée en au plus $6 + 4 - 1 = 9$ lancers ; on peut imaginer jouer exactement 9 lancers.\n- **Loi binomiale** $\\mathcal B(9, \\frac12)$.\n\n#### Le raisonnement pas à pas\nSur 9 lancers, il y a soit au moins 6 piles, soit au moins 4 faces (car $6 + 4 = 10 > 9$), jamais les deux. « Au moins 6 piles dans les 9 premiers » équivaut à « 6 piles avant 4 faces ».\n\n#### Les calculs en détail\n$$P = \\frac{\\binom96 + \\binom97 + \\binom98 + \\binom99}{2^9} = \\frac{84 + 36 + 9 + 1}{512} = \\frac{130}{512} = \\frac{65}{256} \\approx 0{,}254.$$\n\n#### À retenir\nCourse à $a$ succès contre $b$ échecs : joue $a + b - 1$ coups fictifs. Réponse : **65/256**."
   },
   {
    "id": "ct-p-somme-4-avant-2",
@@ -4722,7 +4888,8 @@ window.PREPA_BANQUE = {
    "valeur": 0.75,
    "tolerance": 0.005,
    "duree": 90,
-   "source": "Entretiens Optiver (QuantVault)"
+   "source": "Entretiens Optiver (QuantVault)",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{une somme 4 sort avant une somme 2})$ avec deux dés lancés de façon répétée.\n\n#### Les notions en jeu\n- **Course entre deux événements** : les lancers qui ne donnent ni A ni B ne changent rien ; on conditionne sur le premier lancer décisif : $P = \\frac{p_A}{p_A + p_B}$.\n- Démonstration : $P = p_A + (1 - p_A - p_B) P$, d'où $P(p_A + p_B) = p_A$.\n\n#### Les calculs en détail\n- Somme 4 : (1,3), (2,2), (3,1) → $p_A = \\frac{3}{36}$.\n- Somme 2 : (1,1) → $p_B = \\frac{1}{36}$.\n- $P = \\frac{3}{3 + 1} = \\frac34$.\n\n#### À retenir\nRéponse : **3/4**."
   },
   {
    "id": "ct-p-somme-8-sachant-un-3",
@@ -4745,7 +4912,8 @@ window.PREPA_BANQUE = {
    "valeur": 0.18181818181818182,
    "tolerance": 0.005,
    "duree": 90,
-   "source": "Entretiens Optiver (QuantVault)"
+   "source": "Entretiens Optiver (QuantVault)",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{somme} = 8 \\mid \\text{au moins un 3})$.\n\n#### Les notions en jeu\n- **Probabilité conditionnelle par dénombrement** sur les 36 couples ordonnés.\n- **Inclusion-exclusion** pour « au moins un 3 » : $6 + 6 - 1 = 11$.\n\n#### Les calculs en détail\nSomme 8 avec un 3 : (3, 5) et (5, 3). $P = \\frac{2}{11}$.\n\n#### Le piège\n$\\frac16$ suppose qu'on sait **quel** dé montre 3. L'information « au moins un » ne désigne pas de dé.\n\n#### À retenir\nRéponse : **2/11**."
   },
   {
    "id": "ct-p-doubles-annules",
@@ -4770,7 +4938,8 @@ window.PREPA_BANQUE = {
    "valeur": 5.833333333333333,
    "tolerance": 0.005,
    "duree": 90,
-   "source": "Entretiens Optiver (QuantVault)"
+   "source": "Entretiens Optiver (QuantVault)",
+   "detail": "#### Ce qu'on cherche\nL'espérance du gain : somme de deux dés, mise à 0 en cas de double.\n\n#### Les notions en jeu\n- **Linéarité** : $E[S\\mathbb 1_{\\text{non double}}] = E[S] - E[S\\mathbb 1_{\\text{double}}]$.\n\n#### Les calculs en détail\n$E[S] = 7$. Doubles : sommes 2, 4, 6, 8, 10, 12, chacune avec probabilité $\\frac1{36}$ : $E[S\\mathbb 1_{\\text{double}}] = \\frac{42}{36} = \\frac76$.\n$$E = 7 - \\frac76 = \\frac{35}{6} \\approx 5{,}83 \\text{ €}.$$\n\n#### À retenir\nRetire la contribution des cas annulés plutôt que de tout recompter. Réponse : **35/6**."
   },
   {
    "id": "ct-p-triangle-trois-des",
@@ -4793,7 +4962,8 @@ window.PREPA_BANQUE = {
    "reponse": "37/72",
    "valeur": 0.5138888888888888,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{trois dés forment un vrai triangle})$.\n\n#### Les notions en jeu\n- **Inégalité triangulaire** : avec $a \\le b \\le c$, il suffit de $a + b > c$.\n- **Dénombrement des triplets ordonnés** : on compte les multisets valides et on les pondère par leur nombre de permutations (6 si tous distincts, 3 si deux égaux, 1 si tous égaux).\n\n#### Les calculs en détail\nMultisets $a \\le b \\le c$ valides, classés par $c$ :\n| $c$ | multisets valides | triplets ordonnés |\n|---|---|---|\n| 1 | (1,1,1) | 1 |\n| 2 | (1,2,2), (2,2,2) | 3 + 1 = 4 |\n| 3 | (1,3,3), (2,2,3), (2,3,3), (3,3,3) | 3 + 3 + 3 + 1 = 10 |\n| 4 | (1,4,4), (2,3,4), (2,4,4), (3,3,4), (3,4,4), (4,4,4) | 3 + 6 + 3 + 3 + 3 + 1 = 19 |\n| 5 | (1,5,5), (2,4,5), (2,5,5), (3,3,5), (3,4,5), (3,5,5), (4,4,5), (4,5,5), (5,5,5) | 3 + 6 + 3 + 3 + 6 + 3 + 3 + 3 + 1 = 31 |\n| 6 | (1,6,6), (2,5,6), (2,6,6), (3,4,6), (3,5,6), (3,6,6), (4,4,6), (4,5,6), (4,6,6), (5,5,6), (5,6,6), (6,6,6) | 3 + 6 + 3 + 6 + 6 + 3 + 3 + 6 + 3 + 3 + 3 + 1 = 46 |\n\nTotal : $1 + 4 + 10 + 19 + 31 + 46 = 111$ sur $6^3 = 216$.\n$$P = \\frac{111}{216} = \\frac{37}{72} \\approx 0{,}514.$$\nUne énumération informatique des 216 triplets confirme 111.\n\n#### À retenir\nTrie les valeurs pour n'avoir qu'une condition, compte par la plus grande. Réponse : **37/72**."
   },
   {
    "id": "ct-p-une-boite-vide",
@@ -4814,7 +4984,8 @@ window.PREPA_BANQUE = {
    "reponse": "9/16",
    "valeur": 0.5625,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{exactement une boîte vide})$ avec 4 boules dans 4 boîtes.\n\n#### Les notions en jeu\n- **Principe multiplicatif** : une seule boîte vide force la répartition (2, 1, 1, 0).\n- **Univers** : $4^4 = 256$ issues équiprobables.\n\n#### Les calculs en détail\nBoîte vide : 4 choix ; boîte double : 3 ; paire de boules dans la boîte double : $\\binom42 = 6$ ; les 2 boules restantes dans les 2 boîtes restantes, une chacune : $2! = 2$.\n$$\\frac{4 \\times 3 \\times 6 \\times 2}{256} = \\frac{144}{256} = \\frac{9}{16}.$$\nContrôle : aucune vide $\\frac{4!}{256} = \\frac{24}{256}$ ; deux vides $\\binom42 \\times (2^4 - 2) = 84$ ; trois vides 4 ; total $24 + 144 + 84 + 4 = 256$. ✔\n\n#### À retenir\nFixe la forme de la répartition, puis compte étape par étape. Réponse : **9/16**."
   },
   {
    "id": "ct-p-premiere-couleur-epuisee",
@@ -4838,7 +5009,8 @@ window.PREPA_BANQUE = {
    "duree": 120,
    "voir": [
     "proba-derniere-boule"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\n$P(\\text{les rouges s'épuisent avant les bleues})$, avec 5 rouges et 3 bleues tirées sans remise.\n\n#### Les notions en jeu\n- **Reformulation** : les rouges s'épuisent en premier ⟺ il reste au moins une bleue quand la dernière rouge sort ⟺ la **dernière** boule de la séquence est bleue.\n- **Échangeabilité** : chaque boule a la même probabilité d'occuper la dernière position.\n\n#### Les calculs en détail\n$P(\\text{dernière boule bleue}) = \\frac38 = 0{,}375$.\n\n#### Vérification par comptage\nSéquences : $\\binom83 = 56$ placements des bleues ; dernière position bleue : $\\binom72 = 21$ ; $\\frac{21}{56} = \\frac38$ ✔.\n\n#### Piège\nCroire que la couleur majoritaire s'épuise plus tard « donc » répondre $\\frac58$ : c'est la probabilité inverse.\n\n#### À retenir\nRéponse : **3/8**."
   },
   {
    "id": "ct-p-cordes-se-coupent",
@@ -4859,7 +5031,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/3",
    "valeur": 0.3333333333333333,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{les cordes } [P_1P_2] \\text{ et } [P_3P_4] \\text{ se coupent})$.\n\n#### Les notions en jeu\n- **Ordre circulaire** des 4 points, uniforme.\n- Deux cordes se coupent si et seulement si leurs extrémités **alternent** sur le cercle.\n\n#### Les calculs en détail\nEn partant de $P_1$ dans le sens horaire, $P_2$ est le 1ᵉʳ, 2ᵉ ou 3ᵉ point rencontré parmi les trois autres, chacun avec probabilité $\\frac13$. Les cordes se coupent seulement si $P_2$ est le 2ᵉ (alternance). $P = \\frac13$.\nAutre vue : 3 façons d'apparier 4 points en 2 cordes, une seule est croisée.\n\n#### À retenir\nRéponse : **1/3**."
   },
   {
    "id": "ct-p-tirs-au-but",
@@ -4882,7 +5055,8 @@ window.PREPA_BANQUE = {
    "reponse": "87/110",
    "valeur": 0.7909090909090909,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa probabilité de but à l'équilibre du jeu tireur / gardien.\n\n#### Les notions en jeu\n- **Jeu à somme nulle 2 × 2** sans point selle : stratégies mixtes.\n- **Principe d'indifférence** : à l'équilibre, chaque joueur choisit ses probabilités pour rendre l'adversaire indifférent entre ses deux actions.\n- **Théorème du minimax** (von Neumann).\n\n#### Le raisonnement pas à pas\nMatrice (probabilité de but ; lignes = tireur, colonnes = gardien) :\n| | plonge G | plonge D |\n|---|---|---|\n| vise G | 0,60 | 0,90 |\n| vise D | 0,95 | 0,70 |\n\n1. Pas de point selle : si le tireur vise toujours G, le gardien plonge G (0,60) ; alors le tireur préfère D (0,95)… on tourne en rond.\n2. Tireur : $q$ = probabilité de viser G. Gardien indifférent : $0{,}6q + 0{,}95(1 - q) = 0{,}9q + 0{,}7(1 - q)$.\n\n#### Les calculs en détail\n$0{,}95 - 0{,}35q = 0{,}7 + 0{,}2q \\Rightarrow 0{,}25 = 0{,}55q \\Rightarrow q = \\frac5{11}$.\nValeur : $0{,}6 \\times \\frac5{11} + 0{,}95 \\times \\frac6{11} = \\frac{3 + 5{,}7}{11} = \\frac{8{,}7}{11} = \\frac{87}{110} \\approx 0{,}791$.\nGardien : $r$ = probabilité de plonger G, tireur indifférent : $0{,}6r + 0{,}9(1 - r) = 0{,}95r + 0{,}7(1 - r) \\Rightarrow 0{,}2 = 0{,}55r \\Rightarrow r = \\frac4{11}$ ; même valeur $0{,}6 \\cdot \\frac4{11} + 0{,}9 \\cdot \\frac7{11} = \\frac{8{,}7}{11}$. ✔\n\n#### À retenir\nÀ l'équilibre, ta stratégie rend l'adversaire indifférent ; ce n'est pas « jouer ton meilleur coup ». Réponse : **87/110 ≈ 79 %**."
   },
   {
    "id": "ct-p-amibe",
@@ -4903,7 +5077,8 @@ window.PREPA_BANQUE = {
    "valeur": 0.41421356237309515,
    "tolerance": 0.005,
    "duree": 360,
-   "source": "Entretiens Optiver (QuantVault)"
+   "source": "Entretiens Optiver (QuantVault)",
+   "detail": "#### Ce qu'on cherche\nLa probabilité d'extinction d'une population d'amibes (0, 1, 2 ou 3 descendants, chacun avec probabilité $\\frac14$).\n\n#### Les notions en jeu\n- **Processus de Galton-Watson** : les lignées sont indépendantes ; partant de $k$ individus, l'extinction a probabilité $s^k$.\n- **Fonction génératrice** $G(s) = E[s^X] = \\frac14(1 + s + s^2 + s^3)$ ; la probabilité d'extinction est la plus petite racine de $G(s) = s$ dans $[0, 1]$.\n- **Critère** : si la moyenne $m = G'(1) > 1$, l'extinction a probabilité $< 1$.\n\n#### Le raisonnement pas à pas\n1. Conditionne sur la première minute : $s = \\frac14(1 + s + s^2 + s^3)$.\n2. $4s = 1 + s + s^2 + s^3 \\iff s^3 + s^2 - 3s + 1 = 0$.\n3. $s = 1$ est racine : factorise $(s - 1)(s^2 + 2s - 1) = 0$.\n\n#### Les calculs en détail\n$s^2 + 2s - 1 = 0 \\Rightarrow s = -1 \\pm\\sqrt2$. Racines dans $[0, 1]$ : $\\sqrt2 - 1 \\approx 0{,}414$ et 1.\nMoyenne : $m = \\frac{0 + 1 + 2 + 3}{4} = 1{,}5 > 1$, donc l'extinction n'est pas sûre : $s = \\sqrt2 - 1$.\n\n#### À retenir\nBranchement : équation de point fixe sur la fonction génératrice, plus petite racine. Réponse : **$\\sqrt2 - 1 \\approx 0{,}414$**."
   },
   {
    "id": "ct-p-capture-recapture",
@@ -4927,7 +5102,8 @@ window.PREPA_BANQUE = {
    "reponse": "500",
    "valeur": 500.0,
    "tolerance": 0.0,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nUne estimation de la taille $N$ de la population de poissons.\n\n#### Les notions en jeu\n- **Estimateur de Lincoln-Petersen** : la proportion de marqués dans l'échantillon estime la proportion $\\frac{60}{N}$ dans le lac.\n- **Hypothèses** : population fermée, marquage sans effet sur la capture, mélange homogène.\n\n#### Les calculs en détail\n$$\\frac{6}{50} = \\frac{60}{N} \\Rightarrow N = \\frac{60 \\times 50}{6} = 500.$$\nVariante moins biaisée (Chapman) : $\\frac{(60 + 1)(50 + 1)}{6 + 1} - 1 \\approx 443$.\n\n#### À retenir\nRéponse : **500**, en citant les hypothèses."
   },
   {
    "id": "ct-p-chars-allemands",
@@ -4948,7 +5124,8 @@ window.PREPA_BANQUE = {
    "reponse": "71",
    "valeur": 71.0,
    "tolerance": 0.0,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nUn estimateur sans biais de $N$ à partir du maximum $m = 60$ de $k = 5$ numéros tirés sans remise.\n\n#### Les notions en jeu\n- **Biais** : $E[\\hat N] = N$ pour un estimateur sans biais.\n- **Loi du maximum** : $P(m \\le x) = \\frac{\\binom xk}{\\binom Nk}$ ; on en déduit $E[m] = \\frac{k(N + 1)}{k + 1}$.\n- **Intuition des espacements** : les $k$ numéros découpent $[0, N + 1]$ en $k + 1$ intervalles de même longueur moyenne $\\frac{N + 1}{k + 1}$.\n\n#### Les calculs en détail\n$E[m] = \\frac{k(N + 1)}{k + 1} \\Rightarrow N = \\frac{(k + 1)E[m]}{k} - 1$, d'où $\\hat N = m\\left(1 + \\frac1k\\right) - 1$.\n$$\\hat N = 60 \\times 1{,}2 - 1 = 71.$$\n\n#### À retenir\nLe maximum sous-estime toujours ; on ajoute l'écart moyen entre observations. Réponse : **71**."
   },
   {
    "id": "ct-p-correlation-transitive",
@@ -4972,7 +5149,8 @@ window.PREPA_BANQUE = {
    "reponse": "7/25",
    "valeur": 0.28,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLa valeur minimale de $\\operatorname{corr}(X, Z)$ si $\\operatorname{corr}(X, Y) = \\operatorname{corr}(Y, Z) = 0{,}8$.\n\n#### Les notions en jeu\n- **Décomposition orthogonale** (régression sur $Y$) : $X = \\rho Y + \\sqrt{1 - \\rho^2}\\,U$, $U$ réduit et non corrélé à $Y$.\n- **Inégalité de Cauchy-Schwarz** : $\\operatorname{corr}(U, V) \\ge -1$.\n- **Formule générale** : $\\rho_{XZ} \\ge \\rho_{XY}\\rho_{YZ} - \\sqrt{(1 - \\rho_{XY}^2)(1 - \\rho_{YZ}^2)}$.\n\n#### Les calculs en détail\n$X = 0{,}8Y + 0{,}6U$, $Z = 0{,}8Y + 0{,}6V$ :\n$$\\operatorname{corr}(X, Z) = 0{,}64 + 0{,}36\\operatorname{corr}(U, V) \\ge 0{,}64 - 0{,}36 = 0{,}28 = \\frac{7}{25}.$$\nAtteint pour $V = -U$. Maximum : $0{,}64 + 0{,}36 = 1$.\n\n#### À retenir\nLa corrélation n'est que partiellement transitive : il faut $\\rho > \\frac{1}{\\sqrt2} \\approx 0{,}71$ pour garantir une corrélation positive. Réponse : **0,28**."
   },
   {
    "id": "ct-p-piece-echiquier",
@@ -4993,7 +5171,8 @@ window.PREPA_BANQUE = {
    "reponse": "9/25",
    "valeur": 0.36,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{une pièce de diamètre 2 cm tombe entièrement dans une case de 5 cm})$.\n\n#### Les notions en jeu\n- **Position du centre** uniforme dans la case (par périodicité du damier).\n- **Condition géométrique** : distance du centre à chaque bord $\\ge$ rayon (1 cm).\n\n#### Les calculs en détail\nZone admissible : carré de côté $5 - 2 = 3$ cm.\n$$P = \\frac{3^2}{5^2} = \\frac{9}{25} = 36\\,\\%.$$\n\n#### À retenir\nRéduis l'objet à son centre et « rétrécis » la zone d'autant. Réponse : **9/25**."
   },
   {
    "id": "ct-p-distance-carre",
@@ -5012,7 +5191,8 @@ window.PREPA_BANQUE = {
    "reponse": "(2+sqrt(2)+5*ln(1+sqrt(2)))/15",
    "valeur": 0.5214054331647207,
    "tolerance": 0.002,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa distance moyenne entre deux points uniformes du carré unité.\n\n#### Les notions en jeu\n- **Loi de l'écart** $|X_1 - X_2|$ pour deux uniformes : densité $2(1 - t)$ sur $[0, 1]$ (triangle).\n- **Indépendance** des écarts horizontal et vertical.\n- **Inégalité de Jensen** : $E[D] \\le \\sqrt{E[D^2]}$.\n\n#### Le raisonnement pas à pas\n1. $D = \\sqrt{U^2 + V^2}$ avec $U, V$ indépendants de densité $2(1 - t)$.\n2. $E[D] = \\int_0^1\\int_0^1\\sqrt{x^2 + y^2}\\,4(1 - x)(1 - y)\\,dx\\,dy$, calculée en coordonnées polaires.\n\n#### Les calculs en détail\n$$E[D] = \\frac{2 + \\sqrt2 + 5\\ln(1 + \\sqrt2)}{15} \\approx \\frac{2 + 1{,}414 + 5 \\times 0{,}8814}{15} = \\frac{7{,}821}{15} \\approx 0{,}5214.$$\nContrôle : $E[U^2] = \\int_0^1 t^2 \\cdot 2(1 - t)\\,dt = \\frac16$, donc $\\sqrt{E[D^2]} = \\sqrt{\\frac13} \\approx 0{,}577 \\ge 0{,}521$. ✔\n\n#### À retenir\nEstime d'abord par la moyenne quadratique (borne de Jensen), puis donne la valeur exacte. Réponse : **≈ 0,521**."
   },
   {
    "id": "ct-p-garcons-filles-voisins",
@@ -5033,7 +5213,8 @@ window.PREPA_BANQUE = {
    "reponse": "91/10",
    "valeur": 9.1,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de paires de voisins mixtes (garçon-fille) dans une rangée aléatoire de 7 garçons et 13 filles.\n\n#### Les notions en jeu\n- **Indicatrices** sur les $20 - 1 = 19$ paires de places voisines.\n- **Linéarité de l'espérance**.\n- **Tirage sans remise** : $P(\\text{place } i \\text{ garçon, } i+1 \\text{ fille}) = \\frac{7}{20} \\cdot \\frac{13}{19}$.\n\n#### Les calculs en détail\n- $P(\\text{paire mixte}) = 2 \\times \\frac{7}{20} \\times \\frac{13}{19} = \\frac{182}{380}$.\n- $\\mathbb E = 19 \\times \\frac{182}{380} = \\frac{182}{20} = 9{,}1$.\n- Formule générale : $\\frac{2gf}{g + f}$, ici $\\frac{2 \\times 7 \\times 13}{20} = 9{,}1$ ✔.\n\n#### À retenir\nRéponse : **9,1**."
   },
   {
    "id": "ct-p-morpion-aleatoire",
@@ -5052,7 +5233,8 @@ window.PREPA_BANQUE = {
    "reponse": "737/1260",
    "valeur": 0.584920634920635,
    "tolerance": 0.005,
-   "duree": 600
+   "duree": 600,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{X gagne})$ quand les deux joueurs jouent sur une case libre uniforme.\n\n#### Les notions en jeu\n- **Récursion sur les positions avec mémoïsation** : $P(b)$ = 1 si X a aligné trois, 0 si O a gagné ou plateau plein ; sinon moyenne de $P$ sur les coups possibles du joueur au trait.\n- **Nombre d'états** : quelques milliers de positions accessibles ($< 3^9 = 19\\,683$).\n\n#### Le raisonnement pas à pas\n1. Représente le plateau par une chaîne de 9 caractères.\n2. Fonction récursive mémoïsée renvoyant (P(X gagne), P(O gagne)).\n3. Appel sur le plateau vide, X au trait.\n\n#### Les calculs en détail\nRésultat exact : $P(\\text{X}) = \\frac{737}{1260} \\approx 0{,}585$, $P(\\text{O}) \\approx 0{,}288$, nul $\\approx 0{,}127$.\nIntuition : X joue 5 symboles contre 4 et a l'initiative ; il gagne environ deux fois plus souvent que O.\n\n#### À retenir\nJeu fini aléatoire → récursion mémoïsée sur les états. Réponse : **737/1260 ≈ 58,5 %**."
   },
   {
    "id": "ct-p-quatre-portes",
@@ -5073,7 +5255,8 @@ window.PREPA_BANQUE = {
    "reponse": "3/4",
    "valeur": 0.75,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{gagner en changeant})$ avec 4 portes, l'animateur ouvrant deux chèvres.\n\n#### Les notions en jeu\n- **Indépendance de l'action et du premier choix** : quel que soit ton choix, l'animateur peut ouvrir deux chèvres, donc observer qu'il le fait ne change pas la probabilité de ta porte.\n- **Complémentaire** : la seule autre porte fermée récupère tout le reste.\n\n#### Les calculs en détail\n- $P(\\text{ta porte}) = \\frac14$.\n- $P(\\text{l'autre porte fermée}) = 1 - \\frac14 = \\frac34$.\n- Général : $n$ portes, $n - 2$ ouvertes : $\\frac{n - 1}{n}$.\n\n#### Variante\nSi l'animateur n'ouvrait qu'**une** porte, changer pour l'une des deux autres donnerait $\\frac34 \\times \\frac12 = \\frac38$, encore mieux que $\\frac14$.\n\n#### À retenir\nRéponse : **3/4**."
   },
   {
    "id": "ct-p-pile-50-face-40",
@@ -5097,7 +5280,8 @@ window.PREPA_BANQUE = {
    "reponse": "sqrt(0.9)",
    "valeur": 0.9486832980505138,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe facteur de croissance typique par jour d'une richesse multipliée par 1,5 ou 0,6 avec probabilité $\\frac12$.\n\n#### Les notions en jeu\n- **Moyenne arithmétique vs géométrique** : $E[\\text{facteur}] = \\frac{1{,}5 + 0{,}6}{2} = 1{,}05$, mais la croissance typique est $\\exp(E[\\ln\\text{facteur}]) = \\sqrt{1{,}5 \\times 0{,}6}$.\n- **Loi des grands nombres** sur les logarithmes : $\\frac1n\\ln W_n \\to E[\\ln F]$.\n- **Critère de Kelly** : miser une fraction.\n\n#### Les calculs en détail\n$$E[\\ln F] = \\frac12(\\ln 1{,}5 + \\ln 0{,}6) = \\frac12\\ln 0{,}9 \\approx -0{,}0527 \\;\\Rightarrow\\; \\text{facteur typique } \\sqrt{0{,}9} \\approx 0{,}949.$$\nSur 100 jours : médiane $\\approx 0{,}9^{50} \\approx 0{,}005$, alors que l'espérance vaut $1{,}05^{100} \\approx 131$.\nEn misant une fraction $f$ : facteur $1 + 0{,}5f$ ou $1 - 0{,}4f$ ; $g(f) = \\frac12\\ln(1 + 0{,}5f) + \\frac12\\ln(1 - 0{,}4f)$, maximal pour $\\frac{0{,}5}{1 + 0{,}5f} = \\frac{0{,}4}{1 - 0{,}4f}$, soit $f = 0{,}25$, et $g(0{,}25) = \\frac12\\ln(1{,}125 \\times 0{,}9) = \\frac12\\ln 1{,}0125 > 0$.\n\n#### À retenir\nLa croissance d'un capital est gouvernée par la moyenne des logarithmes. Réponse : **$\\sqrt{0{,}9} \\approx 0{,}949$ par jour**."
   },
   {
    "id": "ct-p-pari-hollandais",
@@ -5120,7 +5304,8 @@ window.PREPA_BANQUE = {
    "reponse": "100*(1/(1/1.8+1/2.6)-1)",
    "valeur": 6.363636363636371,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nUne répartition des mises qui gagne à coup sûr, et le rendement garanti.\n\n#### Les notions en jeu\n- **Probabilités implicites** d'une cote $c$ : $\\frac1c$. Si leur somme est $< 1$, il y a arbitrage (« dutch book »).\n- **Mises proportionnelles à $\\frac1c$** : chaque issue rend le même montant.\n\n#### Les calculs en détail\n$\\frac1{1{,}8} + \\frac1{2{,}6} = 0{,}5556 + 0{,}3846 = 0{,}9402$.\nRendement : $\\frac1{0{,}9402} - 1 \\approx 6{,}36\\,\\%$.\nPour 1 000 € : sur A, $\\frac{1000 \\times 0{,}5556}{0{,}9402} \\approx 591$ € ; sur B, $\\approx 409$ €. Retour : $591 \\times 1{,}8 \\approx 409 \\times 2{,}6 \\approx 1\\,064$ €.\n\n#### À retenir\nArbitrage = somme des probabilités implicites $< 1$. Réponse : **≈ 6,36 %**."
   },
   {
    "id": "ct-p-loto-sans-numero-commun",
@@ -5142,7 +5327,8 @@ window.PREPA_BANQUE = {
    "valeur": 0.4359649755116915,
    "tolerance": 0.005,
    "duree": 180,
-   "source": "Entretiens Optiver (QuantVault)"
+   "source": "Entretiens Optiver (QuantVault)",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{deux tirages de 6 numéros parmi 49 sans numéro commun})$.\n\n#### Les notions en jeu\n- **Loi hypergéométrique** : le second tirage choisit ses 6 numéros parmi les 43 non tirés la première fois.\n\n#### Les calculs en détail\n$$\\frac{\\binom{43}{6}}{\\binom{49}{6}} = \\frac{43 \\times 42 \\times 41 \\times 40 \\times 39 \\times 38}{49 \\times 48 \\times 47 \\times 46 \\times 45 \\times 44} \\approx 0{,}436.$$\nApproximation avec remise : $\\left(\\frac{43}{49}\\right)^6 \\approx 0{,}457$, un peu trop haut (sans remise, éviter devient plus dur à chaque numéro).\n\n#### À retenir\nRéponse : **≈ 0,436**."
   },
   {
    "id": "ct-p-somme-difference-correlees",
@@ -5165,7 +5351,8 @@ window.PREPA_BANQUE = {
    "reponse": "0",
    "valeur": 0.0,
    "tolerance": 0.0,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\n$\\operatorname{corr}(X + Y, X - Y)$ quand $\\operatorname{Var}X = \\operatorname{Var}Y$.\n\n#### Les notions en jeu\n- **Bilinéarité de la covariance** : $\\operatorname{Cov}(aX + bY, cX + dY) = ac\\operatorname{Var}X + (ad + bc)\\operatorname{Cov}(X, Y) + bd\\operatorname{Var}Y$.\n\n#### Les calculs en détail\n$$\\operatorname{Cov}(X + Y, X - Y) = \\operatorname{Var}X - \\operatorname{Cov}(X, Y) + \\operatorname{Cov}(Y, X) - \\operatorname{Var}Y = \\operatorname{Var}X - \\operatorname{Var}Y = 0.$$\nDonc corrélation nulle (si les variances de $X + Y$ et $X - Y$ sont non nulles).\n\n#### À retenir\nRotation de 45° : somme et différence de deux variables de même variance sont toujours non corrélées. Réponse : **0**."
   },
   {
    "id": "ct-isoceles-decagone",
@@ -5189,7 +5376,8 @@ window.PREPA_BANQUE = {
    "reponse": "40",
    "valeur": 40.0,
    "tolerance": 0.0,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre de triangles isocèles dont les sommets sont des sommets d'un décagone régulier.\n\n#### Les notions en jeu\n- **Compter par sommet principal** (apex) : les deux autres sommets sont symétriques par rapport à l'axe passant par l'apex.\n- **Double comptage** : un triangle a deux apex possibles seulement s'il est équilatéral.\n\n#### Les calculs en détail\nApex : 10 choix ; distance des deux autres sommets à l'apex (en nombre de côtés) : 1, 2, 3 ou 4 (5 donnerait le même sommet opposé deux fois). $10 \\times 4 = 40$.\nÉquilatéral : il faudrait des arcs égaux de $\\frac{10}{3}$ côtés, impossible. Aucun double comptage.\n\n#### À retenir\nRéponse : **40**."
   },
   {
    "id": "ct-diagonale-cases-traversees",
@@ -5210,7 +5398,8 @@ window.PREPA_BANQUE = {
    "reponse": "24",
    "valeur": 24.0,
    "tolerance": 0.0,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre de cases d'une grille $18 \\times 12$ traversées par une diagonale.\n\n#### Les notions en jeu\n- **Franchissements de lignes** : chaque ligne de grille franchie fait entrer dans une nouvelle case, sauf quand la diagonale passe par un nœud (une verticale et une horizontale en même temps).\n- **PGCD** : la diagonale passe par $\\gcd(18, 12) - 1$ nœuds intérieurs.\n\n#### Les calculs en détail\n$$1 + 17 + 11 - (\\gcd(18, 12) - 1) = 1 + 28 - 5 = 24 = 18 + 12 - \\gcd(18, 12).$$\n\n#### À retenir\nFormule $m + n - \\gcd(m, n)$. Réponse : **24**."
   },
   {
    "id": "ct-zeros-1-a-1000",
@@ -5232,7 +5421,8 @@ window.PREPA_BANQUE = {
    "valeur": 192.0,
    "tolerance": 0.0,
    "duree": 180,
-   "source": "Entretiens Optiver (QuantVault)"
+   "source": "Entretiens Optiver (QuantVault)",
+   "detail": "#### Ce qu'on cherche\nLe nombre de chiffres 0 écrits en notant tous les entiers de 1 à 1000.\n\n#### Les notions en jeu\n- **Compter par position** en excluant les zéros de tête (on n'écrit pas 007).\n\n#### Les calculs en détail\n- Position des unités : un 0 final pour 10, 20, …, 990 → 99 nombres.\n- Position des dizaines : seuls les nombres à 3 chiffres $\\overline{a0b}$, $a \\in 1..9$, $b \\in 0..9$ → 90.\n- Le nombre 1000 : 3 zéros.\n- Total : $99 + 90 + 3 = 192$.\n\n#### Vérification\nNombres à 2 chiffres : 9 zéros (10, …, 90). Nombres à 3 chiffres : unités 90 + dizaines 90 = 180. Avec 1000 : $9 + 180 + 3 = 192$ ✔.\n\n#### À retenir\nRéponse : **192**."
   },
   {
    "id": "ct-chiffres-produit-96",
@@ -5254,7 +5444,8 @@ window.PREPA_BANQUE = {
    "valeur": 268.0,
    "tolerance": 0.0,
    "duree": 120,
-   "source": "Entretiens Optiver (QuantVault)"
+   "source": "Entretiens Optiver (QuantVault)",
+   "detail": "#### Ce qu'on cherche\nLe plus petit entier dont le produit des chiffres vaut 96.\n\n#### Les notions en jeu\n- **Minimiser d'abord le nombre de chiffres**, puis mettre les plus petits chiffres devant.\n- **Factorisation** : $96 = 2^5 \\times 3$ ; chiffres utilisables : 2, 3, 4, 6, 8 (pas de 5, 7 ; 9 = 3² impossible car un seul 3).\n\n#### Les calculs en détail\n- 2 chiffres : produit max $9 \\times 9 = 81 < 96$, ou plus précisément il faudrait $96 = a \\times b$ avec $a, b \\le 9$ : impossible.\n- 3 chiffres : premier chiffre minimal. 1 → les deux autres font 96 : impossible. 2 → reste 48 = 6 × 8 : 268.\nVérification : $2 \\times 6 \\times 8 = 96$. ✔\n\n#### À retenir\nRéponse : **268**."
   },
   {
    "id": "ct-multiple-66",
@@ -5276,7 +5467,8 @@ window.PREPA_BANQUE = {
    "valeur": 600006.0,
    "tolerance": 0.0,
    "duree": 90,
-   "source": "Entretiens Optiver (QuantVault)"
+   "source": "Entretiens Optiver (QuantVault)",
+   "detail": "#### Ce qu'on cherche\nLe plus petit multiple de 66 supérieur ou égal à 600 000.\n\n#### Les notions en jeu\n- **Critères de divisibilité** : par 2 (pair), par 3 (somme des chiffres), par 11 (somme alternée des chiffres multiple de 11).\n- Ou **division euclidienne** : $600\\,000 = 66 \\times 9090 + 60$.\n\n#### Les calculs en détail\n$66 \\times 9090 = 599\\,940$, reste 60 ; le multiple suivant : $599\\,940 + 66 = 600\\,006$.\nVérification : 600 006 pair ; somme des chiffres 12 (divisible par 3) ; somme alternée $6 - 0 + 0 - 0 + 0 - 6 = 0$ (divisible par 11). ✔\n\n#### À retenir\nRéponse : **600 006**."
   },
   {
    "id": "ct-fibonacci-dernier-chiffre",
@@ -5299,7 +5491,8 @@ window.PREPA_BANQUE = {
    "reponse": "3",
    "valeur": 3.0,
    "tolerance": 0.0,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe dernier chiffre de $F_{2026}$.\n\n#### Les notions en jeu\n- **Réduction modulo 10** : $F_{n+1} \\bmod 10$ ne dépend que de $(F_n, F_{n-1}) \\bmod 10$.\n- **Périodicité** (principe des tiroirs : 100 couples possibles) ; **période de Pisano** $\\pi(10) = 60$.\n\n#### Les calculs en détail\n$2026 = 60 \\times 33 + 46$, donc $F_{2026} \\equiv F_{46} \\pmod{10}$.\n$F_{46} = 1\\,836\\,311\\,903$, dernier chiffre 3. (On peut aussi itérer les derniers chiffres jusqu'au rang 46.)\n\n#### À retenir\nSuite récurrente modulo $m$ → périodique ; réduis l'indice modulo la période. Réponse : **3**."
   },
   {
    "id": "ct-bits-permutation-100",
@@ -5322,7 +5515,8 @@ window.PREPA_BANQUE = {
    "reponse": "525",
    "valeur": 525.0,
    "tolerance": 0.0,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de bits pour coder une permutation de 100 éléments.\n\n#### Les notions en jeu\n- **Information** : il faut $\\lceil\\log_2 100!\\rceil$ bits pour distinguer $100!$ objets.\n- **Formule de Stirling** : $\\ln n! \\approx n\\ln n - n + \\frac12\\ln(2\\pi n)$.\n\n#### Les calculs en détail\n$\\ln 100 \\approx 4{,}605$ ; $100\\ln 100 - 100 = 360{,}5$ ; $\\frac12\\ln(628{,}3) \\approx 3{,}22$. Donc $\\ln 100! \\approx 363{,}7$.\n$\\log_2 100! = \\frac{363{,}7}{0{,}6931} \\approx 524{,}8$ → **525 bits**.\nCodage naïf : 100 numéros de 7 bits = 700 bits.\n\n#### À retenir\nRéponse : **525**."
   },
   {
    "id": "ct-escalator-marches",
@@ -5343,7 +5537,8 @@ window.PREPA_BANQUE = {
    "reponse": "80",
    "valeur": 80.0,
    "tolerance": 0.0,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre $N$ de marches visibles sur l'escalier mécanique.\n\n#### Les notions en jeu\n- **Composition des vitesses** : en marches par seconde, ta vitesse par rapport au sol est ta vitesse propre plus celle de l'escalier $v$.\n- **Système linéaire** à deux inconnues.\n\n#### Les calculs en détail\n- 1 marche/s : 20 marches en 20 s ; l'escalier en apporte $20v$ : $N = 20 + 20v$.\n- 2 marches/s : 32 marches en 16 s : $N = 32 + 16v$.\n$20 + 20v = 32 + 16v \\Rightarrow v = 3$, $N = 80$.\n\n#### À retenir\nRéponse : **80**."
   },
   {
    "id": "ct-cloture-mur",
@@ -5364,7 +5559,8 @@ window.PREPA_BANQUE = {
    "reponse": "1250",
    "valeur": 1250.0,
    "tolerance": 0.0,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nL'aire maximale d'un enclos rectangulaire adossé à un mur avec 100 m de clôture.\n\n#### Les notions en jeu\n- **Optimisation d'un polynôme du second degré** : $A(x) = x(100 - 2x)$, maximum au sommet.\n- **Astuce de symétrie** : refléter l'enclos dans le mur.\n\n#### Les calculs en détail\n$A'(x) = 100 - 4x = 0 \\Rightarrow x = 25$ ; côté parallèle $50$ ; $A = 25 \\times 50 = 1\\,250$ m².\nSymétrie : rectangle doublé de périmètre 200, carré de 50 × 50 = 2 500, moitié 1 250. ✔\n\n#### À retenir\nRéponse : **1 250 m²**."
   },
   {
    "id": "ct-grille-pain",
@@ -5385,7 +5581,8 @@ window.PREPA_BANQUE = {
    "reponse": "90",
    "valeur": 90.0,
    "tolerance": 0.0,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe temps minimal pour griller les deux faces de 3 tranches dans un grille-pain à 2 places (30 s par face).\n\n#### Les notions en jeu\n- **Borne de capacité** : 6 faces à griller, au plus 2 par fournée de 30 s : au moins $\\lceil 6/2 \\rceil = 3$ fournées, soit 90 s.\n- **Ordonnancement** : la borne est atteinte si aucune place ne reste vide.\n\n#### Les calculs en détail\n| fournée | place 1 | place 2 |\n|---|---|---|\n| 1 | A face 1 | B face 1 |\n| 2 | A face 2 | C face 1 |\n| 3 | B face 2 | C face 2 |\n\n$3 \\times 30 = 90$ s, contre 120 s si l'on grille A puis B entièrement avant C.\n\n#### À retenir\nRéponse : **90 s**."
   },
   {
    "id": "ct-tapis-roulant-courir",
@@ -5406,7 +5603,8 @@ window.PREPA_BANQUE = {
    "reponse": "5",
    "valeur": 5.0,
    "tolerance": 0.0,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nOù dépenser 10 s de course (2 m/s au lieu de 1 m/s) pour arriver le plus tôt, et le gain.\n\n#### Les notions en jeu\n- **Gain de distance** : courir 10 s fait gagner 10 m d'avance, où que ce soit.\n- **Valeur d'un mètre en temps** : $\\frac1{\\text{vitesse}}$ ; un mètre vaut 1 s dans le couloir (1 m/s) mais 0,5 s sur le tapis (2 m/s en marchant).\n\n#### Les calculs en détail\n- Courir dans le couloir : 20 m en 10 s, 80 m en 80 s, tapis 100 m à 2 m/s en 50 s : **140 s**.\n- Courir sur le tapis : couloir 100 s, sur le tapis 30 m en 10 s (3 m/s), puis 70 m à 2 m/s en 35 s : **145 s**.\nGain : 5 s en courant dans le couloir.\n\n#### À retenir\nUne amélioration de vitesse rapporte le plus là où l'on va le plus lentement. Réponse : **courir hors du tapis, gain de 5 s**."
   },
   {
    "id": "ct-pirates",
@@ -5422,7 +5620,8 @@ window.PREPA_BANQUE = {
    "en": "Five rational pirates split 100 gold coins. The most senior proposes a split; if at least half (including him) accept, done; otherwise he is thrown overboard. Each wants to survive, then maximize gold, then see others thrown overboard. What does the first pirate propose?",
    "indice": "Pars de la fin : que se passe-t-il quand il ne reste que deux pirates ? puis trois ?",
    "categorie": "strategie",
-   "titre": "Cinq pirates et 100 pièces d'or"
+   "titre": "Cinq pirates et 100 pièces d'or",
+   "detail": "#### Ce qu'on cherche\nLe partage que propose le plus ancien de 5 pirates rationnels (règle : accepté si au moins la moitié vote pour, proposant compris).\n\n#### Les notions en jeu\n- **Induction à rebours** (backward induction) : on résout le jeu à partir de la fin, car chaque joueur rationnel anticipe ce qui arrivera s'il refuse.\n- **Équilibre parfait en sous-jeux** : la proposition doit être optimale en tenant compte de toutes les suites possibles.\n- **Prix d'une voix** : un pirate vote oui s'il reçoit strictement plus que ce qu'il aurait au tour suivant (à égalité, il préfère voir le proposant jeté).\n\n#### Le raisonnement pas à pas\nNumérote les pirates de 1 (le plus jeune) à 5 (le plus ancien) ; on note les gains $(p_1, p_2, \\dots)$.\n1. **Deux pirates (1 et 2)** : le 2 propose (0, 100) et vote pour lui-même : 1 voix sur 2, c'est la moitié, accepté.\n2. **Trois pirates** : le 3 a besoin de 2 voix. Le 1 aurait 0 au tour suivant : 1 pièce suffit à l'acheter. Proposition (1, 0, 99).\n3. **Quatre pirates** : le 4 a besoin de 2 voix (la sienne + une). Le 2 aurait 0 au cas à trois : 1 pièce suffit. Proposition (0, 1, 0, 99).\n4. **Cinq pirates** : le 5 a besoin de 3 voix. Les pirates qui auraient 0 au cas à quatre sont le 1 et le 3 : 1 pièce chacun.\n\n#### Les calculs en détail\n| pirates | proposant | partage $(p_1, \\dots)$ | voix pour |\n|---|---|---|---|\n| 2 | 2 | (0, 100) | 2 |\n| 3 | 3 | (1, 0, 99) | 1, 3 |\n| 4 | 4 | (0, 1, 0, 99) | 2, 4 |\n| 5 | 5 | (1, 0, 1, 0, 98) | 1, 3, 5 |\n\n#### Vérification\nLe pirate 2 voterait-il pour 1 pièce ? Il aurait 1 au cas à quatre, donc 1 pièce ne lui suffit pas (il faudrait 2) : acheter les pirates 1 et 3 coûte moins cher.\n\n#### À retenir\nInduction à rebours : la valeur de chaque option dépend de ce qui se passe si on la refuse — même logique que l'exercice anticipé d'une option américaine. Réponse : **98 pour lui, 1 pour les pirates 1 et 3, 0 pour les autres**."
   },
   {
    "id": "ct-allumettes",
@@ -5443,7 +5642,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe premier coup gagnant avec 21 allumettes, retraits de 1 à 3, celui qui prend la dernière gagne.\n\n#### Les notions en jeu\n- **Positions gagnantes et perdantes** (jeux combinatoires) : une position est perdante (P) si tous les coups mènent à une position gagnante (N) pour l'adversaire, et gagnante si un coup mène à une position perdante.\n- **Stratégie de complément** : si l'adversaire prend $k$, prendre $4 - k$ fait baisser le total de 4 exactement.\n\n#### Le raisonnement pas à pas\n1. 0 allumette (à toi de jouer) : tu as perdu (l'adversaire a pris la dernière) : P.\n2. 1, 2, 3 : tu prends tout : N.\n3. 4 : tout coup laisse 1, 2 ou 3 à l'adversaire : P.\n4. Par récurrence, les multiples de 4 sont perdants, les autres gagnants.\n\n#### Les calculs en détail\n$21 = 4 \\times 5 + 1$ : retire **1** pour laisser 20. Ensuite, réponds à $k$ par $4 - k$ : 20 → 16 → 12 → 8 → 4 → 0.\n\n#### À retenir\nJeux de retrait « 1 à $m$ » : les positions perdantes sont les multiples de $m + 1$. Réponse : **1**."
   },
   {
    "id": "ct-course-a-100",
@@ -5464,7 +5664,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe premier nombre à annoncer pour être sûr d'atteindre exactement 100 (ajouts de 1 à 10).\n\n#### Les notions en jeu\n- **Positions clés** : un total $t$ est « gagné » si, quel que soit l'ajout adverse $k \\in [1, 10]$, on peut répondre $11 - k$ et atteindre $t + 11$.\n- **Arithmétique modulo 11**.\n\n#### Le raisonnement pas à pas\n1. Atteindre 89 garantit 100 : l'adversaire ajoute $k$ (total $89 + k \\in [90, 99]$, il ne peut pas atteindre 100) et tu ajoutes $11 - k$.\n2. De même, 78 garantit 89, etc. : les totaux clés sont $100 - 11j$ : 89, 78, 67, 56, 45, 34, 23, 12, 1.\n3. Ces totaux sont exactement ceux $\\equiv 1 \\pmod{11}$.\n\n#### Les calculs en détail\n$100 = 9 \\times 11 + 1$, donc la première position clé est **1**.\n\n#### À retenir\nMême structure que les allumettes : on vise les positions congrues à la cible modulo (pas maximal + 1). Réponse : **1**."
   },
   {
    "id": "ct-nim",
@@ -5483,7 +5684,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre de premiers coups gagnants au Nim avec des tas de 3, 4 et 5.\n\n#### Les notions en jeu\n- **Somme de Nim** : le ou exclusif ($\\oplus$) bit à bit des tailles des tas.\n- **Théorème de Bouton** : une position est perdante pour le joueur au trait si et seulement si sa somme de Nim vaut 0. Depuis une somme nulle, tout coup la rend non nulle ; depuis une somme non nulle, il existe un coup qui l'annule.\n\n#### Le raisonnement pas à pas\n1. Calcule la somme : $3 = 011$, $4 = 100$, $5 = 101$.\n2. Pour annuler la somme $s$, il faut remplacer un tas $t$ par $t \\oplus s$, ce qui n'est un coup légal que si $t \\oplus s < t$ (on retire des objets).\n\n#### Les calculs en détail\n$$011 \\oplus 100 = 111, \\qquad 111 \\oplus 101 = 010 = 2.$$\n| tas $t$ | $t \\oplus 2$ | légal ? |\n|---|---|---|\n| 3 | 1 | oui : retirer 2 |\n| 4 | 6 | non |\n| 5 | 7 | non |\n\nUn seul coup gagnant : (3, 4, 5) → (1, 4, 5), et $1 \\oplus 4 \\oplus 5 = 001 \\oplus 100 \\oplus 101 = 000$. ✔\n\n#### À retenir\nLe coup gagnant porte sur un tas dont le bit de poids fort de $s$ est à 1 (ici le bit « 2 », présent seulement dans 3). Réponse : **1 seul coup gagnant**."
   },
   {
    "id": "ct-pieces-en-rangee",
@@ -5498,7 +5700,8 @@ window.PREPA_BANQUE = {
    "solution": "Oui. Numérote les positions de 1 à $2n$. Le premier joueur calcule la somme des positions impaires et des positions paires, et choisit la plus grande. S'il commence par la pièce 1 (impaire), les deux extrémités restantes sont paires : l'adversaire prend forcément une paire, et une impaire redevient disponible. Il prend ainsi **toutes** les pièces de la parité choisie, donc au moins la moitié.\nPour le maximum exact, il faut la programmation dynamique ($O(n^2)$).",
    "indice": "Colorie les positions en alternance. Le premier joueur peut-il forcer l'adversaire à ne prendre que des pièces d'une seule couleur ?",
    "categorie": "strategie",
-   "titre": "Pièces en rangée, on prend à un bout"
+   "titre": "Pièces en rangée, on prend à un bout",
+   "detail": "#### Ce qu'on cherche\nMontrer que le premier joueur peut garantir au moins la moitié de la somme quand le nombre de pièces est pair.\n\n#### Les notions en jeu\n- **Argument de parité des positions** : avec $2n$ pièces, le premier joueur peut forcer l'adversaire à ne jamais avoir accès qu'à une seule parité.\n- **Programmation dynamique** sur les intervalles $[i, j]$ pour la valeur optimale exacte.\n\n#### Le raisonnement pas à pas\n1. Calcule $S_I$ (somme des positions impaires) et $S_P$ (paires). L'une est au moins $\\frac{S}{2}$.\n2. Supposons $S_I \\ge S_P$. Prends la pièce 1 (impaire). Il reste les positions 2 à $2n$ : les deux bouts (2 et $2n$) sont pairs.\n3. L'adversaire prend un bout pair ; cela découvre une impaire à ce bout ; l'autre bout est toujours pair. Tu prends l'impaire découverte, et la situation se répète : les deux bouts sont pairs à chaque tour adverse.\n4. Tu obtiens toutes les impaires.\n\n#### Les calculs en détail\nExemple : 3, 9, 1, 2. Impaires : $3 + 1 = 4$ ; paires : $9 + 2 = 11$. Prends les paires : commence par 2 (position 4), l'adversaire voit 3 et 1 (positions impaires), il prend 3 ; tu prends 9 ; il prend 1. Toi : 11, lui : 4.\n\n#### Vérification\nLa stratégie garantit au moins la moitié mais pas forcément le maximum ; la valeur exacte se calcule avec $V(i, j) = \\max\\big(a_i - V(i+1, j),\\ a_j - V(i, j-1)\\big)$ (différence de score), en $O(n^2)$.\n\n#### À retenir\nUne stratégie simple qui garantit une borne vaut mieux qu'un calcul exact en entretien ; mentionne ensuite la programmation dynamique. Réponse : **oui**."
   },
   {
    "id": "ct-table-ronde",
@@ -5513,7 +5716,8 @@ window.PREPA_BANQUE = {
    "solution": "Le **premier** joueur gagne : il pose sa première pièce exactement au centre, puis répond à chaque pièce adverse par la pièce symétrique par rapport au centre. Cette place est toujours libre (la configuration reste symétrique), donc il a toujours un coup.",
    "indice": "Symétrie centrale.",
    "categorie": "strategie",
-   "titre": "Poser des pièces sur une table ronde"
+   "titre": "Poser des pièces sur une table ronde",
+   "detail": "#### Ce qu'on cherche\nQui gagne au jeu où l'on pose des pièces identiques sur une table ronde sans chevauchement.\n\n#### Les notions en jeu\n- **Stratégie de symétrie** (« copier l'adversaire ») : la symétrie centrale par rapport au centre de la table envoie la table sur elle-même.\n- **Invariant** : après chaque réponse du premier joueur, la configuration est symétrique.\n\n#### Le raisonnement pas à pas\n1. Le premier joueur pose sa pièce exactement au centre (le centre est son propre symétrique, ce qui empêche l'adversaire d'utiliser la même stratégie).\n2. À chaque pièce posée par l'adversaire en $P$, il pose la sienne en $-P$.\n3. Cette place est libre : la configuration avant le coup adverse était symétrique ; si $-P$ était occupé, $P$ le serait aussi. La pièce en $-P$ ne chevauche pas celle en $P$ (sinon cette dernière chevaucherait la pièce centrale, qui est son propre symétrique).\n4. Le premier joueur a donc toujours un coup : c'est l'adversaire qui finit bloqué.\n\n#### À retenir\nUne position symétrique et un point fixe pour démarrer : le joueur qui « copie » ne peut jamais manquer de coup. Réponse : **le premier joueur**."
   },
   {
    "id": "ct-duel-trois",
@@ -5528,7 +5732,8 @@ window.PREPA_BANQUE = {
    "solution": "- Si A tue C, B tire sur A avec $2/3$ de réussite : mauvais pour A.\n- Si A tue B, C tue A à coup sûr.\n- Si A **tire en l'air**, B et C se visent (chacun est la menace de l'autre). Le survivant fait face à A, qui tire en premier.\nA doit donc **tirer en l'air** : être le plus faible le protège tant que les deux forts s'affrontent.",
    "indice": "Que se passe-t-il si A tue C ? S'il tue B ? Et s'il tire en l'air ?",
    "categorie": "strategie",
-   "titre": "Duel à trois (truel)"
+   "titre": "Duel à trois (truel)",
+   "detail": "#### Ce qu'on cherche\nLa meilleure cible pour A (précision $\\frac13$), qui tire en premier contre B ($\\frac23$) et C (100 %).\n\n#### Les notions en jeu\n- **Probabilités d'un duel à tour de rôle** : si X tire en premier avec précision $x$ et Y avec $y$, $P(\\text{X gagne}) = \\frac{x}{1 - (1 - x)(1 - y)}$ (série géométrique sur les tours ratés).\n- **Analyse des scénarios** et comparaison des probabilités de survie.\n\n#### Le raisonnement pas à pas\n1. Si A tue B, C tue A : A perd sûrement.\n2. Si A tue C, A affronte B en duel et c'est **B** qui tire en premier.\n3. Si A tire en l'air, B vise C (sa plus grande menace) : avec $\\frac23$, C meurt et A affronte B en tirant en premier ; avec $\\frac13$, B rate et C tue B (sa plus grande menace), puis A a un tir contre C.\n\n#### Les calculs en détail\n- Duel A contre B, A en premier : $\\frac{1/3}{1 - \\frac23 \\cdot \\frac13} = \\frac{1/3}{7/9} = \\frac37$.\n- Duel A contre B, B en premier : A survit au premier tir avec $\\frac13$, puis tire en premier : $\\frac13 \\times \\frac37 = \\frac17$.\n- **Tirer en l'air** : $\\frac23 \\times \\frac37 + \\frac13 \\times \\frac13 = \\frac27 + \\frac19 = \\frac{25}{63} \\approx 0{,}397$.\n- **Viser C** : touché ($\\frac13$) → $\\frac17$ ; raté ($\\frac23$) → même suite que « en l'air » ($\\frac{25}{63}$). Total $\\frac13 \\cdot \\frac17 + \\frac23 \\cdot \\frac{25}{63} = \\frac{9 + 50}{189} = \\frac{59}{189} \\approx 0{,}312$.\n- **Viser B** : si touché, 0 ; total $< 0{,}397$.\n\n#### À retenir\nÉliminer un adversaire fort peut te désigner comme la prochaine cible ; le plus faible gagne à laisser les forts s'affronter. Réponse : **A tire en l'air** (survie $\\frac{25}{63} \\approx 40\\,\\%$)."
   },
   {
    "id": "ct-chocolat",
@@ -5549,7 +5754,8 @@ window.PREPA_BANQUE = {
    "reponse": "47",
    "valeur": 47.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de cassures pour séparer une tablette $6 \\times 8$ en 48 carrés.\n\n#### Les notions en jeu\n- **Invariant** : chaque cassure coupe un morceau en deux, donc augmente le nombre de morceaux d'exactement 1.\n\n#### Les calculs en détail\nOn part de 1 morceau et on doit arriver à 48 : $48 - 1 = 47$ cassures, **quelle que soit la méthode**. Le minimum est aussi le maximum.\n\n#### Conséquence\nAu jeu où l'on casse à tour de rôle et où le dernier à casser gagne, le nombre de coups (47, impair) est fixé : le premier joueur gagne quoi qu'il fasse.\n\n#### À retenir\nQuand chaque opération change une quantité d'une valeur fixe, le nombre d'opérations est fixé. Réponse : **47**."
   },
   {
    "id": "ct-somme-quinze",
@@ -5564,7 +5770,8 @@ window.PREPA_BANQUE = {
    "solution": "Dans le carré magique 2 7 6 / 9 5 1 / 4 3 8, les triplets de somme 15 sont exactement les 8 lignes, colonnes et diagonales. Le jeu **est** un morpion : avec un jeu parfait, c'est **match nul**. Prendre 5 (le centre) en premier est le coup le plus fort.\nLeçon d'entretien : reconnaître un problème connu sous un déguisement (isomorphisme).",
    "indice": "Range 1 à 9 dans un carré magique.",
    "categorie": "strategie",
-   "titre": "Atteindre 15 avec trois nombres (morpion déguisé)"
+   "titre": "Atteindre 15 avec trois nombres (morpion déguisé)",
+   "detail": "#### Ce qu'on cherche\nL'issue du jeu « prendre des nombres de 1 à 9, le premier qui a trois nombres de somme 15 gagne », avec un jeu parfait.\n\n#### Les notions en jeu\n- **Carré magique d'ordre 3** : chaque ligne, colonne et diagonale fait 15.\n- **Isomorphisme de jeux** : deux jeux dont les règles se correspondent exactement ont la même analyse.\n\n#### Le raisonnement pas à pas\n1. Carré magique :\n\n| 2 | 7 | 6 |\n|---|---|---|\n| 9 | 5 | 1 |\n| 4 | 3 | 8 |\n\n2. Les triplets distincts de $\\{1, \\dots, 9\\}$ de somme 15 sont exactement 8 : $\\{1,5,9\\}, \\{1,6,8\\}, \\{2,4,9\\}, \\{2,5,8\\}, \\{2,6,7\\}, \\{3,4,8\\}, \\{3,5,7\\}, \\{4,5,6\\}$ ; ce sont les 3 lignes, 3 colonnes et 2 diagonales.\n3. Prendre un nombre = cocher une case ; gagner = aligner trois cases : c'est le morpion.\n\n#### Les calculs en détail\n5 apparaît dans 4 triplets (centre), les pairs 2, 4, 6, 8 dans 3 (coins), les impairs 1, 3, 7, 9 dans 2 (milieux des bords), exactement comme au morpion.\n\n#### À retenir\nLe morpion parfait se termine par un match nul : même issue ici. Réponse : **match nul ; commence par 5**."
   },
   {
    "id": "ct-martingale-doublement",
@@ -5581,7 +5788,8 @@ window.PREPA_BANQUE = {
    "solution": "Non. Avec un capital fini, une suite de pertes suffisamment longue ruine le joueur : on gagne souvent 1 € et on perd rarement une somme énorme. L'espérance de chaque mise est négative ($18/37 - 19/37 = -1/37$ par euro), donc celle de toute stratégie à mises bornées l'est aussi (théorème d'arrêt des martingales : on ne transforme pas un jeu défavorable en jeu favorable en choisissant ses mises).\nMême avec un jeu équitable, l'espérance reste nulle : le gain quasi sûr de 1 € est compensé par une perte rare mais énorme.",
    "indice": "Le capital est fini. Quelle est l'espérance de chaque pari ?",
    "categorie": "strategie",
-   "titre": "Doubler la mise après chaque perte"
+   "titre": "Doubler la mise après chaque perte",
+   "detail": "#### Ce qu'on cherche\nSavoir si doubler la mise après chaque perte à la roulette est gagnant.\n\n#### Les notions en jeu\n- **Espérance d'une mise** : $\\frac{18}{37}(+1) + \\frac{19}{37}(-1) = -\\frac1{37}$ par euro misé.\n- **Théorème d'arrêt (martingales)** : avec des mises et une durée bornées, l'espérance du gain total est la somme des espérances des mises, donc négative (surmartingale).\n\n#### Le raisonnement pas à pas\n1. Avec un capital permettant au plus $n$ pertes consécutives (mises 1, 2, 4, …, $2^{n-1}$, soit $2^n - 1$ € au total), on gagne 1 € sauf si les $n$ paris sont perdus.\n2. Probabilité de ruine du cycle : $q^n$ avec $q = \\frac{19}{37}$.\n\n#### Les calculs en détail\n$$E[\\text{gain d'un cycle}] = (1 - q^n) \\times 1 - q^n \\times (2^n - 1) = 1 - (2q)^n.$$\nComme $2q = \\frac{38}{37} > 1$, cette espérance est **négative** pour tout $n \\ge 1$. Exemple $n = 10$ (capital 1 023 €) : $q^{10} \\approx 0{,}0013$, $(2q)^{10} \\approx 1{,}31$, espérance $\\approx -0{,}31$ € par cycle : on gagne 1 € 99,87 % du temps mais on perd 1 023 € 0,13 % du temps.\n\n#### Vérification\nMême à jeu équitable ($q = \\frac12$) : $1 - 1^n = 0$, espérance nulle.\n\n#### À retenir\nOn ne fabrique pas un avantage en réglant ses mises ; la stratégie transforme seulement la forme du risque (petits gains fréquents, perte rare énorme), comme vendre des options très hors de la monnaie. Réponse : **non**."
   },
   {
    "id": "ct-rois-non-attaquants-cavaliers",
@@ -5602,7 +5810,8 @@ window.PREPA_BANQUE = {
    "reponse": "32",
    "valeur": 32.0,
    "tolerance": 0.0,
-   "parent": "ct-rois-non-attaquants"
+   "parent": "ct-rois-non-attaquants",
+   "detail": "#### Ce qu'on cherche\nLe nombre maximal de cavaliers sur un échiquier sans attaque mutuelle.\n\n#### Les notions en jeu\n- **Couleur des cases** : un saut de cavalier change toujours la couleur (la somme ligne + colonne change de 1 ou 3, un nombre impair).\n- **Borne par partition en paires** : si l'on découpe l'échiquier en paires de cases qui s'attaquent, chaque paire contient au plus un cavalier.\n\n#### Le raisonnement pas à pas\n1. Construction : un cavalier sur chacune des 32 cases blanches. Deux cases blanches ne sont jamais à un saut de cavalier : aucune attaque.\n2. Borne : découpe l'échiquier en 8 rectangles $2 \\times 4$. Dans un rectangle de cases $(r, c)$, $r \\in \\{1, 2\\}$, $c \\in \\{1, 2, 3, 4\\}$, les paires $(1,1)$–$(2,3)$, $(1,2)$–$(2,4)$, $(2,1)$–$(1,3)$, $(2,2)$–$(1,4)$ s'attaquent et couvrent les 8 cases.\n3. Chaque paire contient au plus 1 cavalier : au plus 4 par rectangle, 32 au total.\n\n#### Les calculs en détail\n$8 \\text{ rectangles} \\times 4 = 32$, atteint par la construction.\n\n#### À retenir\nBorne par une partition en paires incompatibles + construction : optimalité prouvée. Réponse : **32**."
   },
   {
    "id": "ct-rois-non-attaquants-dames",
@@ -5623,7 +5832,8 @@ window.PREPA_BANQUE = {
    "reponse": "92",
    "valeur": 92.0,
    "tolerance": 0.0,
-   "parent": "ct-rois-non-attaquants"
+   "parent": "ct-rois-non-attaquants",
+   "detail": "#### Ce qu'on cherche\nLe nombre de placements de 8 dames non attaquantes, et surtout l'algorithme pour le trouver.\n\n#### Les notions en jeu\n- **Retour sur trace (backtracking)** : on construit la solution ligne par ligne et on revient en arrière dès qu'une contrainte est violée.\n- **Diagonales** : deux cases $(i, j)$ et $(i', j')$ sont sur la même diagonale si $i - j = i' - j'$ ou sur la même anti-diagonale si $i + j = i' + j'$.\n- **Masques de bits** pour accélérer les tests.\n\n#### Le raisonnement pas à pas\n1. Une dame par ligne (forcé : deux dames sur une même ligne s'attaquent).\n2. Pour la ligne $i$, essaie chaque colonne $j$ telle que $j$, $i - j$ et $i + j$ ne soient pas déjà utilisés.\n3. Place, marque les trois ensembles, descends à la ligne suivante ; à la sortie, démarque.\n4. Compte les placements atteignant la ligne 8.\n\n```python\ndef dames(n=8):\n    cols, d1, d2 = set(), set(), set()\n    def place(i):\n        if i == n:\n            return 1\n        total = 0\n        for j in range(n):\n            if j in cols or i - j in d1 or i + j in d2:\n                continue\n            cols.add(j); d1.add(i - j); d2.add(i + j)\n            total += place(i + 1)\n            cols.remove(j); d1.remove(i - j); d2.remove(i + j)\n        return total\n    return place(0)\n```\n\n#### Les calculs en détail\nRésultat : 92 solutions, soit 12 classes à symétrie près (rotations et réflexions : $11 \\times 8 + 1 \\times 4 = 92$, une solution étant symétrique par une rotation d'un demi-tour).\n\n#### À retenir\nÉnumération sous contraintes → backtracking avec des structures de test en $O(1)$. Réponse : **92**."
   },
   {
    "id": "ct-carres-echiquier-rectangles",
@@ -5644,7 +5854,8 @@ window.PREPA_BANQUE = {
    "reponse": "1296",
    "valeur": 1296.0,
    "tolerance": 0.0,
-   "parent": "ct-carres-echiquier"
+   "parent": "ct-carres-echiquier",
+   "detail": "#### Ce qu'on cherche\nLe nombre total de rectangles (carrés compris) dans une grille $8 \\times 8$.\n\n#### Les notions en jeu\n- **Bijection** : un rectangle est déterminé par 2 lignes verticales distinctes et 2 lignes horizontales distinctes de la grille (9 de chaque).\n- **Principe multiplicatif**.\n\n#### Les calculs en détail\n$$\\binom92 \\times \\binom92 = 36 \\times 36 = 1\\,296.$$\nContrôle sur une grille $1 \\times 1$ : $\\binom22^2 = 1$ ; $2 \\times 2$ : $\\binom32^2 = 9$ (4 petits carrés, 4 rectangles $1 \\times 2$, 1 grand carré). ✔\n\n#### À retenir\nCompter des rectangles = choisir leurs bords. Réponse : **1 296**."
   },
   {
    "id": "ct-carres-echiquier-grille",
@@ -5665,7 +5876,8 @@ window.PREPA_BANQUE = {
    "reponse": "385",
    "valeur": 385.0,
    "tolerance": 0.0,
-   "parent": "ct-carres-echiquier"
+   "parent": "ct-carres-echiquier",
+   "detail": "#### Ce qu'on cherche\nLe nombre de carrés de toutes tailles dans une grille $10 \\times 10$.\n\n#### Les notions en jeu\n- **Positions d'un carré de côté $k$** : le coin supérieur gauche a $11 - k$ positions possibles par direction, donc $(11 - k)^2$ positions.\n- **Somme des carrés** : $\\sum_{j=1}^{n} j^2 = \\frac{n(n+1)(2n+1)}{6}$.\n\n#### Les calculs en détail\n$\\sum_{k=1}^{10}(11 - k)^2 = 10^2 + 9^2 + \\dots + 1^2 = \\frac{10 \\times 11 \\times 21}{6} = 385$.\nRectangles, pour comparer : choisir 2 lignes verticales parmi 11 et 2 horizontales : $\\binom{11}{2}^2 = 55^2 = 3025$.\n\n#### Vérification\nGrille $2 \\times 2$ : 4 petits carrés + 1 grand = 5 = $1 + 4$ ✔.\n\n#### À retenir\nRéponse : **385**."
   },
   {
    "id": "ct-poignees-diagonales",
@@ -5686,7 +5898,8 @@ window.PREPA_BANQUE = {
    "reponse": "35",
    "valeur": 35.0,
    "tolerance": 0.0,
-   "parent": "ct-poignees"
+   "parent": "ct-poignees",
+   "detail": "#### Ce qu'on cherche\nLe nombre de diagonales d'un décagone convexe.\n\n#### Les notions en jeu\n- **Paires de sommets** $\\binom n2$, moins les $n$ côtés.\n- **Double comptage** : chaque sommet est relié par une diagonale aux $n - 3$ sommets non voisins (ni lui-même ni ses deux voisins), et chaque diagonale a deux extrémités.\n\n#### Les calculs en détail\n$$\\binom{10}{2} - 10 = 45 - 10 = 35 = \\frac{10 \\times 7}{2}.$$\n\n#### À retenir\nRéponse : **35** ; formule $\\frac{n(n - 3)}{2}$."
   },
   {
    "id": "ct-poignees-championnat",
@@ -5707,7 +5920,8 @@ window.PREPA_BANQUE = {
    "reponse": "380",
    "valeur": 380.0,
    "tolerance": 0.0,
-   "parent": "ct-poignees"
+   "parent": "ct-poignees",
+   "detail": "#### Ce qu'on cherche\nLe nombre de matchs d'un championnat aller-retour à 20 équipes.\n\n#### Les notions en jeu\n- **Arrangements** (couples ordonnés) : l'équipe qui reçoit compte. Nombre de couples ordonnés d'éléments distincts : $n(n - 1)$.\n\n#### Les calculs en détail\n$20 \\times 19 = 380 = 2 \\times \\binom{20}{2}$. Chaque équipe joue $2 \\times 19 = 38$ matchs ; $\\frac{20 \\times 38}{2} = 380$. ✔\n\n#### À retenir\nOrdre important → arrangements ; ordre sans importance → combinaisons. Réponse : **380**."
   },
   {
    "id": "ct-chiffre-un-sept",
@@ -5728,7 +5942,8 @@ window.PREPA_BANQUE = {
    "reponse": "20",
    "valeur": 20.0,
    "tolerance": 0.0,
-   "parent": "ct-chiffre-un"
+   "parent": "ct-chiffre-un",
+   "detail": "#### Ce qu'on cherche\nLe nombre de chiffres 7 écrits de 1 à 100.\n\n#### Les notions en jeu\n- **Compter par position** : on compte les 7 en position des unités, puis en position des dizaines ; un nombre comme 77 compte deux fois.\n- **Symétrie** : de 00 à 99, chaque chiffre apparaît 10 fois par position.\n\n#### Les calculs en détail\n- Unités : 7, 17, 27, …, 97 → 10.\n- Dizaines : 70, 71, …, 79 → 10.\n- 100 : aucun.\n- Total : 20.\n\n#### Piège\nCompter les **nombres** contenant un 7 donne 19 (77 compté une fois). La question porte sur les **chiffres**.\n\n#### À retenir\nRéponse : **20**."
   },
   {
    "id": "ct-chiffre-un-mille",
@@ -5749,7 +5964,8 @@ window.PREPA_BANQUE = {
    "reponse": "301",
    "valeur": 301.0,
    "tolerance": 0.0,
-   "parent": "ct-chiffre-un"
+   "parent": "ct-chiffre-un",
+   "detail": "#### Ce qu'on cherche\nLe nombre de chiffres 1 écrits de 1 à 1 000.\n\n#### Les notions en jeu\n- **Uniformisation par zéros de tête** : écrire 0 à 999 sur 3 chiffres (000 à 999) ne change pas le nombre de 1 (les zéros ajoutés ne sont pas des 1).\n- **Symétrie** : dans les 1 000 nombres à 3 chiffres, chaque position prend chaque chiffre exactement 100 fois.\n\n#### Les calculs en détail\n$3 \\text{ positions} \\times 100 = 300$, plus le 1 de 1 000 : **301**.\n\n#### À retenir\nCompléter par des zéros rend tous les chiffres symétriques. Réponse : **301**."
   },
   {
    "id": "ct-anagrammes-bridge",
@@ -5770,7 +5986,8 @@ window.PREPA_BANQUE = {
    "reponse": "635013559600",
    "valeur": 635013559600.0,
    "tolerance": 0.005,
-   "parent": "ct-anagrammes"
+   "parent": "ct-anagrammes",
+   "detail": "#### Ce qu'on cherche\nLe nombre de mains de 13 cartes parmi 52.\n\n#### Les notions en jeu\n- **Combinaisons** $\\binom{52}{13} = \\frac{52!}{13!\\,39!}$ : l'ordre des cartes dans la main n'importe pas.\n- **Ordre de grandeur** par Stirling ou par $\\log_{10}$.\n\n#### Les calculs en détail\n$$\\binom{52}{13} = 635\\,013\\,559\\,600 \\approx 6{,}35 \\times 10^{11}.$$\nOrdre de grandeur rapide : $\\binom{52}{13} \\approx \\frac{2^{52 H(1/4)}}{\\sqrt{2\\pi \\cdot 52 \\cdot \\frac14 \\cdot \\frac34}}$ avec $H(\\frac14) \\approx 0{,}811$ : $2^{42{,}2}/7{,}8 \\approx 5{,}2 \\times 10^{12}/7{,}8 \\approx 6{,}7 \\times 10^{11}$, le bon ordre.\n\n#### À retenir\nRéponse : **635 013 559 600 ≈ 6,35 × 10¹¹**."
   },
   {
    "id": "ct-dominos-escalier-binaire",
@@ -5794,7 +6011,8 @@ window.PREPA_BANQUE = {
    "parent": "ct-dominos-escalier",
    "voir": [
     "algo-escalier"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe nombre de sous-ensembles de $\\{1, \\dots, 10\\}$ sans deux entiers consécutifs.\n\n#### Les notions en jeu\n- **Récurrence sur le plus grand élément** : $n$ absent → $s_{n-1}$ ; $n$ présent → $n - 1$ exclu → $s_{n-2}$.\n- **Fibonacci** : $s_n = F_{n+2}$.\n\n#### Les calculs en détail\n$s_1 = 2$ ($\\varnothing$, $\\{1\\}$), $s_2 = 3$ ($\\varnothing$, $\\{1\\}$, $\\{2\\}$), puis 5, 8, 13, 21, 34, 55, 89, 144. $s_{10} = 144$.\n\n#### À retenir\nMême structure que les suites sans PP et les pavages par dominos. Réponse : **144**."
   },
   {
    "id": "ct-regions-cercle-pizza",
@@ -5813,7 +6031,8 @@ window.PREPA_BANQUE = {
    "reponse": "29",
    "valeur": 29.0,
    "tolerance": 0.0,
-   "parent": "ct-regions-cercle"
+   "parent": "ct-regions-cercle",
+   "detail": "#### Ce qu'on cherche\nLe nombre maximal de parts d'un disque coupé par 7 droites.\n\n#### Les notions en jeu\n- **Ajout incrémental** : la $k$-ième droite coupe au plus les $k - 1$ précédentes en des points distincts, donc est découpée en au plus $k$ segments, chacun divisant une région : $+k$ parts.\n- **Position générale** : maximum atteint quand deux droites quelconques se coupent dans le disque et trois ne sont jamais concourantes.\n\n#### Les calculs en détail\n$$1 + \\sum_{k=1}^{7}k = 1 + 28 = 29 = 1 + 7 + \\binom72.$$\nSuite : 1, 2, 4, 7, 11, 16, 22, 29.\n\n#### À retenir\nRéponse : **29**."
   },
   {
    "id": "ct-regions-cercle-gateau",
@@ -5832,7 +6051,8 @@ window.PREPA_BANQUE = {
    "reponse": "26",
    "valeur": 26.0,
    "tolerance": 0.0,
-   "parent": "ct-regions-cercle"
+   "parent": "ct-regions-cercle",
+   "detail": "#### Ce qu'on cherche\nLe nombre maximal de morceaux d'un gâteau coupé par 5 plans.\n\n#### Les notions en jeu\n- **Récurrence dimensionnelle** : la $k$-ième coupe plane est découpée par les $k - 1$ précédentes comme un plan par $k - 1$ droites, en au plus $P(k - 1) = 1 + (k - 1) + \\binom{k-1}{2}$ régions ; chacune coupe un morceau en deux.\n- **Identité de Pascal** : $\\sum_{j<n}\\binom{j}{i} = \\binom{n}{i+1}$.\n\n#### Les calculs en détail\nMorceaux $= 1 + \\sum_{k=1}^{n}P(k - 1) = \\binom n0 + \\binom n1 + \\binom n2 + \\binom n3$.\n$n = 5$ : $1 + 5 + 10 + 10 = 26$. Suite 1, 2, 4, 8, 15, 26.\n\n#### À retenir\nEn dimension $d$ : $\\sum_{i=0}^{d}\\binom ni$. Réponse : **26**."
   },
   {
    "id": "ct-chiffres-impairs-palindromes",
@@ -5853,7 +6073,8 @@ window.PREPA_BANQUE = {
    "reponse": "90",
    "valeur": 90.0,
    "tolerance": 0.0,
-   "parent": "ct-chiffres-impairs"
+   "parent": "ct-chiffres-impairs",
+   "detail": "#### Ce qu'on cherche\nLe nombre de palindromes à trois chiffres.\n\n#### Les notions en jeu\n- **Principe multiplicatif** : nombre de choix indépendants multipliés.\n- **Contrainte de symétrie** : un palindrome $\\overline{aba}$ est déterminé par $a$ et $b$.\n\n#### Le raisonnement pas à pas\n1. Forme $\\overline{aba}$ : le troisième chiffre est imposé.\n2. $a \\in \\{1, \\dots, 9\\}$ (pas de zéro de tête) : 9 choix.\n3. $b \\in \\{0, \\dots, 9\\}$ : 10 choix.\n\n#### Les calculs en détail\n$9 \\times 10 = 90$. Liste de contrôle : 101, 111, …, 191 (10), puis 202, …, 999.\n\n#### À retenir\nGénéralisation : palindromes à $2k + 1$ chiffres : $9 \\times 10^k$. Réponse : **90**."
   },
   {
    "id": "ct-chiffres-impairs-distincts",
@@ -5874,7 +6095,8 @@ window.PREPA_BANQUE = {
    "reponse": "4536",
    "valeur": 4536.0,
    "tolerance": 0.0,
-   "parent": "ct-chiffres-impairs"
+   "parent": "ct-chiffres-impairs",
+   "detail": "#### Ce qu'on cherche\nLe nombre d'entiers à 4 chiffres tous distincts.\n\n#### Les notions en jeu\n- **Principe multiplicatif avec contrainte** sur la première position (pas de 0).\n\n#### Les calculs en détail\n$9 \\times 9 \\times 8 \\times 7 = 4\\,536$. Contrôle : arrangements de 4 chiffres parmi 10, $10 \\times 9 \\times 8 \\times 7 = 5\\,040$, moins ceux qui commencent par 0 : $9 \\times 8 \\times 7 = 504$ ; $5\\,040 - 504 = 4\\,536$. ✔\n\n#### À retenir\nTraite d'abord la position contrainte. Réponse : **4 536**."
   },
   {
    "id": "ct-etoiles-barres-positifs",
@@ -5895,7 +6117,8 @@ window.PREPA_BANQUE = {
    "reponse": "36",
    "valeur": 36.0,
    "tolerance": 0.0,
-   "parent": "ct-etoiles-barres"
+   "parent": "ct-etoiles-barres",
+   "detail": "#### Ce qu'on cherche\nLe nombre de solutions de $x + y + z = 10$ en entiers $\\ge 1$.\n\n#### Les notions en jeu\n- **Étoiles et barres** : une solution en entiers $\\ge 1$ = 10 étoiles alignées et 2 barres placées dans les 9 espaces entre étoiles (au plus une barre par espace).\n- Formule : $\\binom{n - 1}{k - 1}$ parts $\\ge 1$ ; $\\binom{n + k - 1}{k - 1}$ parts $\\ge 0$.\n\n#### Les calculs en détail\n- Directement : $\\binom{9}{2} = 36$.\n- Par changement de variable $x' = x - 1$ (etc.) : $x' + y' + z' = 7$, parts $\\ge 0$ : $\\binom{9}{2} = 36$ ✔.\n\n#### Vérification\nPour $x = 1$ : $y + z = 9$ → 8 solutions ; $x = 2$ : 7 ; … ; $x = 8$ : 1. Somme $8 + 7 + \\dots + 1 = 36$ ✔.\n\n#### À retenir\nRéponse : **36**."
   },
   {
    "id": "ct-bracelets-colliers",
@@ -5914,7 +6137,8 @@ window.PREPA_BANQUE = {
    "reponse": "14",
    "valeur": 14.0,
    "tolerance": 0.0,
-   "parent": "ct-bracelets"
+   "parent": "ct-bracelets",
+   "detail": "#### Ce qu'on cherche\nLe nombre de colliers de 6 perles bicolores, à rotation près seulement.\n\n#### Les notions en jeu\n- **Lemme de Burnside** avec le groupe cyclique $C_6$.\n- Rotation de $k$ crans : $\\gcd(k, 6)$ cycles, $2^{\\gcd(k, 6)}$ coloriages fixes.\n\n#### Les calculs en détail\n| rotation | 0 | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|---|\n| cycles | 6 | 1 | 2 | 3 | 2 | 1 |\n| fixes | 64 | 2 | 4 | 8 | 4 | 2 |\n\n$\\frac{84}{6} = 14$.\nComparaison avec les bracelets (13) : la seule paire de colliers miroirs distincts est 001011 / 001101 (3 perles noires).\n\n#### À retenir\nRéponse : **14**."
   },
   {
    "id": "ct-cube-peint-dix",
@@ -5935,7 +6159,8 @@ window.PREPA_BANQUE = {
    "reponse": "512",
    "valeur": 512.0,
    "tolerance": 0.0,
-   "parent": "ct-cube-peint"
+   "parent": "ct-cube-peint",
+   "detail": "#### Ce qu'on cherche\nLe nombre de petits cubes sans aucune face peinte, pour un cube $10 \\times 10 \\times 10$ peint puis découpé.\n\n#### Les notions en jeu\n- **Classement par position** : coins (3 faces peintes), arêtes hors coins (2), faces hors arêtes (1), intérieur (0).\n- Le **cube intérieur** a pour côté $n - 2$ (on retire une couche de chaque côté).\n\n#### Les calculs en détail\n- Intérieur : $(10 - 2)^3 = 8^3 = 512$.\n- Coins : 8.\n- Arêtes : 12 arêtes × $(n - 2) = 8$ → 96.\n- Faces : 6 faces × $(n - 2)^2 = 64$ → 384.\n- Bilan : $8 + 96 + 384 + 512 = 1000 = 10^3$ ✔.\n\n#### À retenir\nRéponse : **512**."
   },
   {
    "id": "ct-cube-peint-coupes",
@@ -5956,7 +6181,8 @@ window.PREPA_BANQUE = {
    "reponse": "6",
    "valeur": 6.0,
    "tolerance": 0.0,
-   "parent": "ct-cube-peint"
+   "parent": "ct-cube-peint",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de coupes planes pour obtenir 27 cubes, réempilement permis.\n\n#### Les notions en jeu\n- **Borne par un objet témoin** : le cube central n'a aucune face sur le bord du grand cube ; ses 6 faces doivent être créées par des coupes.\n- Une coupe plane ne peut créer qu'**une** face du cube central (un plan ne contient qu'une face d'un cube donné… et le cube central est dans un seul morceau au moment de chaque coupe).\n\n#### Les calculs en détail\nAu moins 6 coupes ; les 6 coupes habituelles (2 par direction) suffisent : $6$ est optimal, le réempilement n'aide pas.\n\n#### À retenir\nUne borne inférieure s'obtient parfois en suivant un seul élément critique. Réponse : **6**."
   },
   {
    "id": "ct-points-antipodaux-moine",
@@ -5974,7 +6200,8 @@ window.PREPA_BANQUE = {
    "indice": "Imagine deux moines, l'un qui monte et l'autre qui descend, le même jour.",
    "categorie": "geometrie",
    "titre": "Le moine qui monte et redescend",
-   "parent": "ct-points-antipodaux"
+   "parent": "ct-points-antipodaux",
+   "detail": "#### Ce qu'on cherche\nProuver qu'il existe un point du sentier où le moine passe à la même heure à la montée et à la descente.\n\n#### Les notions en jeu\n- **Superposition des deux journées** : on imagine deux moines le même jour.\n- **Théorème des valeurs intermédiaires** sur la différence des positions.\n\n#### Le raisonnement pas à pas\n1. Paramètre le sentier par la distance au pied, de 0 à $L$. Notons $m(t)$ la position à la montée et $d(t)$ à la descente, continues sur $[7, 19]$.\n2. $g(t) = m(t) - d(t)$ : $g(7) = 0 - L < 0$ et $g(19) = L - 0 > 0$.\n3. Par le TVI, il existe $t^*$ avec $g(t^*) = 0$ : même position à la même heure.\n\n#### À retenir\nDeux trajets qui échangent leurs extrémités se croisent forcément ; les pauses ou les vitesses ne changent rien (seule la continuité compte). Réponse : **un tel point existe toujours**."
   },
   {
    "id": "ct-points-antipodaux-borsuk",
@@ -5992,7 +6219,8 @@ window.PREPA_BANQUE = {
    "indice": "Le cas d'une seule grandeur sur un cercle se fait par les valeurs intermédiaires. En dimension 2, il faut un théorème plus fort.",
    "categorie": "geometrie",
    "titre": "Température et pression aux antipodes",
-   "parent": "ct-points-antipodaux"
+   "parent": "ct-points-antipodaux",
+   "detail": "#### Ce qu'on cherche\nL'existence de deux points antipodaux ayant à la fois même température et même pression.\n\n#### Les notions en jeu\n- **Théorème de Borsuk-Ulam** : toute application continue $f : S^n \\to \\mathbb R^n$ vérifie $f(x) = f(-x)$ pour au moins un $x$.\n- Cas $n = 1$ : le résultat de l'équateur (une grandeur, par le TVI). Cas $n = 2$ : deux grandeurs sur la sphère.\n\n#### Le raisonnement pas à pas\n1. Pose $f(x) = (T(x), P(x))$, continue de $S^2$ dans $\\mathbb R^2$.\n2. Borsuk-Ulam donne $x$ avec $f(x) = f(-x)$, soit $T(x) = T(-x)$ et $P(x) = P(-x)$.\n\n#### Pourquoi le TVI ne suffit pas\nSur chaque grand cercle, on trouve une paire antipodale de même température, mais rien n'assure que la pression y soit aussi égale. Il faut un argument topologique global (Borsuk-Ulam se démontre par le degré ou l'homologie).\n\n#### À retenir\nReconnaître la structure « $S^n \\to \\mathbb R^n$, antipodes » et citer le théorème. Réponse : **oui (Borsuk-Ulam)**."
   },
   {
    "id": "ct-fourmi-cube-pave",
@@ -6013,7 +6241,8 @@ window.PREPA_BANQUE = {
    "reponse": "sqrt(18)",
    "valeur": 4.242640687119285,
    "tolerance": 0.005,
-   "parent": "ct-fourmi-cube"
+   "parent": "ct-fourmi-cube",
+   "detail": "#### Ce qu'on cherche\nLe plus court chemin en surface entre deux sommets opposés d'un pavé $1 \\times 2 \\times 3$.\n\n#### Les notions en jeu\n- **Dépliage** de deux faces adjacentes en un rectangle ; longueur du segment par Pythagore.\n- **Comparaison des dépliages** : pour des dimensions $a, b, c$, les candidats sont $\\sqrt{(a + b)^2 + c^2}$ et ses permutations.\n\n#### Les calculs en détail\n- $\\sqrt{(1 + 2)^2 + 3^2} = \\sqrt{18} \\approx 4{,}243$.\n- $\\sqrt{(1 + 3)^2 + 2^2} = \\sqrt{20} \\approx 4{,}472$.\n- $\\sqrt{(2 + 3)^2 + 1^2} = \\sqrt{26} \\approx 5{,}099$.\nMinimum : $\\sqrt{18} = 3\\sqrt2$. En développant, $(a + b)^2 + c^2 = a^2 + b^2 + c^2 + 2ab$ : on minimise $2ab$, donc on additionne les deux plus petites dimensions.\n\n#### À retenir\nRéponse : **$\\sqrt{18} \\approx 4{,}243$**."
   },
   {
    "id": "ct-fourmi-cube-dudeney",
@@ -6034,7 +6263,8 @@ window.PREPA_BANQUE = {
    "reponse": "40",
    "valeur": 40.0,
    "tolerance": 0.0,
-   "parent": "ct-fourmi-cube"
+   "parent": "ct-fourmi-cube",
+   "detail": "#### Ce qu'on cherche\nLe plus court chemin de l'araignée à la mouche dans la pièce $30 \\times 12 \\times 12$.\n\n#### Les notions en jeu\n- **Dépliages multiples** : un chemin sur un polyèdre devient un segment dans un dépliage ; il faut comparer tous les dépliages candidats, y compris ceux qui traversent plus de faces.\n\n#### Le raisonnement pas à pas\n1. Chemin naturel : monter de 1, traverser le plafond (30), descendre de 11 : $42$.\n2. Dépliage traversant le mur de départ, le plafond, un mur latéral, le sol et le mur d'arrivée : les deux points se retrouvent séparés horizontalement de $1 + 30 + 1 = 32$ et verticalement de $6 + 12 + 6 = 24$.\n\n#### Les calculs en détail\n$$\\sqrt{32^2 + 24^2} = \\sqrt{1024 + 576} = \\sqrt{1600} = 40.$$\n(Triangle 3-4-5 multiplié par 8.)\n\n#### À retenir\nLe chemin le plus court n'est pas forcément le plus « naturel » : énumère les dépliages. Réponse : **40**."
   },
   {
    "id": "ct-piece-roule-rayon",
@@ -6055,7 +6285,8 @@ window.PREPA_BANQUE = {
    "reponse": "4",
    "valeur": 4.0,
    "tolerance": 0.0,
-   "parent": "ct-piece-roule"
+   "parent": "ct-piece-roule",
+   "detail": "#### Ce qu'on cherche\nLe nombre de tours d'une pièce de rayon $r$ roulant autour d'une pièce fixe de rayon $3r$.\n\n#### Les notions en jeu\n- **Roulement sans glissement** : rotation propre = distance parcourue par le centre / rayon.\n\n#### Les calculs en détail\nCentre sur un cercle de rayon $4r$ : distance $8\\pi r$ ; rotation $\\frac{8\\pi r}{r} = 8\\pi$ rad = **4 tours** $= \\frac Rr + 1$.\nÀ l'intérieur d'un anneau de rayon $R$ : centre sur un cercle de rayon $R - r$, $\\frac{R - r}{r} = \\frac Rr - 1$ tours.\n\n#### À retenir\nRéponse : **4 tours**."
   },
   {
    "id": "ct-angle-horloge-trois-vingt-cinq",
@@ -6076,7 +6307,8 @@ window.PREPA_BANQUE = {
    "reponse": "47.5",
    "valeur": 47.5,
    "tolerance": 0.005,
-   "parent": "ct-angle-horloge"
+   "parent": "ct-angle-horloge",
+   "detail": "#### Ce qu'on cherche\nL'angle des aiguilles à 3 h 25.\n\n#### Les notions en jeu\n- Aiguille des minutes : $6°$ par minute.\n- Aiguille des heures : $30°$ par heure **et** $0{,}5°$ par minute (elle avance pendant l'heure).\n\n#### Les calculs en détail\n- Minutes : $25 \\times 6 = 150°$.\n- Heures : $3 \\times 30 + 25 \\times 0{,}5 = 90 + 12{,}5 = 102{,}5°$.\n- Écart : $150 - 102{,}5 = 47{,}5°$ (inférieur à 180°, c'est le petit angle).\n- Formule : $|30 \\times 3 - 5{,}5 \\times 25| = |90 - 137{,}5| = 47{,}5°$ ✔.\n\n#### Piège\nOublier l'avance de l'aiguille des heures donne $150 - 90 = 60°$.\n\n#### À retenir\nRéponse : **47,5°**."
   },
   {
    "id": "ct-angle-horloge-formule",
@@ -6097,7 +6329,8 @@ window.PREPA_BANQUE = {
    "reponse": "105",
    "valeur": 105.0,
    "tolerance": 0.005,
-   "parent": "ct-angle-horloge"
+   "parent": "ct-angle-horloge",
+   "detail": "#### Ce qu'on cherche\nL'angle des aiguilles à 9 h 30 et une formule générale.\n\n#### Les notions en jeu\n- **Vitesses angulaires** : minutes $360°/60 = 6°$/min ; heures $360°/12 = 30°$/h, soit $0{,}5°$/min.\n- Positions depuis midi : heures $30h + 0{,}5m$, minutes $6m$.\n\n#### Les calculs en détail\n- Écart : $|30h + 0{,}5m - 6m| = |30h - 5{,}5m|$, puis $\\min(\\theta, 360 - \\theta)$.\n- 9 h 30 : $30 \\times 9 = 270$, $5{,}5 \\times 30 = 165$ ; $|270 - 165| = 105°$.\n- Contrôle direct : minutes sur 6 (180°), heures à mi-chemin entre 9 et 10 (285°) : $285 - 180 = 105°$ ✔.\n\n#### Piège\nPlacer l'aiguille des heures pile sur le 9 (270°) donne 90° : faux.\n\n#### À retenir\nRéponse : **105°**."
   },
   {
    "id": "ct-superpositions-angle-droit",
@@ -6118,7 +6351,8 @@ window.PREPA_BANQUE = {
    "reponse": "44",
    "valeur": 44.0,
    "tolerance": 0.0,
-   "parent": "ct-superpositions"
+   "parent": "ct-superpositions",
+   "detail": "#### Ce qu'on cherche\nLe nombre de fois où les aiguilles forment un angle droit en 24 heures.\n\n#### Les notions en jeu\n- **Angle relatif** $\\theta(t)$ = position des minutes − position des heures, qui croît de $6 - 0{,}5 = 5{,}5°$ par minute.\n- **Nombre de tours** de $\\theta$ en 24 h : $\\frac{5{,}5 \\times 1440}{360} = 22$.\n\n#### Le raisonnement pas à pas\n1. À chaque tour complet, $\\theta$ (modulo 360°) passe une fois par 90° et une fois par 270° : deux angles droits.\n2. 22 tours donnent $22 \\times 2 = 44$ angles droits.\n3. Contrôle : en 12 h, superpositions $= 11$, angles droits $= 22$.\n\n#### À retenir\nRéponse : **44**."
   },
   {
    "id": "ct-superpositions-cinq-heures",
@@ -6139,7 +6373,8 @@ window.PREPA_BANQUE = {
    "reponse": "300/11",
    "valeur": 27.272727272727273,
    "tolerance": 0.005,
-   "parent": "ct-superpositions"
+   "parent": "ct-superpositions",
+   "detail": "#### Ce qu'on cherche\nL'instant de la première superposition après 5 h.\n\n#### Les notions en jeu\n- **Rattrapage** : à 5 h, l'aiguille des heures a $150°$ d'avance ; l'aiguille des minutes gagne $5{,}5°$/min.\n\n#### Les calculs en détail\n$t = \\frac{150}{5{,}5} = \\frac{300}{11} \\approx 27{,}27$ min, soit 5 h 27 min 16 s.\nContrôle : $5 \\times \\frac{12}{11}$ h $= \\frac{60}{11}$ h $= 5$ h $+ \\frac{5}{11}$ h $= 5$ h $27{,}27$ min. ✔\n\n#### À retenir\nRéponse : **300/11 min après 5 h**."
   },
   {
    "id": "ct-vitesse-moyenne-impossible",
@@ -6157,7 +6392,8 @@ window.PREPA_BANQUE = {
    "indice": "Combien de temps faut-il pour faire deux tours à 60 km/h de moyenne ? Combien en a-t-on déjà dépensé ?",
    "categorie": "mouvement",
    "titre": "Le second tour à vitesse infinie",
-   "parent": "ct-vitesse-moyenne"
+   "parent": "ct-vitesse-moyenne",
+   "detail": "#### Ce qu'on cherche\nLa vitesse du second tour pour obtenir une moyenne de 60 km/h après un premier tour à 30 km/h.\n\n#### Les notions en jeu\n- **Vitesse moyenne = distance totale / temps total** ; temps déjà dépensé.\n\n#### Les calculs en détail\nPour un tour de longueur $d$ : temps autorisé pour deux tours $\\frac{2d}{60} = \\frac{d}{30}$ ; temps déjà dépensé $\\frac{d}{30}$. Temps restant : 0 → impossible.\n\n#### À retenir\nLes portions lentes « consomment » le budget de temps. Réponse : **impossible**."
   },
   {
    "id": "ct-vitesse-moyenne-vent",
@@ -6175,7 +6411,8 @@ window.PREPA_BANQUE = {
    "indice": "Calcule la durée totale et compare-la à $2d/v$.",
    "categorie": "mouvement",
    "titre": "L'aller-retour en avion avec du vent",
-   "parent": "ct-vitesse-moyenne"
+   "parent": "ct-vitesse-moyenne",
+   "detail": "#### Ce qu'on cherche\nL'effet d'un vent constant dans l'axe sur la durée d'un aller-retour.\n\n#### Les notions en jeu\n- **Vitesse sol** : $v + w$ vent arrière, $v - w$ vent de face.\n- **Comparaison algébrique** des durées.\n\n#### Les calculs en détail\n$$T = \\frac{d}{v + w} + \\frac{d}{v - w} = \\frac{2dv}{v^2 - w^2} = \\frac{2d}{v} \\cdot \\frac{1}{1 - (w/v)^2} > \\frac{2d}{v}.$$\nExemple : $v = 500$, $w = 100$, $d = 1\\,000$ km : $\\frac{1000}{600} + \\frac{1000}{400} = 1{,}67 + 2{,}5 = 4{,}17$ h contre 4 h sans vent.\n\n#### À retenir\nMoyenne harmonique : le vent fait toujours perdre du temps sur un aller-retour. Réponse : **plus long**."
   },
   {
    "id": "ct-escargot-dix",
@@ -6196,7 +6433,8 @@ window.PREPA_BANQUE = {
    "reponse": "8",
    "valeur": 8.0,
    "tolerance": 0.0,
-   "parent": "ct-escargot"
+   "parent": "ct-escargot",
+   "detail": "#### Ce qu'on cherche\nLe jour où l'escargot sort d'un puits de 10 m (+3 m le jour, −2 m la nuit).\n\n#### Les notions en jeu\n- **Suite arithmétique** des positions du matin : $+1$ m par cycle jour-nuit.\n- **Événement de sortie** : il se produit pendant un jour, avant la glissade de la nuit.\n\n#### Le raisonnement pas à pas\n1. Matin du jour $n$ : $n - 1$ mètres (chaque cycle complet fait gagner 1 m).\n2. Pendant le jour $n$, il monte jusqu'à $n - 1 + 3 = n + 2$ mètres.\n3. Sortie dès que $n + 2 \\ge 10$, soit $n \\ge 8$.\n\n#### Vérification\nMatin du jour 8 : 7 m ; il monte à 10 m et sort. Matin du jour 7 : 6 m, il n'atteint que 9 m.\n\n#### Piège\n$10 / 1 = 10$ jours : on oublie que la dernière montée ne subit pas la glissade.\n\n#### À retenir\nRéponse : **jour 8**."
   },
   {
    "id": "ct-nenuphars-deux",
@@ -6217,7 +6455,8 @@ window.PREPA_BANQUE = {
    "reponse": "47",
    "valeur": 47.0,
    "tolerance": 0.0,
-   "parent": "ct-nenuphars"
+   "parent": "ct-nenuphars",
+   "detail": "#### Ce qu'on cherche\nLe jour où l'étang est couvert si l'on part de deux plants (un plant le couvre en 48 jours).\n\n#### Les notions en jeu\n- **Croissance exponentielle** : la surface double chaque jour, $S(t) = S_0 2^t$.\n\n#### Les calculs en détail\n- Un plant : $S(t) = 2^t$ ; couverture totale $2^{48}$.\n- Deux plants : $2 \\times 2^t = 2^{t+1}$ ; couverture quand $t + 1 = 48$, soit $t = 47$.\n\n#### Piège\nRépondre 24 (moitié de 48) : doubler la quantité initiale ne fait gagner qu'**un** temps de doublement.\n\n#### À retenir\nRéponse : **47**."
   },
   {
    "id": "ct-chapeau-riviere-courant",
@@ -6238,7 +6477,8 @@ window.PREPA_BANQUE = {
    "reponse": "3",
    "valeur": 3.0,
    "tolerance": 0.0,
-   "parent": "ct-chapeau-riviere"
+   "parent": "ct-chapeau-riviere",
+   "detail": "#### Ce qu'on cherche\nLa vitesse du courant, sachant que le chapeau est rattrapé 1 km en aval de sa chute, le rameur s'en apercevant au bout de 10 minutes.\n\n#### Les notions en jeu\n- **Changement de référentiel** : dans le référentiel de l'eau, le chapeau est immobile et le rameur va à vitesse constante $v$ dans les deux sens.\n- **Symétrie** : il s'éloigne 10 min, donc il lui faut 10 min pour revenir.\n\n#### Le raisonnement pas à pas\n1. Référentiel de l'eau : aller 10 min, retour 10 min, rencontre au bout de 20 min.\n2. Référentiel de la rive : pendant ces 20 minutes, le chapeau a dérivé avec le courant de 1 km.\n3. $u = \\frac{1 \\text{ km}}{20 \\text{ min}} = \\frac{1 \\text{ km}}{1/3 \\text{ h}} = 3$ km/h.\n\n#### Vérification dans le référentiel de la rive\nAvec $v = 10$, $u = 3$ (km/h) : après $\\frac16$ h, le rameur est $\\frac{7}{6}$ km en amont du point de chute et le chapeau $\\frac12$ km en aval ; écart $\\frac53$ km. Vitesse de rapprochement $13 - 3 = 10$ km/h : $\\frac16$ h. Total $\\frac13$ h, chapeau à $3 \\times \\frac13 = 1$ km en aval ✔.\n\n#### À retenir\nRéponse : **3 km/h**, quelle que soit la vitesse du rameur."
   },
   {
    "id": "ct-train-mouche-chien",
@@ -6259,7 +6499,8 @@ window.PREPA_BANQUE = {
    "reponse": "6",
    "valeur": 6.0,
    "tolerance": 0.0,
-   "parent": "ct-train-mouche"
+   "parent": "ct-train-mouche",
+   "detail": "#### Ce qu'on cherche\nLa distance totale parcourue par le chien qui fait des allers-retours.\n\n#### Les notions en jeu\n- **Distance = vitesse × durée** : on n'a pas besoin de sommer les allers-retours (série infinie), il suffit de connaître la durée totale.\n\n#### Les calculs en détail\n- Durée de la marche du maître : $\\frac{2 \\text{ km}}{5 \\text{ km/h}} = 0{,}4$ h $= 24$ min.\n- Le chien court sans arrêt pendant ce temps à 15 km/h : $15 \\times 0{,}4 = 6$ km.\n\n#### Le calcul par série (pour vérifier)\nOn peut sommer les trajets successifs : ils forment une série géométrique dont la somme vaut aussi 6 km. C'est la méthode longue, celle de l'anecdote de von Neumann.\n\n#### À retenir\nRéponse : **6 km**."
   },
   {
    "id": "ct-echiquier-dominos-gomory",
@@ -6277,7 +6518,8 @@ window.PREPA_BANQUE = {
    "indice": "Trouve un circuit qui passe par les 64 cases en allant chaque fois d'une case à une case voisine.",
    "categorie": "invariants",
    "titre": "Retirer deux cases de couleurs différentes",
-   "parent": "ct-echiquier-dominos"
+   "parent": "ct-echiquier-dominos",
+   "detail": "#### Ce qu'on cherche\nMontrer qu'un échiquier privé de deux cases de couleurs différentes se pave toujours par des dominos.\n\n#### Les notions en jeu\n- **Circuit hamiltonien** de la grille : un circuit fermé visitant les 64 cases par des pas entre cases voisines (par exemple un serpentin refermé par la première colonne).\n- **Alternance des couleurs** le long du circuit.\n\n#### Le raisonnement pas à pas\n1. Le long du circuit, les couleurs alternent (B, N, B, N, …).\n2. Retirer deux cases coupe le circuit en deux chemins (ou un seul si elles sont voisines sur le circuit).\n3. Entre deux cases de couleurs différentes, il y a un nombre pair de cases dans chaque arc (le nombre de cases entre une blanche et une noire le long d'une suite alternée est pair).\n4. Un chemin de longueur paire se pave en prenant les cases deux par deux dans l'ordre du circuit : chaque paire est formée de deux cases voisines.\n\n#### À retenir\nL'invariant de couleur est la seule obstruction. Réponse : **oui, toujours (Gomory)**."
   },
   {
    "id": "ct-echiquier-dominos-barres",
@@ -6295,7 +6537,8 @@ window.PREPA_BANQUE = {
    "indice": "Colorie la case $(i, j)$ avec la couleur $(i + j) \\bmod 4$ : combien de cases de chaque couleur une barre couvre-t-elle ?",
    "categorie": "invariants",
    "titre": "Paver $10 \\times 10$ avec des barres $1 \\times 4$",
-   "parent": "ct-echiquier-dominos"
+   "parent": "ct-echiquier-dominos",
+   "detail": "#### Ce qu'on cherche\nSavoir si un carré $10 \\times 10$ se pave par 25 barres $1 \\times 4$.\n\n#### Les notions en jeu\n- **Coloriage modulo 4** : case $(i, j)$ de couleur $(i + j) \\bmod 4$. Quatre cases consécutives d'une ligne ou d'une colonne ont des couleurs $k, k+1, k+2, k+3$ : une de chaque.\n- **Comptage par couleur**.\n\n#### Les calculs en détail\nAvec $i, j \\in \\{0, \\dots, 9\\}$ : couleurs 0, 1, 2, 3 présentes 25, 26, 25, 24 fois (comptage direct ou par programme). Un pavage exigerait 25 de chaque : **impossible**.\n\n#### À retenir\nAdapte le nombre de couleurs à la taille de la pièce. Réponse : **non**."
   },
   {
    "id": "ct-echiquier-dominos-triminos",
@@ -6313,7 +6556,8 @@ window.PREPA_BANQUE = {
    "indice": "Colorie selon $(i + j) \\bmod 3$, puis selon $(i - j) \\bmod 3$ : un trimino couvre une case de chaque couleur dans les deux coloriages.",
    "categorie": "invariants",
    "titre": "Un $5 \\times 5$ troué, des triminos droits",
-   "parent": "ct-echiquier-dominos"
+   "parent": "ct-echiquier-dominos",
+   "detail": "#### Ce qu'on cherche\nLes cases d'une grille $5 \\times 5$ dont le retrait permet un pavage par 8 triminos droits.\n\n#### Les notions en jeu\n- **Deux coloriages modulo 3** : $(i + j) \\bmod 3$ et $(i - j) \\bmod 3$ ; un trimino droit couvre une case de chaque couleur dans chacun.\n- **Intersection des contraintes** puis **construction**.\n\n#### Les calculs en détail\nIndices de 0 à 4.\n- $(i + j) \\bmod 3$ : couleurs 0, 1, 2 présentes 8, 9, 8 fois ; il faut 8 de chaque après retrait → retirer une case avec $i + j \\equiv 1$.\n- $(i - j) \\bmod 3$ : 9, 8, 8 → retirer une case avec $i \\equiv j$.\n- $2i \\equiv 1 \\pmod 3 \\Rightarrow i \\equiv 2$, et $j \\equiv i$ : seule $(2, 2)$ dans la grille.\nConstruction : autour du centre, quatre rectangles $2 \\times 3$ en moulinet, chacun pavé par 2 triminos.\n\n#### À retenir\nPlusieurs coloriages combinés localisent précisément la case. Réponse : **seulement la case centrale**."
   },
   {
    "id": "ct-cameleons-possible",
@@ -6332,7 +6576,8 @@ window.PREPA_BANQUE = {
    "reponse": "44",
    "valeur": 44.0,
    "tolerance": 0.0,
-   "parent": "ct-cameleons"
+   "parent": "ct-cameleons",
+   "detail": "#### Ce qu'on cherche\nSi 13 gris, 15 bruns, 16 pourpres peuvent devenir unicolores, et combien de caméléons ont alors cette couleur.\n\n#### Les notions en jeu\n- **Invariant modulo 3** des différences (condition nécessaire) : il faut deux effectifs congrus modulo 3 ; $16 - 13 = 3$.\n- **Construction explicite** (condition suffisante).\n\n#### Les calculs en détail\n| étape | rencontre | (gris, bruns, pourpres) |\n|---|---|---|\n| départ | — | (13, 15, 16) |\n| 1 | gris–brun | (12, 14, 18) |\n| 2 à 13 | 12 × gris–pourpre | (0, 38, 6) |\n| 14 | brun–pourpre | (2, 37, 5) |\n| 15, 16 | 2 × gris–pourpre | (0, 41, 3) |\n| 17 | brun–pourpre | (2, 40, 2) |\n| 18, 19 | 2 × gris–pourpre | (0, 44, 0) |\n\nTotal : 44 = 13 + 15 + 16, tous bruns.\n\n#### À retenir\nInvariant = impossibilité ; construction = possibilité. Réponse : **oui, 44 bruns**."
   },
   {
    "id": "ct-tableau-effacer-produit",
@@ -6351,7 +6596,8 @@ window.PREPA_BANQUE = {
    "reponse": "39916799",
    "valeur": 39916799.0,
    "tolerance": 0.0,
-   "parent": "ct-tableau-effacer"
+   "parent": "ct-tableau-effacer",
+   "detail": "#### Ce qu'on cherche\nLe dernier nombre quand on remplace $a, b$ par $a + b + ab$.\n\n#### Les notions en jeu\n- **Invariant multiplicatif** : $a + b + ab = (1 + a)(1 + b) - 1$, donc $\\prod(1 + x_i)$ est invariant.\n\n#### Les calculs en détail\n$\\prod_{k=1}^{10}(1 + k) = 2 \\times 3 \\times \\dots \\times 11 = 11! = 39\\,916\\,800$. Dernier nombre : $11! - 1 = 39\\,916\\,799$.\n\n#### À retenir\nCherche la transformation qui rend l'opération simple ($x \\mapsto 1 + x$). Réponse : **39 916 799**."
   },
   {
    "id": "ct-tableau-effacer-choix",
@@ -6367,7 +6613,8 @@ window.PREPA_BANQUE = {
    "indice": "Les deux opérations ont un point commun.",
    "categorie": "invariants",
    "titre": "On écrit $a + b$ ou $|a - b|$ au choix",
-   "parent": "ct-tableau-effacer"
+   "parent": "ct-tableau-effacer",
+   "detail": "#### Ce qu'on cherche\nSi l'on peut finir avec 0 en remplaçant deux nombres par leur somme ou leur différence (1 à 10 au tableau).\n\n#### Les notions en jeu\n- **Invariant de parité** : $a + b$ et $|a - b|$ ont la même parité (leur différence $2\\min(a, b)$ est paire).\n- Donc la parité de la somme totale ne change jamais.\n\n#### Les calculs en détail\n- Somme initiale : $1 + \\dots + 10 = 55$, impaire.\n- À chaque opération, la somme change de $(a + b) - (a + b) = 0$ ou de $|a - b| - (a + b) = -2\\min(a,b)$ : un nombre pair.\n- Le dernier nombre a la parité de 55 : impair, donc jamais 0.\n\n#### À retenir\nCherche ce que l'opération conserve (ici modulo 2). Réponse : **non**."
   },
   {
    "id": "ct-fourmis-rencontres",
@@ -6388,7 +6635,8 @@ window.PREPA_BANQUE = {
    "reponse": "25",
    "valeur": 25.0,
    "tolerance": 0.0,
-   "parent": "ct-fourmis"
+   "parent": "ct-fourmis",
+   "detail": "#### Ce qu'on cherche\nLe nombre de rencontres entre 5 fourmis allant vers la droite et 5 allant vers la gauche, chaque rencontre faisant faire demi-tour.\n\n#### Les notions en jeu\n- **Argument des fantômes** : si l'on oublie l'identité des fourmis, deux fourmis qui se rencontrent et rebroussent chemin sont indiscernables de deux fourmis qui se croisent.\n- **Bijection** rencontres ↔ croisements de fantômes.\n\n#### Les calculs en détail\n- Chaque fantôme « droite » croise chaque fantôme « gauche » qui démarre à sa droite.\n- Les 5 « droite » sont à gauche des 5 « gauche » : $5 \\times 5 = 25$ croisements.\n\n#### À retenir\nRéponse : **25**."
   },
   {
    "id": "ct-fourmis-triangle",
@@ -6409,7 +6657,8 @@ window.PREPA_BANQUE = {
    "reponse": "3/4",
    "valeur": 0.75,
    "tolerance": 0.005,
-   "parent": "ct-fourmis"
+   "parent": "ct-fourmis",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{au moins une rencontre})$ pour 3 fourmis aux sommets d'un triangle, chacune partant dans un sens au hasard.\n\n#### Les notions en jeu\n- **Complémentaire** : il n'y a aucune rencontre si et seulement si les trois fourmis tournent dans le même sens.\n- **Univers** : $2^3 = 8$ choix équiprobables.\n\n#### Les calculs en détail\n- Aucune rencontre : tout horaire ou tout anti-horaire → 2 cas, $\\frac28 = \\frac14$.\n- Rencontre : $1 - \\frac14 = \\frac34$.\n- Pour $n$ fourmis sur un polygone : $1 - \\frac{2}{2^n} = 1 - 2^{1-n}$.\n\n#### À retenir\nRéponse : **3/4**."
   },
   {
    "id": "ct-boites-etiquettes-pommes",
@@ -6427,7 +6676,8 @@ window.PREPA_BANQUE = {
    "indice": "Envisage le cas où tu tires une orange : quelles boîtes la boîte « pommes » peut-elle encore être ?",
    "categorie": "logique",
    "titre": "Boîtes mal étiquetées : tirer dans la boîte « pommes »",
-   "parent": "ct-boites-etiquettes"
+   "parent": "ct-boites-etiquettes",
+   "detail": "#### Ce qu'on cherche\nSi un seul fruit, tiré dans la boîte étiquetée « pommes », suffit toujours à réétiqueter les trois boîtes.\n\n#### Les notions en jeu\n- **Contraintes** : toutes les étiquettes sont fausses, donc le contenu est une **permutation sans point fixe** (un dérangement) des trois étiquettes.\n- **Valeur d'une observation** : une observation est décisive si chacun de ses résultats possibles ne laisse qu'**un seul** scénario.\n\n#### Le raisonnement pas à pas\n1. Les dérangements de (P, O, M) sont exactement deux.\n   - Scénario A : la boîte « pommes » contient O, « oranges » contient M, « mélange » contient P.\n   - Scénario B : « pommes » contient M, « oranges » contient P, « mélange » contient O.\n2. On tire dans la boîte « pommes ».\n   - **Pomme** : elle ne peut pas contenir O, c'est M, donc scénario B : tout est déterminé.\n   - **Orange** : c'est compatible avec O (scénario A) **et** avec M (scénario B, le mélange contient aussi des oranges). Deux scénarios restent possibles.\n3. Le résultat « orange » ne permet donc pas de conclure : ce tirage n'est **pas toujours** suffisant.\n\n#### Comparaison avec la bonne boîte\nDans la boîte « mélange », le contenu est P ou O, deux contenus **purs** : le fruit tiré dit lequel, et le scénario est déterminé. C'est pour cela qu'il faut y tirer.\n\n#### À retenir\nAvant d'observer, liste les scénarios et vérifie que chaque résultat de l'observation n'en garde qu'un. Réponse : **non, si l'on tire une orange il reste deux possibilités**."
   },
   {
    "id": "ct-interrupteurs-trois-ampoules",
@@ -6445,7 +6695,8 @@ window.PREPA_BANQUE = {
    "indice": "Chaque ampoule doit être dans un état différent quand tu entres : combien d'états distincts peux-tu créer ?",
    "categorie": "logique",
    "titre": "Trois interrupteurs, trois ampoules, une visite",
-   "parent": "ct-interrupteurs"
+   "parent": "ct-interrupteurs",
+   "detail": "#### Ce qu'on cherche\nAssocier 3 interrupteurs à 3 ampoules avec une seule visite.\n\n#### Les notions en jeu\n- **Comptage d'information** : une visite où l'on ne regarde que « allumée ou non » donne 2 états par ampoule ; pour distinguer 3 interrupteurs, il faut au moins 3 états distincts.\n- **Information cachée** : la chaleur, qui garde la trace d'un allumage passé.\n\n#### Le raisonnement pas à pas\n1. Allume l'interrupteur 1 pendant quelques minutes, puis éteins-le.\n2. Allume l'interrupteur 2 et entre immédiatement.\n3. Lecture des trois états :\n   - **allumée** → interrupteur 2 ;\n   - **éteinte et chaude** → interrupteur 1 (elle a brûlé quelques minutes) ;\n   - **éteinte et froide** → interrupteur 3 (jamais allumé).\n\n#### Vérification\nLes trois états sont deux à deux différents, et chaque interrupteur produit exactement un état : l'association est une bijection.\n\n#### À retenir\nSi les observations « évidentes » ne suffisent pas, cherche une autre grandeur physique (la chaleur, le temps). Réponse : **allumé-éteint (chaud), allumé, jamais touché (froid)**."
   },
   {
    "id": "ct-interrupteurs-quatre",
@@ -6463,7 +6714,8 @@ window.PREPA_BANQUE = {
    "indice": "Deux informations binaires par ampoule (allumée ou non, chaude ou non) donnent $2 \\times 2 = 4$ états.",
    "categorie": "logique",
    "titre": "Quatre interrupteurs, quatre ampoules",
-   "parent": "ct-interrupteurs"
+   "parent": "ct-interrupteurs",
+   "detail": "#### Ce qu'on cherche\nAssocier 4 interrupteurs à 4 ampoules avec une seule visite.\n\n#### Les notions en jeu\n- **Deux bits par ampoule** : allumée ou non, chaude ou non : $2 \\times 2 = 4$ états.\n- Il faut produire les **quatre combinaisons**, chacune par un interrupteur.\n\n#### Le raisonnement pas à pas\n1. Allume 1 et 2 pendant dix minutes (elles chauffent).\n2. Éteins 2, allume 3, entre **aussitôt** (3 n'a pas le temps de chauffer).\n3. Tableau de lecture :\n\n| état | allumée | chaude | interrupteur |\n|---|---|---|---|\n| allumée et chaude | oui | oui | 1 |\n| éteinte et chaude | non | oui | 2 |\n| allumée et froide | oui | non | 3 |\n| éteinte et froide | non | non | 4 |\n\n#### Vérification\nLes quatre lignes sont distinctes : chaque interrupteur a une signature unique.\n\n#### À retenir\n$k$ observations binaires indépendantes distinguent au plus $2^k$ cas : c'est le même argument de comptage que pour les pesées ($3^k$ issues). Réponse : **allumer 1 et 2, éteindre 2, allumer 3, entrer**."
   },
   {
    "id": "ct-deux-gardiens-un-seul",
@@ -6481,7 +6733,8 @@ window.PREPA_BANQUE = {
    "indice": "Fais passer la question deux fois par le gardien : deux mensonges s'annulent.",
    "categorie": "logique",
    "titre": "Un seul gardien, menteur ou non",
-   "parent": "ct-deux-gardiens"
+   "parent": "ct-deux-gardiens",
+   "detail": "#### Ce qu'on cherche\nUne question fermée qui donne la bonne réponse que le gardien soit sincère ou menteur.\n\n#### Les notions en jeu\n- **Logique propositionnelle** : un menteur répond $\\neg p$ à une question $p$.\n- **Double négation** : $\\neg\\neg p = p$.\n\n#### Le raisonnement pas à pas\n1. Soit $p$ = « la porte de gauche mène à la liberté ». La question posée est $Q$ = « répondrais-tu oui si je te demandais $p$ ? ».\n2. Gardien sincère : il répondrait $p$ à la question directe, et il dit vrai sur ce point : il répond $p$.\n3. Gardien menteur : à la question directe il répondrait $\\neg p$. Interrogé sur ce qu'il répondrait, il ment encore : il annonce $\\neg(\\neg p) = p$.\n4. Dans les deux cas la réponse est $p$ : « oui » veut dire que la gauche est la bonne porte.\n\n#### Vérification par table\n| gauche bonne ? | sincère répond | menteur répond |\n|---|---|---|\n| oui | oui | oui |\n| non | non | non |\n\n#### À retenir\nFaire passer la question deux fois par le même filtre neutralise le filtre. Réponse : **« Si je te demandais si la gauche mène à la liberté, répondrais-tu oui ? »**"
   },
   {
    "id": "ct-deux-gardiens-villages",
@@ -6499,7 +6752,8 @@ window.PREPA_BANQUE = {
    "indice": "Demande-lui une chose qui dépend de son identité, de sorte que le mensonge se retourne contre lui.",
    "categorie": "logique",
    "titre": "La bifurcation entre deux villages",
-   "parent": "ct-deux-gardiens"
+   "parent": "ct-deux-gardiens",
+   "detail": "#### Ce qu'on cherche\nUne question qui mène au village des sincères quel que soit l'habitant.\n\n#### Les notions en jeu\n- **Questions auto-référentes** : la réponse dépend de l'identité de celui qui répond, et cette dépendance compense le mensonge.\n\n#### Le raisonnement pas à pas\n1. Demande : « Montre-moi la route de **ton** village. »\n2. Sincère : son village est celui des sincères ; il dit vrai : il montre la route des sincères.\n3. Menteur : son village est celui des menteurs ; il ment : il montre l'autre route, celle des sincères.\n4. Dans les deux cas, la route désignée mène au village des sincères.\n\n#### À retenir\nQuand le mensonge dépend de l'identité, lier la question à cette identité la neutralise. Réponse : **« Montre-moi la route de ton village »**."
   },
   {
    "id": "ct-chevaliers-fripons-au-moins-un",
@@ -6517,7 +6771,8 @@ window.PREPA_BANQUE = {
    "indice": "Si A était un fripon, sa phrase serait-elle vraie ou fausse ?",
    "categorie": "logique",
    "titre": "« Au moins l'un de nous est un fripon »",
-   "parent": "ct-chevaliers-fripons"
+   "parent": "ct-chevaliers-fripons",
+   "detail": "#### Ce qu'on cherche\nLa nature de A et B, sachant que A dit « au moins l'un de nous deux est un fripon ».\n\n#### Les notions en jeu\n- **Raisonnement par l'absurde** : une affirmation est vraie si son auteur est chevalier, fausse s'il est fripon.\n\n#### Le raisonnement pas à pas\n1. Supposons A fripon. Alors « au moins l'un de nous est un fripon » est vraie (A lui-même). Un fripon ne dit pas une phrase vraie : contradiction.\n2. Donc A est chevalier, et sa phrase est vraie : il y a au moins un fripon parmi A et B.\n3. A n'est pas fripon, donc B l'est.\n\n#### Vérification par table (4 cas)\n| A | B | phrase | cohérent ? |\n|---|---|---|---|\n| C | C | fausse | non (chevalier dit faux) |\n| C | F | vraie | **oui** |\n| F | C | vraie | non (fripon dit vrai) |\n| F | F | vraie | non |\n\n#### À retenir\nUne phrase qui serait vraie dans la bouche d'un fripon le trahit. Réponse : **A chevalier, B fripon**."
   },
   {
    "id": "ct-chevaliers-fripons-meme-nature",
@@ -6535,7 +6790,8 @@ window.PREPA_BANQUE = {
    "indice": "Traite les deux cas pour A.",
    "categorie": "logique",
    "titre": "« B et moi sommes de même nature »",
-   "parent": "ct-chevaliers-fripons"
+   "parent": "ct-chevaliers-fripons",
+   "detail": "#### Ce qu'on cherche\nCe que l'on peut déduire de « B et moi sommes de même nature », dit par A.\n\n#### Les notions en jeu\n- **Énumération des cas** et **double négation**.\n\n#### Le raisonnement pas à pas\n| A | B | phrase « même nature » | cohérent ? |\n|---|---|---|---|\n| C | C | vraie | **oui** |\n| C | F | fausse | non |\n| F | C | fausse | **oui** (fripon dit faux) |\n| F | F | vraie | non |\n\nLes deux cas cohérents ont B chevalier, et A peut être l'un ou l'autre.\n\n#### À retenir\nLa phrase équivaut à « je suis chevalier ⟺ B est chevalier » ; filtrée par la nature de A, elle se réduit à « B est chevalier ». Réponse : **B chevalier, A indéterminé**."
   },
   {
    "id": "ct-chevaliers-fripons-trois",
@@ -6553,7 +6809,8 @@ window.PREPA_BANQUE = {
    "indice": "Commence par A, comme dans le problème à deux.",
    "categorie": "logique",
    "titre": "Chevaliers et fripons à trois",
-   "parent": "ct-chevaliers-fripons"
+   "parent": "ct-chevaliers-fripons",
+   "detail": "#### Ce qu'on cherche\nLes natures de A, B, C avec A : « nous sommes tous fripons » et B : « exactement l'un de nous est chevalier ».\n\n#### Les notions en jeu\n- **Absurde** sur la phrase de A, puis **cas** sur B.\n\n#### Le raisonnement pas à pas\n1. Si A était chevalier, sa phrase « tous fripons » serait vraie, donc A fripon : absurde. **A est fripon**, sa phrase est fausse : il y a au moins un chevalier parmi B et C.\n2. Si B était fripon, le seul chevalier possible serait C, et il y aurait **exactement un** chevalier : la phrase de B serait vraie, impossible pour un fripon. **B est chevalier.**\n3. La phrase de B est donc vraie : exactement un chevalier, c'est B. **C est fripon.**\n\n#### Vérification\nSur les $2^3 = 8$ affectations, seule (F, C, F) rend les deux phrases cohérentes avec leurs auteurs.\n\n#### À retenir\nCommence toujours par l'affirmation qui se contredit elle-même dans la bouche d'un chevalier. Réponse : **A fripon, B chevalier, C fripon**."
   },
   {
    "id": "ct-yeux-bleus-fronts-sales",
@@ -6569,7 +6826,8 @@ window.PREPA_BANQUE = {
    "indice": "Commence par $k = 1$, puis $k = 2$ : que déduit un enfant sale de l'absence de main levée ?",
    "categorie": "logique",
    "titre": "Les enfants au front sale",
-   "parent": "ct-yeux-bleus"
+   "parent": "ct-yeux-bleus",
+   "detail": "#### Ce qu'on cherche\nÀ quel appel les $k$ enfants au front sale lèvent la main.\n\n#### Les notions en jeu\n- **Récurrence sur $k$**.\n- **Connaissance commune** : l'annonce du père, que tous savaient déjà (dès que $k \\ge 2$), devient connue de tous, connue de tous comme étant connue, etc. C'est cela qui démarre le compte.\n\n#### Le raisonnement pas à pas\n1. **$k = 1$** : l'enfant sale ne voit aucun front sale ; l'annonce dit qu'il y en a au moins un : c'est lui. Il lève la main au 1er appel.\n2. **$k = 2$** : chaque enfant sale voit un front sale. Il pense : « si mon front était propre, l'autre serait dans le cas $k = 1$ et lèverait la main au 1er appel ». Personne ne la lève : son front est sale. Les deux lèvent la main au 2e appel.\n3. **Hérédité** : supposons qu'avec $k - 1$ enfants sales, ils lèvent la main au $(k-1)$-ième appel. Avec $k$ enfants sales, chacun en voit $k - 1$ ; si son front était propre, les $k - 1$ lèveraient la main au $(k-1)$-ième appel. Rien ne se passe : il en déduit qu'il est sale, et lève la main au $k$-ième.\n4. Les enfants propres voient $k$ fronts sales : ils s'attendent au $k$-ième appel et comprennent à ce moment-là qu'ils sont propres.\n\n#### À retenir\nLe nombre d'appels sans réaction est une information. Réponse : **au $k$-ième appel, tous ensemble**."
   },
   {
    "id": "ct-yeux-bleus-maris",
@@ -6585,7 +6843,8 @@ window.PREPA_BANQUE = {
    "indice": "Mets-toi à la place d'une épouse trompée qui connaît $k - 1$ infidèles.",
    "categorie": "logique",
    "titre": "Les maris infidèles",
-   "parent": "ct-yeux-bleus"
+   "parent": "ct-yeux-bleus",
+   "detail": "#### Ce qu'on cherche\nCe qui se passe avec $k$ maris infidèles après l'annonce de la reine.\n\n#### Les notions en jeu\n- **Récurrence** et **connaissance commune**, comme pour les yeux bleus ; ici le « silence » est l'absence de renvoi un soir donné.\n\n#### Le raisonnement pas à pas\n1. **$k = 1$** : l'épouse trompée ne connaît aucun infidèle ; l'annonce dit qu'il y en a un : c'est le sien. Elle le chasse le 1er soir.\n2. **Hérédité** : une épouse trompée connaît $k - 1$ infidèles. Si son mari était fidèle, ces $k - 1$ seraient chassés le soir $k - 1$ (hypothèse de récurrence). Le soir $k - 1$ passe sans renvoi : son mari est infidèle. Elle le chasse le soir $k$, comme les $k - 1$ autres épouses trompées, qui raisonnent pareil.\n3. Une épouse non trompée connaît $k$ infidèles ; elle attendrait des renvois au soir $k$, ce qui arrive : elle conclut que son mari est fidèle.\n\n#### À retenir\nRéponse : **les $k$ maris sont chassés ensemble le $k$-ième soir, aucun avant**."
   },
   {
    "id": "ct-ages-trois-filles-72",
@@ -6603,7 +6862,8 @@ window.PREPA_BANQUE = {
    "indice": "Liste les triplets de produit 72 et leurs sommes : une seule somme est ambiguë.",
    "categorie": "logique",
    "titre": "Les trois filles, produit 72",
-   "parent": "ct-ages-trois-filles"
+   "parent": "ct-ages-trois-filles",
+   "detail": "#### Ce qu'on cherche\nLes âges des trois filles.\n\n#### Les notions en jeu\n- **Énumération** des triplets de produit 72.\n- **Information implicite** : « il me manque une information » signifie que la somme est **ambiguë**.\n\n#### Les calculs en détail\n$72 = 2^3 \\times 3^2$. Triplets $a \\le b \\le c$ :\n\n| triplet | somme | | triplet | somme |\n|---|---|---|---|---|\n| (1,1,72) | 74 | | (1,8,9) | 18 |\n| (1,2,36) | 39 | | (2,2,18) | 22 |\n| (1,3,24) | 28 | | (2,3,12) | 17 |\n| (1,4,18) | 23 | | (2,4,9) | 15 |\n| (1,6,12) | 19 | | (2,6,6) | **14** |\n| | | | (3,3,8) | **14** |\n| | | | (3,4,6) | 13 |\n\n#### Le raisonnement pas à pas\n1. Le recenseur voit la somme ; s'il hésite, c'est que la somme correspond à plusieurs triplets : seule 14 est dans ce cas.\n2. « Mon aînée » suppose une aînée unique : (2, 6, 6) a deux aînées jumelles, éliminé.\n\n#### À retenir\nChaque réplique d'un dialogue apporte de l'information, même « je ne sais pas ». Réponse : **3, 3 et 8 ans**."
   },
   {
    "id": "ct-ages-cinq-enfants",
@@ -6621,7 +6881,8 @@ window.PREPA_BANQUE = {
    "indice": "Énumère les quintuplets de produit 72 : quelle somme est ambiguë, et combien de candidats « aîné unique » laisse-t-elle ?",
    "categorie": "logique",
    "titre": "Cinq enfants, produit 72 : un piège",
-   "parent": "ct-ages-trois-filles"
+   "parent": "ct-ages-trois-filles",
+   "detail": "#### Ce qu'on cherche\nSi « l'aîné est unique » permet de conclure avec cinq enfants de produit 72.\n\n#### Les notions en jeu\n- **Énumération** des quintuplets (on autorise l'âge 1).\n- **Ne pas plaquer** une solution connue.\n\n#### Les calculs en détail\nEn énumérant tous les quintuplets croissants de produit 72 (programme ou à la main, par les facteurs $2^3 3^2$ répartis sur 5 places), la seule somme partagée par plusieurs quintuplets est 16 :\n- (1, 1, 2, 6, 6) : $1 \\cdot 1 \\cdot 2 \\cdot 6 \\cdot 6 = 72$, somme 16 ;\n- (1, 1, 3, 3, 8) : $72$, somme 16 ;\n- (1, 2, 2, 2, 9) : $72$, somme 16.\n\n#### Le raisonnement pas à pas\n1. L'hésitation du recenseur impose la somme 16.\n2. « L'aîné est unique » élimine (1,1,2,6,6) (deux aînés de 6 ans).\n3. Restent (1,1,3,3,8) et (1,2,2,2,9), chacun avec un aîné unique (8 et 9).\n\n#### À retenir\nRefais toujours l'énumération ; dire « l'énoncé ne suffit pas » est une bonne réponse quand c'est vrai. Réponse : **non, deux possibilités restent**."
   },
   {
    "id": "ct-chapeaux-k-couleurs",
@@ -6640,7 +6901,8 @@ window.PREPA_BANQUE = {
    "reponse": "99",
    "valeur": 99.0,
    "tolerance": 0.0,
-   "parent": "ct-chapeaux"
+   "parent": "ct-chapeaux",
+   "detail": "#### Ce qu'on cherche\nLe nombre de prisonniers sauvés à coup sûr avec $k$ couleurs.\n\n#### Les notions en jeu\n- **Arithmétique modulaire** : la somme modulo $k$ généralise la parité (modulo 2).\n- **Information partagée** : la première annonce code une information sur tous les autres.\n\n#### Le raisonnement pas à pas\n1. Notons $c_1, \\dots, c_{100}$ les couleurs, le prisonnier 100 étant au fond (il voit $c_1, \\dots, c_{99}$).\n2. Le prisonnier 100 annonce $S = (c_1 + \\dots + c_{99}) \\bmod k$. Sa propre survie est un pari ($1/k$).\n3. Le prisonnier 99 voit $c_1, \\dots, c_{98}$ ; il calcule $c_{99} = (S - c_1 - \\dots - c_{98}) \\bmod k$ et l'annonce.\n4. Le prisonnier $i$ connaît $S$, les couleurs annoncées (justes) $c_{i+1}, \\dots, c_{99}$ et voit $c_1, \\dots, c_{i-1}$ : $c_i = S - \\sum_{j \\ne i, j \\le 99} c_j \\pmod k$.\n\n#### Vérification sur un exemple\n$k = 3$, 4 prisonniers, couleurs (de l'avant vers le fond) 2, 0, 1, ? : le dernier annonce $(2 + 0 + 1) \\bmod 3 = 0$. Le 3e : $0 - 2 - 0 = -2 \\equiv 1$ ✔. Le 2e : $0 - 2 - 1 = -3 \\equiv 0$ ✔. Le 1er : $0 - 0 - 1 = -1 \\equiv 2$ ✔.\n\n#### À retenir\nUne seule annonce de $\\log_2 k$ bits suffit à transmettre la somme ; personne d'autre ne peut faire mieux que sa propre couleur. Réponse : **99**."
   },
   {
    "id": "ct-chapeaux-cercle",
@@ -6656,7 +6918,8 @@ window.PREPA_BANQUE = {
    "indice": "Soit $S$ la somme de toutes les couleurs modulo $n$. Chaque personne peut parier sur une valeur différente de $S$.",
    "categorie": "logique",
    "titre": "$n$ personnes, $n$ couleurs, annonces simultanées",
-   "parent": "ct-chapeaux"
+   "parent": "ct-chapeaux",
+   "detail": "#### Ce qu'on cherche\nUne stratégie qui garantit qu'au moins une personne devine juste, annonces simultanées.\n\n#### Les notions en jeu\n- **Partition des cas** : les $n$ valeurs possibles de $S = \\sum c_j \\bmod n$ forment une partition des distributions ; on donne une valeur à chaque personne.\n- **Linéarité de l'espérance** pour la borne supérieure.\n\n#### Le raisonnement pas à pas\n1. Personne $i$ voit $V_i = \\sum_{j \\ne i} c_j$. Elle annonce $g_i = (i - V_i) \\bmod n$ : la couleur qui ferait $S \\equiv i$.\n2. Elle a raison si et seulement si $c_i = g_i$, c'est-à-dire $S \\equiv i \\pmod n$.\n3. $S$ a exactement une valeur $s \\in \\{0, \\dots, n-1\\}$ : la personne $s$ a raison, les autres ont tort.\n\n#### Pourquoi on ne peut pas garantir plus\nFixons les chapeaux des autres : la couleur de $i$ est uniforme et indépendante de ce que $i$ voit, donc $P(i \\text{ juste}) = 1/n$. Le nombre moyen de bonnes réponses est $n \\times 1/n = 1$. Garantir 2 imposerait une moyenne $\\ge 2$.\n\n#### À retenir\nRéponse : **la personne $i$ parie que la somme vaut $i$ modulo $n$ : exactement une a raison**."
   },
   {
    "id": "ct-chapeaux-simultanes-sept",
@@ -6675,7 +6938,8 @@ window.PREPA_BANQUE = {
    "reponse": "7/8",
    "valeur": 0.875,
    "tolerance": 0.005,
-   "parent": "ct-chapeaux-simultanes"
+   "parent": "ct-chapeaux-simultanes",
+   "detail": "#### Ce qu'on cherche\nLa meilleure probabilité de gain du jeu des chapeaux simultanés à 7 joueurs.\n\n#### Les notions en jeu\n- **Concentration des erreurs** : dans toute stratégie, le nombre moyen de bonnes annonces égale le nombre moyen de mauvaises (chaque annonce est juste avec probabilité 1/2). Pour gagner souvent, il faut des configurations perdantes où **tout le monde se trompe**, et des gagnantes où **un seul** annonce.\n- **Code de Hamming (7, 4)** : 16 mots de code, les boules de rayon 1 autour d'eux (8 configurations chacune) recouvrent exactement les $2^7 = 128$ configurations (**code parfait** : $16 \\times 8 = 128$).\n\n#### Le raisonnement pas à pas\n1. Le joueur $i$ voit les 6 autres bits. Il regarde ses deux complétions possibles.\n2. Si l'une est un mot du code, il annonce l'**autre** valeur ; sinon il s'abstient.\n3. Configuration hors code (à distance 1 d'un unique mot, qui diffère en position $j$) : seul le joueur $j$ voit une complétion dans le code ; il annonce l'autre valeur, c'est-à-dire la vraie. Gain.\n4. Configuration dans le code : chaque joueur voit que sa vraie valeur complète en un mot du code ; tous annoncent l'autre : 7 erreurs. Perte.\n\n#### Les calculs en détail\n$P(\\text{gain}) = \\frac{128 - 16}{128} = \\frac{112}{128} = \\frac78 = 0{,}875$. Borne : $1 - \\frac{1}{n+1}$ pour $n = 2^m - 1$ ; ici $1 - \\frac18$.\n\n#### À retenir\nRéponse : **7/8**."
   },
   {
    "id": "ct-prisonniers-ampoule-inconnue",
@@ -6691,7 +6955,8 @@ window.PREPA_BANQUE = {
    "indice": "Le compteur ne sait pas si la première ampoule allumée vient d'un prisonnier ou de l'état initial : chaque prisonnier doit donc « compter » plus d'une fois.",
    "categorie": "logique",
    "titre": "L'ampoule des prisonniers, état initial inconnu",
-   "parent": "ct-prisonniers-ampoule"
+   "parent": "ct-prisonniers-ampoule",
+   "detail": "#### Ce qu'on cherche\nAdapter le protocole du compteur quand l'état initial de l'ampoule est inconnu.\n\n#### Les notions en jeu\n- **Pire cas** des deux côtés : un seuil doit être **atteignable** même dans le cas le plus défavorable et **concluant** même dans le cas le plus trompeur.\n\n#### Le raisonnement pas à pas\n1. Chaque non-compteur allume l'ampoule les deux premières fois qu'il la trouve éteinte, puis plus jamais. Le compteur éteint toute ampoule allumée et incrémente.\n2. Allumages possibles : au plus $2 \\times 99 = 198$ par les prisonniers, plus éventuellement 1 initial.\n3. **Atteignable** : si l'ampoule était éteinte au départ, le compteur peut voir au plus 198 allumages, tous venant des prisonniers : le seuil 198 est atteint quand tous sont passés deux fois.\n4. **Concluant** : si le compteur atteint 198, au moins 197 viennent des prisonniers. Si un prisonnier n'était jamais venu, les 98 autres n'en fourniraient que $196 < 197$ : contradiction. Tous sont passés.\n\n#### Pourquoi 197 ne suffit pas\nAvec allumage initial, $1 + 2 \\times 98 = 197$ : 98 prisonniers suffiraient, l'annonce pourrait être fausse.\n\n#### À retenir\nRéponse : **chacun allume deux fois, le compteur annonce à 198**."
   },
   {
    "id": "ct-prisonniers-boites-limite",
@@ -6710,7 +6975,8 @@ window.PREPA_BANQUE = {
    "reponse": "1-ln(2)",
    "valeur": 0.3068528194400547,
    "tolerance": 0.01,
-   "parent": "ct-prisonniers-boites"
+   "parent": "ct-prisonniers-boites",
+   "detail": "#### Ce qu'on cherche\nLa limite de la probabilité de succès de la stratégie des cycles avec $2n$ prisonniers.\n\n#### Les notions en jeu\n- **Cycles d'une permutation aléatoire** : la probabilité qu'il existe un cycle de longueur $k > n$ dans une permutation de $2n$ éléments est $1/k$ (il y en a au plus un).\n- **Somme de Riemann** et nombres harmoniques.\n\n#### Les calculs en détail\n1. Nombre de permutations de $2n$ éléments ayant un cycle de longueur $k > n$ : choisir les $k$ éléments, $\\binom{2n}{k}$ ; les mettre en cycle, $(k-1)!$ ; permuter le reste, $(2n - k)!$. Total $\\frac{(2n)!}{k}$, probabilité $\\frac1k$.\n2. Ces événements sont disjoints : $P(\\text{échec}) = \\sum_{k=n+1}^{2n} \\frac1k = H_{2n} - H_n$.\n3. $\\sum_{k=n+1}^{2n} \\frac1k = \\frac1n \\sum_{j=1}^{n} \\frac{1}{1 + j/n} \\to \\int_0^1 \\frac{dx}{1+x} = \\ln 2 \\approx 0{,}6931$.\n4. $P(\\text{succès}) \\to 1 - \\ln 2 \\approx 0{,}3069$. Pour 100 prisonniers ($n = 50$) : $0{,}3118$, déjà proche.\n\n#### À retenir\nRéponse : **$1 - \\ln 2 \\approx 0{,}307$**."
   },
   {
    "id": "ct-prisonniers-boites-cycles",
@@ -6729,7 +6995,8 @@ window.PREPA_BANQUE = {
    "reponse": "1+1/2+1/3+1/4+1/5+1/6+1/7+1/8+1/9+1/10",
    "valeur": 2.9289682539682538,
    "tolerance": 0.005,
-   "parent": "ct-prisonniers-boites"
+   "parent": "ct-prisonniers-boites",
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de cycles d'une permutation uniforme de 10 éléments.\n\n#### Les notions en jeu\n- **Linéarité de l'espérance** : on compte, pour chaque cycle possible, la probabilité qu'il soit présent.\n\n#### Les calculs en détail\n1. Cycles possibles de longueur $k$ : $\\binom nk (k-1)!$ (choix des éléments, puis ordre cyclique).\n2. Un cycle donné est présent dans $(n-k)!$ permutations, donc avec probabilité $\\frac{(n-k)!}{n!}$.\n3. Espérance du nombre de $k$-cycles : $\\binom nk (k-1)! \\frac{(n-k)!}{n!} = \\frac{n!}{k!(n-k)!} \\cdot \\frac{(k-1)!(n-k)!}{n!} = \\frac1k$.\n4. En sommant sur $k$ : $H_n$. Pour $n = 10$ : $H_{10} = \\frac{7381}{2520} \\approx 2{,}9290$.\n\n#### Vérification\n$n = 3$ : 6 permutations, nombres de cycles 3 (identité), 2 (×3 transpositions), 1 (×2 trois-cycles) ; moyenne $\\frac{3 + 6 + 2}{6} = \\frac{11}{6} = H_3$ ✔.\n\n#### À retenir\nRéponse : **$H_{10} \\approx 2{,}93$**."
   },
   {
    "id": "ct-pieces-yeux-bandes-general",
@@ -6747,7 +7014,8 @@ window.PREPA_BANQUE = {
    "indice": "La taille du petit tas est la seule chose que tu contrôles.",
    "categorie": "logique",
    "titre": "Pièces les yeux bandés, $n$ faces parmi $N$",
-   "parent": "ct-pieces-yeux-bandes"
+   "parent": "ct-pieces-yeux-bandes",
+   "detail": "#### Ce qu'on cherche\nFormer deux tas avec autant de faces, les yeux bandés, en connaissant $n$.\n\n#### Les notions en jeu\n- **Variable inconnue qui s'élimine** : on ne connaît pas $k$, mais la construction rend les deux quantités égales quel que soit $k$.\n\n#### Le raisonnement pas à pas\n1. Prends $n$ pièces quelconques pour le petit tas. Soit $k$ le nombre (inconnu) de faces dedans ; le grand tas en contient $n - k$.\n2. Retourne toutes les pièces du petit tas : ses $k$ faces deviennent piles, ses $n - k$ piles deviennent faces. Il contient $n - k$ faces.\n3. Les deux tas contiennent $n - k$ faces.\n\n#### Vérification\n$N = 10$, $n = 3$, petit tas avec $k = 1$ face : grand tas 2 faces ; après retournement, petit tas $3 - 1 = 2$ faces ✔.\n\n#### À retenir\nRéponse : **prendre $n$ pièces et les retourner toutes**."
   },
   {
    "id": "ct-guetteur-mensonge",
@@ -6768,7 +7036,8 @@ window.PREPA_BANQUE = {
    "reponse": "11",
    "valeur": 11.0,
    "tolerance": 0.0,
-   "parent": "ct-guetteur-espion"
+   "parent": "ct-guetteur-espion",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de questions fermées pour trouver un nombre de 1 à 100 si l'on peut mentir une fois.\n\n#### Les notions en jeu\n- **Comptage des scénarios** (argument de volume, ou borne de Hamming) : $k$ réponses binaires donnent $2^k$ suites possibles.\n- **Codes correcteurs d'une erreur**.\n\n#### Le raisonnement pas à pas\n1. Pour un nombre $x$ fixé et une stratégie fixée, les suites de réponses possibles sont : la suite sincère, et les $k$ suites où une réponse est inversée : $k + 1$ suites.\n2. Pour identifier $x$ à coup sûr, les ensembles de suites de deux nombres différents doivent être disjoints : $100(k + 1) \\le 2^k$.\n\n#### Les calculs en détail\n| $k$ | $2^k$ | $100(k+1)$ | possible ? |\n|---|---|---|---|\n| 9 | 512 | 1 000 | non |\n| 10 | 1 024 | 1 100 | non |\n| 11 | 2 048 | 1 200 | oui (borne) |\n\nLa borne donne $k \\ge 11$, et une stratégie adaptative en 11 questions existe (jeu d'Ulam, résolu par Pelc). Sans mensonge : $\\lceil \\log_2 100 \\rceil = 7$.\n\n#### À retenir\nCompte les scénarios, pas seulement les réponses. Réponse : **11 questions**."
   },
   {
    "id": "ct-batte-balle-machines",
@@ -6789,7 +7058,8 @@ window.PREPA_BANQUE = {
    "reponse": "5",
    "valeur": 5.0,
    "tolerance": 0.0,
-   "parent": "ct-batte-balle"
+   "parent": "ct-batte-balle",
+   "detail": "#### Ce qu'on cherche\nLa durée pour que 100 machines fabriquent 100 objets.\n\n#### Les notions en jeu\n- **Taux de production** : objets par machine et par minute.\n- **Travail en parallèle** : la durée ne dépend pas du nombre de machines si chacune fait sa part.\n\n#### Les calculs en détail\n5 machines × 5 min = 25 machine-minutes pour 5 objets : 5 machine-minutes par objet. Une machine fait donc un objet en 5 minutes. 100 objets = 500 machine-minutes, partagées entre 100 machines : **5 minutes**.\n\n#### À retenir\nRamène tout à l'unité (une machine, un objet). Réponse : **5**."
   },
   {
    "id": "ct-batte-balle-brique",
@@ -6810,7 +7080,8 @@ window.PREPA_BANQUE = {
    "reponse": "2",
    "valeur": 2.0,
    "tolerance": 0.0,
-   "parent": "ct-batte-balle"
+   "parent": "ct-batte-balle",
+   "detail": "#### Ce qu'on cherche\nLe poids d'une brique qui pèse « 1 kg plus une demi-brique ».\n\n#### Les notions en jeu\n- **Traduction en équation** : l'inconnue apparaît des deux côtés.\n- **Système 1 / système 2** : le réflexe 1,5 kg additionne « 1 » et « une demi » sans relire l'énoncé.\n\n#### Les calculs en détail\n$$b = 1 + \\frac b2 \\iff b - \\frac b2 = 1 \\iff \\frac b2 = 1 \\iff b = 2.$$\n\n#### Vérification\n$1 + \\frac22 = 1 + 1 = 2$ ✔. Avec 1,5 : $1 + 0{,}75 = 1{,}75 \\ne 1{,}5$ ✗.\n\n#### À retenir\nRéponse : **2 kg**."
   },
   {
    "id": "ct-batte-balle-action",
@@ -6831,7 +7102,8 @@ window.PREPA_BANQUE = {
    "reponse": "-25",
    "valeur": -25.0,
    "tolerance": 0.0,
-   "parent": "ct-batte-balle"
+   "parent": "ct-batte-balle",
+   "detail": "#### Ce qu'on cherche\nLa variation totale après −50 % puis +50 %.\n\n#### Les notions en jeu\n- **Coefficients multiplicatifs** : une variation de $r$ multiplie par $1 + r$.\n- **Rendements composés** et écart moyenne arithmétique / géométrique.\n\n#### Les calculs en détail\n$(1 - 0{,}5)(1 + 0{,}5) = 0{,}75$ : **−25 %**. En général $(1 - r)(1 + r) = 1 - r^2 < 1$.\nRemonter de 0,5 à 1 demande $\\times 2$, soit +100 %.\n\n#### À retenir\nLes pourcentages se multiplient ; la moyenne arithmétique des rendements surestime la croissance d'environ $\\sigma^2/2$. Réponse : **−25 %**."
   },
   {
    "id": "ct-josephus-trois",
@@ -6851,7 +7123,8 @@ window.PREPA_BANQUE = {
    "reponse": "31",
    "valeur": 31.0,
    "tolerance": 0.0,
-   "parent": "ct-josephus"
+   "parent": "ct-josephus",
+   "detail": "#### Ce qu'on cherche\nLe survivant pour $n = 41$, $k = 3$.\n\n#### Les notions en jeu\n- **Récurrence par renumérotation** : $J(n, k) = (J(n-1, k) + k) \\bmod n$, $J(1) = 0$, en numérotant à partir de 0.\n\n#### Le raisonnement pas à pas\n1. Positions $0, \\dots, n-1$. La première éliminée est la position $k - 1$.\n2. On renumérote en partant de la position $k$, qui devient 0 : le cercle restant est le problème à $n - 1$ personnes.\n3. Une position $p$ dans le nouveau problème correspond à $(p + k) \\bmod n$ dans l'ancien.\n\n#### Les calculs en détail\nQuelques valeurs de $J(n)$ : $J(2) = 1$, $J(3) = 1$, $J(4) = 0$, $J(5) = 3$, $J(10) = 3$, $J(13) = 12$, $J(14) = 1$, $J(20) = 19$, $J(21) = 1$, $J(30) = 28$, $J(31) = 0$, $J(40) = 27$, $J(41) = 30$.\nLe survivant est la position 30, soit le numéro **31**.\n\n#### Vérification\nPour $n = 5$ : éliminations 3, 1, 5, 2 (numéros 1 à 5) ; survivant 4 = $J(5) + 1$ ✔.\n\n#### À retenir\nRéponse : **31**."
   },
   {
    "id": "ct-sommes-consecutives-puissances",
@@ -6869,7 +7142,8 @@ window.PREPA_BANQUE = {
    "indice": "Une somme de $k \\ge 2$ consécutifs vaut $\\frac{k(2m + k - 1)}{2}$ : les deux facteurs sont de parités opposées.",
    "categorie": "nombres",
    "titre": "Les entiers qui ne sont pas sommes de consécutifs",
-   "parent": "ct-sommes-consecutives"
+   "parent": "ct-sommes-consecutives",
+   "detail": "#### Ce qu'on cherche\nLes entiers qui ne sont pas somme d'au moins deux entiers positifs consécutifs.\n\n#### Les notions en jeu\n- **Somme arithmétique** : $m + (m+1) + \\dots + (m+k-1) = \\frac{k(2m + k - 1)}{2}$.\n- **Parité** : $k$ et $2m + k - 1$ sont de parités opposées.\n\n#### Le raisonnement pas à pas\n1. $2N = k \\cdot L$ avec $L = 2m + k - 1$, $L - k = 2m - 1 \\ge 1$ impair.\n2. Si $N = 2^a$, $2N = 2^{a+1}$ ; deux facteurs de parités opposées imposent que l'un soit 1, donc $k = 1$ : impossible avec $k \\ge 2$.\n3. Si $N = 2^a d$ ($d > 1$ impair) : prends $\\{k, L\\} = \\{2^{a+1}, d\\}$ avec $k$ le plus petit. Les parités sont opposées, $k \\ge 2$, $m = \\frac{L - k + 1}{2} \\ge 1$.\n\n#### Exemples\n$12 = 2^2 \\times 3$ : $2N = 24 = 8 \\times 3$, $k = 3$, $L = 8$, $m = 3$ : $3 + 4 + 5$ ✔. $9$ : $18 = 2 \\times 9$, $k = 2$, $m = 4$ : $4 + 5$ ✔.\n\n#### À retenir\nRéponse : **les puissances de 2**."
   },
   {
    "id": "ct-zeros-factorielle-mille",
@@ -6890,7 +7164,8 @@ window.PREPA_BANQUE = {
    "reponse": "249",
    "valeur": 249.0,
    "tolerance": 0.0,
-   "parent": "ct-zeros-factorielle"
+   "parent": "ct-zeros-factorielle",
+   "detail": "#### Ce qu'on cherche\nLe nombre de zéros terminaux de $1000!$.\n\n#### Les notions en jeu\n- **Formule de Legendre** : la valuation $p$-adique de $n!$ vaut $\\sum_{i \\ge 1} \\lfloor n / p^i \\rfloor$.\n- Un zéro = un facteur 10 = un 2 et un 5 ; les 5 sont plus rares.\n\n#### Les calculs en détail\n$\\lfloor 1000/5 \\rfloor = 200$, $\\lfloor 1000/25 \\rfloor = 40$, $\\lfloor 1000/125 \\rfloor = 8$, $\\lfloor 1000/625 \\rfloor = 1$, $\\lfloor 1000/3125 \\rfloor = 0$. Total **249**.\n\n#### À retenir\nChaque multiple de 25 apporte un 5 de plus, etc. Réponse : **249**."
   },
   {
    "id": "ct-zeros-factorielle-non-nul",
@@ -6911,7 +7186,8 @@ window.PREPA_BANQUE = {
    "reponse": "4",
    "valeur": 4.0,
    "tolerance": 0.0,
-   "parent": "ct-zeros-factorielle"
+   "parent": "ct-zeros-factorielle",
+   "detail": "#### Ce qu'on cherche\nLe dernier chiffre non nul de $100!$.\n\n#### Les notions en jeu\n- **Valuations** : $v_2(100!) = 50 + 25 + 12 + 6 + 3 + 1 = 97$, $v_5(100!) = 20 + 4 = 24$.\n- **Récurrence** du dernier chiffre non nul : $D(n) \\equiv 2^{\\lfloor n/5 \\rfloor} D(\\lfloor n/5 \\rfloor) D(n \\bmod 5) \\pmod{10}$ (valable pour $n \\ge 5$ avec $D(0) = D(1) = 1$, $D(2) = 2$, $D(3) = 6$, $D(4) = 4$).\n\n#### Les calculs en détail\n- Cycle des puissances de 2 (exposant $\\ge 1$) modulo 10 : 2, 4, 8, 6, de période 4.\n- $D(20) = 2^4 D(4) D(0) = 16 \\times 4 \\equiv 6 \\times 4 = 24 \\equiv 4$.\n- $D(100) = 2^{20} D(20) D(0)$ ; $2^{20}$ : $20 \\equiv 0 \\pmod 4$ donc chiffre 6 ; $6 \\times 4 = 24 \\equiv$ **4**.\n\n#### Vérification\nCalcul exact : $100!$ privé de ses 24 zéros finit par 4 ✔.\n\n#### À retenir\nRéponse : **4**."
   },
   {
    "id": "ct-dernier-chiffre-modulo-sept",
@@ -6932,7 +7208,8 @@ window.PREPA_BANQUE = {
    "reponse": "2",
    "valeur": 2.0,
    "tolerance": 0.0,
-   "parent": "ct-dernier-chiffre"
+   "parent": "ct-dernier-chiffre",
+   "detail": "#### Ce qu'on cherche\nLe reste de $2^{100}$ dans la division par 7.\n\n#### Les notions en jeu\n- **Congruences** : si $a \\equiv b \\pmod m$, alors $a^k \\equiv b^k$ et $ac \\equiv bc \\pmod m$.\n- **Ordre multiplicatif** : le plus petit $d \\ge 1$ tel que $2^d \\equiv 1 \\pmod 7$. Les puissances de 2 sont alors périodiques de période $d$.\n- **Petit théorème de Fermat** : $2^{6} \\equiv 1 \\pmod 7$ (7 premier), donc l'ordre divise 6.\n\n#### Les calculs en détail\n- $2^1 = 2$, $2^2 = 4$, $2^3 = 8 \\equiv 1$ : ordre 3.\n- Division euclidienne : $100 = 3 \\times 33 + 1$.\n- $2^{100} = (2^3)^{33} \\times 2^1 \\equiv 1^{33} \\times 2 = 2 \\pmod 7$.\n\n#### Vérification\nCalcul exact en Python : `pow(2, 100, 7)` vaut 2 ✔.\n\n#### À retenir\nTrouve la période, puis réduis l'exposant modulo la période. Réponse : **2**."
   },
   {
    "id": "ct-dernier-chiffre-deux",
@@ -6953,7 +7230,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.0,
-   "parent": "ct-dernier-chiffre"
+   "parent": "ct-dernier-chiffre",
+   "detail": "#### Ce qu'on cherche\nLes deux derniers chiffres de $3^{100}$, c'est-à-dire $3^{100} \\bmod 100$.\n\n#### Les notions en jeu\n- **Exponentiation rapide modulaire** : carrés successifs en réduisant à chaque étape.\n- **Théorème d'Euler** : $a^{\\varphi(m)} \\equiv 1$ si $\\mathrm{pgcd}(a, m) = 1$ ; $\\varphi(100) = 40$.\n\n#### Les calculs en détail\n$3^5 = 243 \\equiv 43$ ; $3^{10} \\equiv 43^2 = 1849 \\equiv 49$ ; $3^{20} \\equiv 49^2 = 2401 \\equiv 1$. Donc $3^{100} = (3^{20})^5 \\equiv 1$ : **01**.\n\n#### À retenir\nL'ordre réel (20) peut être un diviseur strict de $\\varphi(m)$. Réponse : **01**."
   },
   {
    "id": "ct-impairs-gauss",
@@ -6974,7 +7252,8 @@ window.PREPA_BANQUE = {
    "reponse": "5050",
    "valeur": 5050.0,
    "tolerance": 0.0,
-   "parent": "ct-impairs"
+   "parent": "ct-impairs",
+   "detail": "#### Ce qu'on cherche\n$1 + 2 + \\dots + 100$.\n\n#### Les notions en jeu\n- **Astuce de Gauss** : écrire la somme à l'endroit et à l'envers et additionner terme à terme.\n- **Série arithmétique** : nombre de termes × (premier + dernier) / 2.\n\n#### Les calculs en détail\n$$\\begin{aligned} S &= 1 + 2 + \\dots + 100 \\\\ S &= 100 + 99 + \\dots + 1 \\\\ 2S &= 101 + 101 + \\dots + 101 = 100 \\times 101 \\end{aligned}$$\n$S = 5050$.\n\n#### Vérification\nPetit cas : $1 + 2 + 3 + 4 = 10 = \\frac{4 \\times 5}{2}$ ✔. Récurrence : $\\frac{n(n+1)}{2} + (n + 1) = \\frac{(n+1)(n+2)}{2}$.\n\n#### À retenir\nRéponse : **5 050**."
   },
   {
    "id": "ct-impairs-chiffres",
@@ -6995,7 +7274,8 @@ window.PREPA_BANQUE = {
    "reponse": "901",
    "valeur": 901.0,
    "tolerance": 0.0,
-   "parent": "ct-impairs"
+   "parent": "ct-impairs",
+   "detail": "#### Ce qu'on cherche\nLa somme de tous les chiffres écrits de 1 à 100.\n\n#### Les notions en jeu\n- **Complétion par des zéros** : écrire 0 à 99 sur deux chiffres (00, 01, …, 99) ne change pas la somme des chiffres.\n- **Symétrie** : à chaque position, chaque chiffre apparaît le même nombre de fois.\n\n#### Les calculs en détail\n- 100 nombres de 00 à 99, 2 positions ; chaque chiffre apparaît $100/10 = 10$ fois par position.\n- Somme par position : $10 \\times (0 + 1 + \\dots + 9) = 10 \\times 45 = 450$.\n- Deux positions : 900.\n- Le nombre 100 : $1 + 0 + 0 = 1$.\n- Total : 901.\n\n#### Vérification\nDe 1 à 9 : 45 ; de 10 à 19 : $10 \\times 1 + 45 = 55$ ; …\n\n#### À retenir\nRéponse : **901**."
   },
   {
    "id": "ct-frobenius-nuggets",
@@ -7016,7 +7296,8 @@ window.PREPA_BANQUE = {
    "reponse": "43",
    "valeur": 43.0,
    "tolerance": 0.0,
-   "parent": "ct-frobenius"
+   "parent": "ct-frobenius",
+   "detail": "#### Ce qu'on cherche\nLe plus grand nombre non représentable par 6, 9, 20.\n\n#### Les notions en jeu\n- **Classes modulo 3** : 6 et 9 n'atteignent que les multiples de 3 ($\\ge 6$, plus 0) ; 20 ≡ 2, 40 ≡ 1 (mod 3).\n- **Plus petit représentant** de chaque classe, puis tout ce qui est au-dessus (en ajoutant des 3 via 6 et 9).\n\n#### Les calculs en détail\n| classe mod 3 | plus petit représentable | à partir de |\n|---|---|---|\n| 0 | 0, 6, 9, 12, … | 6 (3 impossible) |\n| 2 | 20, 26, 29, … | 26 (23 impossible) |\n| 1 | 40, 46, 49, … | 46 (43 impossible) |\n\nAvec 6 et 9 seuls on obtient tous les multiples de 3 à partir de 6 (6, 9, 12 = 6+6, 15 = 6+9, …).\nLe plus grand impossible : **43**. Contrôle : 44 = 20 + 6×4, 45 = 9×5, 46 = 40 + 6, 47 = 20 + 27, 48 = 6×8, 49 = 40 + 9, puis +6.\n\n#### À retenir\nRéponse : **43**."
   },
   {
    "id": "ct-frobenius-pgcd",
@@ -7034,7 +7315,8 @@ window.PREPA_BANQUE = {
    "indice": "Quelle est la parité de tout montant payable ?",
    "categorie": "nombres",
    "titre": "Pièces de 4 et de 6",
-   "parent": "ct-frobenius"
+   "parent": "ct-frobenius",
+   "detail": "#### Ce qu'on cherche\nExiste-t-il un plus grand montant impossible avec des pièces de 4 et 6 ?\n\n#### Les notions en jeu\n- **Théorème de Bézout** : $4a + 6b$ décrit des multiples de $\\mathrm{pgcd}(4, 6) = 2$.\n- Le nombre de Frobenius n'existe que si les valeurs sont premières entre elles.\n\n#### Les calculs en détail\nMontants payables : 0, 4, 6, 8, 10, … (tous les pairs $\\ge 4$). Les impairs ne le sont jamais : infinité d'impossibles, pas de maximum.\n\n#### À retenir\nRéponse : **non**."
   },
   {
    "id": "ct-multiples-3-5-combien",
@@ -7055,7 +7337,8 @@ window.PREPA_BANQUE = {
    "reponse": "467",
    "valeur": 467.0,
    "tolerance": 0.0,
-   "parent": "ct-multiples-3-5"
+   "parent": "ct-multiples-3-5",
+   "detail": "#### Ce qu'on cherche\nLe nombre d'entiers de 1 à 1000 multiples de 3 ou de 5.\n\n#### Les notions en jeu\n- **Inclusion-exclusion** : $|A \\cup B| = |A| + |B| - |A \\cap B|$.\n- Multiples de $d$ dans $1..n$ : $\\lfloor n/d \\rfloor$.\n- $A \\cap B$ = multiples de $\\mathrm{ppcm}(3, 5) = 15$.\n\n#### Les calculs en détail\n- $|A| = \\lfloor 1000/3 \\rfloor = 333$.\n- $|B| = \\lfloor 1000/5 \\rfloor = 200$.\n- $|A \\cap B| = \\lfloor 1000/15 \\rfloor = 66$.\n- Total $333 + 200 - 66 = 467$.\n\n#### Vérification\nSur $1..15$ : 3, 5, 6, 9, 10, 12, 15 → 7 ; formule $5 + 3 - 1 = 7$ ✔.\n\n#### À retenir\nRéponse : **467**."
   },
   {
    "id": "ct-multiples-3-5-euler",
@@ -7076,7 +7359,8 @@ window.PREPA_BANQUE = {
    "reponse": "400",
    "valeur": 400.0,
    "tolerance": 0.0,
-   "parent": "ct-multiples-3-5"
+   "parent": "ct-multiples-3-5",
+   "detail": "#### Ce qu'on cherche\nLe nombre d'entiers de 1 à 1000 premiers avec 1000.\n\n#### Les notions en jeu\n- **Décomposition** $1000 = 2^3 \\times 5^3$ : être premier avec 1000 ⟺ n'être divisible ni par 2 ni par 5.\n- **Inclusion-exclusion** et **indicatrice d'Euler** $\\varphi(n) = n \\prod_{p \\mid n}(1 - \\frac1p)$.\n\n#### Les calculs en détail\n- Divisibles par 2 : 500 ; par 5 : 200 ; par 10 : 100.\n- Non divisibles ni par 2 ni par 5 : $1000 - 500 - 200 + 100 = 400$.\n- Euler : $1000 \\times \\frac12 \\times \\frac45 = 400$ ✔.\n\n#### Vérification\nSur $1..10$ : 1, 3, 7, 9 → 4 = $\\varphi(10)$ ; et 1000 contient 100 blocs de 10 : 400 ✔.\n\n#### À retenir\nRéponse : **400**."
   },
   {
    "id": "ct-diviseurs-impair",
@@ -7094,7 +7378,8 @@ window.PREPA_BANQUE = {
    "indice": "Associe chaque diviseur $d$ à $n/d$.",
    "categorie": "nombres",
    "titre": "Quand le nombre de diviseurs est-il impair ?",
-   "parent": "ct-diviseurs"
+   "parent": "ct-diviseurs",
+   "detail": "#### Ce qu'on cherche\nLes $n$ ayant un nombre impair de diviseurs.\n\n#### Les notions en jeu\n- **Involution** $d \\mapsto n/d$ sur les diviseurs ; ses points fixes vérifient $d^2 = n$.\n- **Formule du nombre de diviseurs** : $n = \\prod p_i^{a_i} \\Rightarrow \\tau(n) = \\prod (a_i + 1)$.\n\n#### Le raisonnement pas à pas\nLes diviseurs se groupent par paires $\\{d, n/d\\}$ ; seul $\\sqrt n$, s'il est entier, est seul. Donc $\\tau(n)$ impair ⟺ $n$ carré parfait. Par la formule : $\\prod(a_i + 1)$ impair ⟺ tous les $a_i$ pairs ⟺ $n$ carré.\n\n#### Exemple\n$36 = 2^2 3^2$ : $\\tau = 9$ (1, 2, 3, 4, 6, 9, 12, 18, 36) ; $12 = 2^2 \\cdot 3$ : $\\tau = 6$.\n\n#### À retenir\nRéponse : **les carrés parfaits**."
   },
   {
    "id": "ct-diviseurs-premiers",
@@ -7115,7 +7400,8 @@ window.PREPA_BANQUE = {
    "reponse": "25",
    "valeur": 25.0,
    "tolerance": 0.0,
-   "parent": "ct-diviseurs"
+   "parent": "ct-diviseurs",
+   "detail": "#### Ce qu'on cherche\nLe nombre de premiers inférieurs à 100.\n\n#### Les notions en jeu\n- **Crible d'Ératosthène** : un composé $\\le 100$ a un facteur premier $\\le \\sqrt{100} = 10$, donc 2, 3, 5 ou 7.\n- **Théorème des nombres premiers** : $\\pi(x) \\approx x / \\ln x$.\n\n#### Les calculs en détail\nPar dizaine : 4 (2, 3, 5, 7), 4 (11, 13, 17, 19), 2 (23, 29), 2 (31, 37), 3 (41, 43, 47), 2 (53, 59), 2 (61, 67), 3 (71, 73, 79), 2 (83, 89), 1 (97). Total $4 + 4 + 2 + 2 + 3 + 2 + 2 + 3 + 2 + 1 = 25$.\nEstimation : $100 / 4{,}605 \\approx 21{,}7$.\n\n#### À retenir\nRéponse : **25**."
   },
   {
    "id": "ct-e-pi-puissances",
@@ -7133,7 +7419,8 @@ window.PREPA_BANQUE = {
    "indice": "Compare les logarithmes en base 2 : il suffit de connaître $\\log_2 3$ à deux décimales.",
    "categorie": "nombres",
    "titre": "$2^{100}$ ou $3^{63}$ ?",
-   "parent": "ct-e-pi"
+   "parent": "ct-e-pi",
+   "detail": "#### Ce qu'on cherche\nComparer $2^{100}$ et $3^{63}$.\n\n#### Les notions en jeu\n- **Passage au logarithme** (fonction croissante) : comparer $100$ et $63 \\log_2 3$.\n- **Estimation de $\\log_2 3$** par une quasi-égalité de puissances.\n\n#### Les calculs en détail\n- $3^{12} = 531\\,441$ et $2^{19} = 524\\,288$ : $3^{12} > 2^{19}$, donc $\\log_2 3 > 19/12 \\approx 1{,}5833$. Valeur réelle : $1{,}58496$.\n- $63 \\times 1{,}58496 = 99{,}85 < 100$ : $2^{100} > 3^{63}$.\n- Rapport : $2^{100 - 99{,}85} = 2^{0{,}147} \\approx 1{,}11$.\n- Avec $1{,}59$ on trouverait $100{,}2$ : l'arrondi à deux décimales donne la mauvaise conclusion.\n\n#### Majoration rigoureuse\n$3^{63} < 2^{100}$ ⟸ $\\log_2 3 < 100/63 = 1{,}5873$. Or $3^5 = 243 < 256 = 2^8$ donne seulement $\\log_2 3 < 1{,}6$ ; il faut mieux : $3^{17} = 129\\,140\\,163 < 2^{27} = 134\\,217\\,728$ donne $\\log_2 3 < 27/17 = 1{,}5882$, encore trop large ; $3^{53} < 2^{84}$ donne $1{,}58491 < 1{,}5873$. La comparaison est vraiment serrée.\n\n#### À retenir\nRéponse : **$2^{100}$ est plus grand (d'environ 11 %)**."
   },
   {
    "id": "ct-e-pi-99-100",
@@ -7151,7 +7438,8 @@ window.PREPA_BANQUE = {
    "indice": "Compare $\\frac{\\ln 99}{99}$ et $\\frac{\\ln 100}{100}$.",
    "categorie": "nombres",
    "titre": "$99^{100}$ ou $100^{99}$ ?",
-   "parent": "ct-e-pi"
+   "parent": "ct-e-pi",
+   "detail": "#### Ce qu'on cherche\nComparer $99^{100}$ et $100^{99}$.\n\n#### Les notions en jeu\n- **Étude de $f(x) = \\frac{\\ln x}{x}$** : $f'(x) = \\frac{1 - \\ln x}{x^2}$, négative pour $x > e$.\n- **Limite** $\\left(1 - \\frac1n\\right)^n \\to \\frac1e$.\n\n#### Les calculs en détail\n$99^{100} > 100^{99} \\iff \\frac{\\ln 99}{99} > \\frac{\\ln 100}{100}$, vrai car $f$ décroît sur $[e, +\\infty[$ et $99 < 100$.\nRapport : $\\frac{99^{100}}{100^{99}} = 99 \\left(\\frac{99}{100}\\right)^{99} = 99 \\times 0{,}99^{99} \\approx 99 \\times 0{,}3697 \\approx 36{,}6$ (l'approximation $99/e \\approx 36{,}4$).\n\n#### À retenir\nPour $e \\le a < b$ : $a^b > b^a$. Réponse : **$99^{100}$**."
   },
   {
    "id": "ct-e-pi-equation",
@@ -7172,7 +7460,8 @@ window.PREPA_BANQUE = {
    "reponse": "3",
    "valeur": 3.0,
    "tolerance": 0.0,
-   "parent": "ct-e-pi"
+   "parent": "ct-e-pi",
+   "detail": "#### Ce qu'on cherche\nLe nombre de solutions réelles de $2^x = x^2$.\n\n#### Les notions en jeu\n- **Positifs** : $2^x = x^2 \\iff x \\ln 2 = 2 \\ln x \\iff \\frac{\\ln x}{x} = \\frac{\\ln 2}{2}$ ; $f(x) = \\frac{\\ln x}{x}$ croît sur $]0, e]$ et décroît ensuite, donc chaque valeur dans $]0, 1/e[$ est atteinte exactement deux fois : $x = 2$ et $x = 4$.\n- **Négatifs** : TVI sur $g(x) = 2^x - x^2$ et monotonie.\n\n#### Les calculs en détail\n- $g(-1) = 0{,}5 - 1 < 0$ et $g(0) = 1 > 0$ : une racine dans $]-1, 0[$.\n- Sur $]-\\infty, 0[$, $2^x$ croît et $x^2$ décroît : $g$ strictement croissante, une seule racine, $x \\approx -0{,}7667$.\n- $x = 0$ : $1 \\ne 0$.\n\n#### À retenir\nRéponse : **3 solutions** ($-0{,}767$, 2, 4)."
   },
   {
    "id": "ct-tour-puissances-quatre",
@@ -7188,7 +7477,8 @@ window.PREPA_BANQUE = {
    "indice": "Pour $x = \\sqrt 2$, que vaut réellement la tour ? Quelles valeurs une tour infinie peut-elle prendre ?",
    "categorie": "nombres",
    "titre": "Une tour infinie égale à 4 ?",
-   "parent": "ct-tour-puissances"
+   "parent": "ct-tour-puissances",
+   "detail": "#### Ce qu'on cherche\nL'erreur du raisonnement « tour = 4 ⟹ $x = \\sqrt2$ ».\n\n#### Les notions en jeu\n- **Condition nécessaire vs suffisante** : si la tour converge vers $y$, alors $x^y = y$ ; la réciproque est fausse.\n- **Suites récurrentes** $a_{n+1} = x^{a_n}$ et leurs points fixes ; **théorème d'Euler** sur la convergence : $e^{-e} \\approx 0{,}066 \\le x \\le e^{1/e} \\approx 1{,}4447$.\n\n#### Le raisonnement pas à pas\n1. Pour $x = \\sqrt2$, l'équation $\\sqrt2^{\\,y} = y$ a deux solutions : 2 et 4.\n2. La suite $a_1 = \\sqrt2 \\approx 1{,}414$, $a_2 = \\sqrt2^{1{,}414} \\approx 1{,}633$, $a_3 \\approx 1{,}761$, … est croissante.\n3. Si $a_n < 2$, alors $a_{n+1} = \\sqrt2^{a_n} < \\sqrt2^{\\,2} = 2$ : majorée par 2. Elle converge vers un point fixe $\\le 2$, c'est 2.\n4. La valeur maximale d'une tour convergente est atteinte pour $x = e^{1/e}$ : elle vaut $e < 4$. Aucun $x$ ne donne 4.\n\n#### À retenir\nAvant de résoudre l'équation de point fixe, vérifie la convergence et quel point fixe est atteint. Réponse : **la valeur 4 est impossible ; $\\sqrt2$ donne 2**."
   },
   {
    "id": "ct-tour-puissances-radical",
@@ -7207,7 +7497,8 @@ window.PREPA_BANQUE = {
    "reponse": "2",
    "valeur": 2.0,
    "tolerance": 0.0,
-   "parent": "ct-tour-puissances"
+   "parent": "ct-tour-puissances",
+   "detail": "#### Ce qu'on cherche\nLa valeur de $\\sqrt{2 + \\sqrt{2 + \\cdots}}$.\n\n#### Les notions en jeu\n- **Point fixe** de $g(y) = \\sqrt{2 + y}$.\n- **Suite monotone bornée** pour justifier la convergence.\n\n#### Les calculs en détail\n1. $y^2 = 2 + y$, $y^2 - y - 2 = (y - 2)(y + 1) = 0$, $y = 2$ ($y > 0$).\n2. $a_1 = \\sqrt2 \\approx 1{,}414$, $a_2 = \\sqrt{3{,}414} \\approx 1{,}848$, $a_3 \\approx 1{,}962$, $a_4 \\approx 1{,}990$ : croissante.\n3. Si $a_n < 2$, $a_{n+1} < \\sqrt4 = 2$ : bornée. Elle converge, vers 2.\n\n#### À retenir\nRéponse : **2**."
   },
   {
    "id": "ct-tour-puissances-fraction",
@@ -7226,7 +7517,8 @@ window.PREPA_BANQUE = {
    "reponse": "(1+sqrt(5))/2",
    "valeur": 1.618033988749895,
    "tolerance": 0.005,
-   "parent": "ct-tour-puissances"
+   "parent": "ct-tour-puissances",
+   "detail": "#### Ce qu'on cherche\nLa valeur de $1 + 1/(1 + 1/(1 + \\cdots))$.\n\n#### Les notions en jeu\n- **Point fixe** de $g(x) = 1 + 1/x$ ; **fractions continues** et Fibonacci.\n\n#### Les calculs en détail\n$\\varphi = 1 + \\frac1\\varphi \\Rightarrow \\varphi^2 - \\varphi - 1 = 0 \\Rightarrow \\varphi = \\frac{1 + \\sqrt5}{2} \\approx 1{,}6180$ (racine positive).\nRéduites : $1, 2, \\frac32, \\frac53, \\frac85, \\frac{13}{8}, \\dots = \\frac{F_{n+1}}{F_n}$ ; elles encadrent $\\varphi$ en alternant et convergent car $|g'(\\varphi)| = 1/\\varphi^2 \\approx 0{,}38 < 1$.\n\n#### À retenir\nRéponse : **$\\frac{1 + \\sqrt5}{2}$**."
   },
   {
    "id": "ct-produit-max-reels",
@@ -7247,7 +7539,8 @@ window.PREPA_BANQUE = {
    "reponse": "2.5^4",
    "valeur": 39.0625,
    "tolerance": 0.005,
-   "parent": "ct-produit-max"
+   "parent": "ct-produit-max",
+   "detail": "#### Ce qu'on cherche\nLe plus grand produit de réels positifs de somme 10.\n\n#### Les notions en jeu\n- **Inégalité arithmético-géométrique** : $\\sqrt[k]{x_1 \\cdots x_k} \\le \\frac{x_1 + \\dots + x_k}{k}$, égalité si tous égaux.\n- **Optimisation de $h(k) = k \\ln(10/k)$** : $h'(k) = \\ln(10/k) - 1 = 0 \\Rightarrow k = 10/e \\approx 3{,}68$.\n\n#### Les calculs en détail\n- $k = 3$ : $(10/3)^3 \\approx 37{,}04$.\n- $k = 4$ : $2{,}5^4 = 39{,}0625$.\n- $k = 5$ : $2^5 = 32$.\nMaximum : $k = 4$, **39,0625** (contre 36 = $3^2 \\times 2^2$ avec des entiers).\n\n#### À retenir\nRéponse : **$2{,}5^4 = 39{,}0625$**."
   },
   {
    "id": "ct-produit-max-xx",
@@ -7268,7 +7561,8 @@ window.PREPA_BANQUE = {
    "reponse": "exp(-1/e)",
    "valeur": 0.6922006275553464,
    "tolerance": 0.005,
-   "parent": "ct-produit-max"
+   "parent": "ct-produit-max",
+   "detail": "#### Ce qu'on cherche\nLe minimum de $x^x$ sur $]0, +\\infty[$.\n\n#### Les notions en jeu\n- **Forme exponentielle** : $x^x = e^{x \\ln x}$ ; $\\exp$ croissante, donc minimiser $x^x$ ⟺ minimiser $g(x) = x \\ln x$.\n- **Étude de signe** de la dérivée.\n\n#### Les calculs en détail\n- $g'(x) = \\ln x + 1$ ; nulle en $x = e^{-1}$.\n- $g' < 0$ sur $]0, 1/e[$, $g' > 0$ ensuite : minimum global en $1/e$.\n- $g(1/e) = \\frac1e \\times (-1) = -\\frac1e$ ; $x^x = e^{-1/e} \\approx 0{,}6922$.\n- Bords : $x \\ln x \\to 0$ en $0^+$, donc $x^x \\to 1$ ; $x^x \\to +\\infty$ en $+\\infty$.\n\n#### À retenir\nRéponse : **$e^{-1/e} \\approx 0{,}692$**, atteint en $x = 1/e \\approx 0{,}368$."
   },
   {
    "id": "ct-chiffres-puissance-factorielle",
@@ -7289,7 +7583,8 @@ window.PREPA_BANQUE = {
    "reponse": "log2(factorial(100))",
    "valeur": 524.7649932900597,
    "tolerance": 0.002,
-   "parent": "ct-chiffres-puissance"
+   "parent": "ct-chiffres-puissance",
+   "detail": "#### Ce qu'on cherche\n$\\log_2(100!)$ à une unité près.\n\n#### Les notions en jeu\n- **Formule de Stirling** : $\\ln n! \\approx n \\ln n - n + \\frac12 \\ln(2\\pi n)$.\n- **Changement de base** : $\\log_2 y = \\ln y / \\ln 2$.\n\n#### Les calculs en détail\n- $100 \\ln 100 = 100 \\times 4{,}6052 = 460{,}52$.\n- $-100$.\n- $\\frac12 \\ln(200\\pi) = \\frac12 \\ln 628{,}3 = \\frac12 \\times 6{,}443 = 3{,}22$.\n- $\\ln 100! \\approx 363{,}74$ ; $/0{,}6931 \\approx 524{,}8$. Valeur exacte : $524{,}76$.\n\n#### À retenir\nUn tri par comparaisons fait au moins $\\lceil \\log_2 n! \\rceil$ comparaisons au pire. Réponse : **≈ 525**."
   },
   {
    "id": "ct-irrationnel-puissance",
@@ -7307,7 +7602,8 @@ window.PREPA_BANQUE = {
    "indice": "Considère $\\sqrt 2^{\\sqrt 2}$, sans chercher à savoir s'il est rationnel.",
    "categorie": "nombres",
    "titre": "Un irrationnel puissance un irrationnel",
-   "parent": "ct-irrationnel"
+   "parent": "ct-irrationnel",
+   "detail": "#### Ce qu'on cherche\nDeux irrationnels $a, b$ tels que $a^b$ soit rationnel.\n\n#### Les notions en jeu\n- **Tiers exclu** et preuve non constructive.\n- **Irrationalité de $\\log_2 3$** : si $\\log_2 3 = p/q$, alors $2^p = 3^q$, impossible (pair contre impair).\n\n#### Le raisonnement pas à pas\n1. $x = \\sqrt2^{\\sqrt2}$ est rationnel ou non.\n2. Rationnel : $(a, b) = (\\sqrt2, \\sqrt2)$.\n3. Irrationnel : $(a, b) = (x, \\sqrt2)$, $x^{\\sqrt2} = \\sqrt2^{2} = 2$.\n4. Version constructive : $a = \\sqrt2$, $b = 2 \\log_2 3 = \\log_2 9$ (irrationnel) ; $a^b = 2^{\\log_2 3} = 3$.\n\n#### À retenir\nRéponse : **oui**."
   },
   {
    "id": "ct-casiers-mille",
@@ -7328,7 +7624,8 @@ window.PREPA_BANQUE = {
    "reponse": "31",
    "valeur": 31.0,
    "tolerance": 0.0,
-   "parent": "ct-casiers"
+   "parent": "ct-casiers",
+   "detail": "#### Ce qu'on cherche\nLe nombre de casiers ouverts après 1000 passages.\n\n#### Les notions en jeu\n- Le casier $n$ est basculé au passage $d$ si et seulement si $d$ divise $n$ : il est basculé $\\tau(n)$ fois.\n- **Nombre de diviseurs impair** ⟺ $n$ carré parfait (les diviseurs vont par paires $d$, $n/d$, sauf $\\sqrt n$).\n\n#### Les calculs en détail\nCasiers ouverts = carrés parfaits $\\le 1000$ : $1, 4, 9, \\dots, 961 = 31^2$ ; $32^2 = 1024 > 1000$. Il y en a $\\lfloor \\sqrt{1000} \\rfloor = 31$.\n\n#### Vérification\nCasier 36 : diviseurs 1, 2, 3, 4, 6, 9, 12, 18, 36 (9, impair) : ouvert. Casier 12 : 1, 2, 3, 4, 6, 12 (6) : fermé.\n\n#### À retenir\nRéponse : **31**."
   },
   {
    "id": "ct-pieces-balance-quatre-pesees",
@@ -7349,7 +7646,8 @@ window.PREPA_BANQUE = {
    "reponse": "39",
    "valeur": 39.0,
    "tolerance": 0.0,
-   "parent": "ct-pieces-balance"
+   "parent": "ct-pieces-balance",
+   "detail": "#### Ce qu'on cherche\nLe nombre maximal $N$ de pièces pour trouver la fausse et son sens en 4 pesées, sans pièce de référence.\n\n#### Les notions en jeu\n- **Borne d'information** : $k$ pesées ont $3^k$ issues ; il y a $2N$ cas (pièce, sens).\n- **Issues inutilisables** : « équilibre » à chaque pesée ne désigne aucune pièce, donc ne dit rien du sens.\n- **Symétrie** gauche/droite : chaque pièce utilise deux suites d'issues miroirs.\n- **Contrainte de la première pesée** sans pièce de référence (Dyson) : on perd encore une pièce.\n\n#### Le raisonnement pas à pas\n1. Chaque pièce $i$ a une suite d'issues « si elle est lourde » ; si elle est légère, la suite est le miroir (G ↔ D). Il faut $2N \\le 3^k - 1$ (toutes sauf « EEEE ») : $N \\le \\frac{3^k - 1}{2}$.\n2. Sans référence, la première pesée a autant de pièces de chaque côté. Les pièces sur le plateau gauche ont comme premier symbole G ou D ; le nombre de suites commençant par G et non « miroir d'une autre » impose une perte d'une pièce. Borne de Dyson : $N \\le \\frac{3^k - 3}{2}$, atteinte par une construction explicite.\n\n#### Les calculs en détail\n- $k = 3$ : $\\frac{27 - 3}{2} = 12$ (le problème classique).\n- $k = 4$ : $\\frac{81 - 3}{2} = 39$.\n- Avec une pièce de référence : $\\frac{3^k - 1}{2}$, soit 13 et 40.\n\n#### À retenir\nCompte les issues, retire celles qui ne servent pas, et tiens compte des contraintes de la première pesée. Réponse : **39**."
   },
   {
    "id": "ct-billes-plus-lourde-huit",
@@ -7370,7 +7668,8 @@ window.PREPA_BANQUE = {
    "reponse": "2",
    "valeur": 2.0,
    "tolerance": 0.0,
-   "parent": "ct-billes-plus-lourde"
+   "parent": "ct-billes-plus-lourde",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de pesées, au pire, pour 8 billes dont une plus lourde.\n\n#### Les notions en jeu\n- **Trois issues** par pesée (gauche, droite, équilibre) : $k$ pesées distinguent au plus $3^k$ billes.\n- **Découpage en trois groupes** aussi égaux que possible.\n\n#### Le raisonnement pas à pas\n1. Borne : $3^1 = 3 < 8 \\le 9 = 3^2$ : il faut au moins 2 pesées.\n2. Pesée 1 : 3 contre 3, 2 de côté.\n   - Penche à gauche : la lourde est parmi les 3 de gauche. Pesée 2 : 1 contre 1 ; si équilibre, c'est la troisième.\n   - Équilibre : la lourde est parmi les 2 de côté. Pesée 2 : 1 contre 1.\n3. Dans tous les cas, 2 pesées.\n\n#### Pourquoi pas 4 contre 4\nL'équilibre est impossible : la pesée n'a que 2 issues utiles, il reste 4 billes, et il faut encore 2 pesées : 3 au total.\n\n#### À retenir\nRéponse : **2**."
   },
   {
    "id": "ct-billes-plus-lourde-mille",
@@ -7391,7 +7690,8 @@ window.PREPA_BANQUE = {
    "reponse": "7",
    "valeur": 7.0,
    "tolerance": 0.0,
-   "parent": "ct-billes-plus-lourde"
+   "parent": "ct-billes-plus-lourde",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de pesées, au pire, pour 1000 billes dont une plus lourde.\n\n#### Les notions en jeu\n- **Borne d'information** : une pesée a 3 issues ; $k$ pesées distinguent au plus $3^k$ cas.\n- **Stratégie ternaire** : diviser en trois groupes aussi égaux que possible, peser deux d'entre eux.\n\n#### Les calculs en détail\n- $3^6 = 729 < 1000 \\le 2187 = 3^7$ : au moins 7 pesées.\n- Stratégie qui atteint 7 : 1000 → 334, 333, 333 ; le groupe suspect a au plus 334 billes → 112, 111, 111 ; 112 → 38, 37, 37 ; 38 → 13, 13, 12 ; 13 → 5, 4, 4 ; 5 → 2, 2, 1 ; 2 → 1, 1. Sept pesées.\n\n#### À retenir\nRéponse : **7**."
   },
   {
    "id": "ct-piles-pieces-plusieurs",
@@ -7409,7 +7709,8 @@ window.PREPA_BANQUE = {
    "indice": "L'excédent de poids doit déterminer un **ensemble** de piles : il faut que toutes les sommes de sous-ensembles soient différentes.",
    "categorie": "pesees",
    "titre": "Plusieurs piles fausses, une seule pesée",
-   "parent": "ct-piles-pieces-une-pesee"
+   "parent": "ct-piles-pieces-une-pesee",
+   "detail": "#### Ce qu'on cherche\nUne pesée unique qui identifie **tous** les sous-ensembles de piles fausses.\n\n#### Les notions en jeu\n- **Unicité de l'écriture binaire** : tout entier de 0 à 1023 s'écrit de façon unique comme somme de puissances de 2 distinctes.\n- **Comptage** : $2^{10} = 1024$ ensembles possibles ; il faut que les 1024 excédents soient différents.\n\n#### Le raisonnement pas à pas\n1. Prends $2^{i-1}$ pièces de la pile $i$ ($i = 1, \\dots, 10$) : 1, 2, 4, …, 512 pièces, soit $1023$ pièces.\n2. Poids attendu si tout est vrai : $1023 \\times 10 = 10\\,230$ g. Chaque pièce fausse ajoute 1 g.\n3. Excédent $E = \\sum_{i \\text{ fausse}} 2^{i-1}$ : la décomposition binaire de $E$ donne les piles.\n\n#### Exemple\n$E = 37 = 32 + 4 + 1 = 2^5 + 2^2 + 2^0$ : piles 6, 3 et 1.\n\n#### À retenir\nPour séparer des sous-ensembles, il faut des poids dont toutes les sommes partielles diffèrent : les puissances de 2. Réponse : **$2^{i-1}$ pièces de la pile $i$, lecture en binaire**."
   },
   {
    "id": "ct-piles-pieces-poids-inconnu",
@@ -7427,7 +7728,8 @@ window.PREPA_BANQUE = {
    "indice": "Une seule pesée de $1, 2, \\dots, 10$ pièces donne un excédent $k \\times \\delta$ : deux inconnues pour une équation.",
    "categorie": "pesees",
    "titre": "Une pile fausse de poids inconnu",
-   "parent": "ct-piles-pieces-une-pesee"
+   "parent": "ct-piles-pieces-une-pesee",
+   "detail": "#### Ce qu'on cherche\nLe nombre de pesées électroniques pour trouver la pile fausse quand l'écart $\\delta$ est inconnu.\n\n#### Les notions en jeu\n- **Système d'équations** : deux inconnues ($k$ et $\\delta$) demandent deux mesures indépendantes.\n\n#### Le raisonnement pas à pas\n1. Pesée 1 : une pièce de chaque pile. Poids $100 + \\delta$ : on lit $\\delta$.\n2. Pesée 2 : $i$ pièces de la pile $i$. Poids $550 + k\\delta$ : on lit $k = \\frac{\\text{écart}}{\\delta}$.\n\n#### Pourquoi une seule pesée ne suffit pas\nAvec $a_i$ pièces de la pile $i$, l'écart vaut $a_k \\delta$. Comme $\\delta$ peut être n'importe quel réel non nul, les écarts $a_k \\delta$ et $a_j \\delta'$ coïncident dès que $\\delta' = \\delta \\, a_k / a_j$ : deux scénarios indiscernables.\n\n#### Exemple\nÉcart pesée 1 : $-0{,}5$ g ; écart pesée 2 : $-3{,}5$ g ; $k = 7$.\n\n#### À retenir\nRéponse : **deux pesées**."
   },
   {
    "id": "ct-poids-balance-binaire",
@@ -7448,7 +7750,8 @@ window.PREPA_BANQUE = {
    "reponse": "6",
    "valeur": 6.0,
    "tolerance": 0.0,
-   "parent": "ct-poids-balance"
+   "parent": "ct-poids-balance",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de poids, posés sur un seul plateau, pour peser 1 à 63 g.\n\n#### Les notions en jeu\n- **Deux états par poids** (posé / non) : $n$ poids donnent au plus $2^n - 1$ masses non nulles.\n- **Numération binaire**.\n\n#### Les calculs en détail\n$2^5 - 1 = 31 < 63 = 2^6 - 1$ : 6 poids nécessaires, et 1, 2, 4, 8, 16, 32 suffisent (exemple : $45 = 32 + 8 + 4 + 1$).\nAvec les deux plateaux, trois états (gauche, droite, absent) : puissances de 3, $1 + 3 + 9 + 27 = 40$.\n\n#### À retenir\nRéponse : **6 poids : 1, 2, 4, 8, 16, 32**."
   },
   {
    "id": "ct-cordes-quinze",
@@ -7466,7 +7769,8 @@ window.PREPA_BANQUE = {
    "indice": "Le début de la mesure n'est pas forcément au moment où tu allumes la première corde.",
    "categorie": "pesees",
    "titre": "Mesurer 15 minutes avec deux cordes",
-   "parent": "ct-cordes"
+   "parent": "ct-cordes",
+   "detail": "#### Ce qu'on cherche\nMesurer 15 minutes avec deux cordes d'une heure à combustion irrégulière.\n\n#### Les notions en jeu\n- **Allumer par les deux bouts** divise par deux le temps restant, quelle que soit l'irrégularité : les deux flammes se rejoignent quand la somme des temps brûlés atteint le reste.\n- **Choix de l'origine** de la mesure.\n\n#### Le raisonnement pas à pas\n1. $t = 0$ : A par les deux bouts, B par un bout.\n2. $t = 30$ : A est consumée ; B a brûlé 30 minutes, il lui reste 30 minutes. Allume l'autre bout de B : il reste $30/2 = 15$ minutes.\n3. $t = 45$ : B s'éteint. Entre 30 et 45 : 15 minutes.\n\n#### À retenir\nRéponse : **compter de la fin de A à la fin de B**."
   },
   {
    "id": "ct-cordes-une-seule",
@@ -7484,7 +7788,8 @@ window.PREPA_BANQUE = {
    "indice": "Combien d'extrémités peux-tu allumer, et quand ?",
    "categorie": "pesees",
    "titre": "Une seule corde",
-   "parent": "ct-cordes"
+   "parent": "ct-cordes",
+   "detail": "#### Ce qu'on cherche\nLes durées mesurables avec une seule corde irrégulière.\n\n#### Les notions en jeu\n- La seule information fiable : le **temps total** restant de la corde ; sa répartition le long de la corde est inconnue.\n\n#### Le raisonnement pas à pas\n1. Un bout : 60 min. Deux bouts : 30 min.\n2. Allumer le second bout plus tard exige de savoir quand : il faudrait déjà un chronomètre.\n3. Couper la corde : les deux morceaux ont des durées inconnues (leur somme fait 60).\n\n#### À retenir\nRéponse : **60 et 30 minutes seulement**."
   },
   {
    "id": "ct-cordes-trois",
@@ -7502,7 +7807,8 @@ window.PREPA_BANQUE = {
    "indice": "Pour obtenir 7 min 30 s, il faut allumer par les deux bouts une corde à laquelle il reste exactement 15 minutes de combustion par un bout.",
    "categorie": "pesees",
    "titre": "Mesurer 7 min 30 s avec trois cordes",
-   "parent": "ct-cordes"
+   "parent": "ct-cordes",
+   "detail": "#### Ce qu'on cherche\nMesurer 7 min 30 s avec trois cordes.\n\n#### Les notions en jeu\n- **Division du reste par deux** à chaque second allumage : 60 → 30 → 15 → 7,5.\n\n#### Le raisonnement pas à pas\n| instant | événement | reste de B | reste de C |\n|---|---|---|---|\n| 0 | A deux bouts, B et C un bout | 60 | 60 |\n| 30 | A finit ; second bout de B | 30 → 15 | 30 |\n| 45 | B finit ; second bout de C | — | 15 → 7,5 |\n| 52,5 | C finit | — | — |\n\nEntre 45 et 52,5 : 7 min 30 s.\n\n#### À retenir\nRéponse : **de la fin de B à la fin de C**."
   },
   {
    "id": "ct-sabliers-neuf",
@@ -7520,7 +7826,8 @@ window.PREPA_BANQUE = {
    "indice": "Quand un sablier se vide, retourne l'autre pour « rendre » la durée qu'il vient d'écouler.",
    "categorie": "pesees",
    "titre": "Sabliers de 4 et 7 minutes : mesurer 9 minutes",
-   "parent": "ct-sabliers"
+   "parent": "ct-sabliers",
+   "detail": "#### Ce qu'on cherche\nMesurer 9 minutes avec des sabliers de 4 et 7 minutes.\n\n#### Les notions en jeu\n- **Retourner un sablier en cours** inverse le sable déjà écoulé : il mesure alors exactement ce temps écoulé.\n\n#### Le raisonnement pas à pas\n| $t$ | événement | sablier 4 (reste) | sablier 7 (reste) |\n|---|---|---|---|\n| 0 | tout retourner | 4 | 7 |\n| 4 | 4 vide, retourné | 4 | 3 |\n| 7 | 7 vide, retourné | 1 | 7 |\n| 8 | 4 vide ; 7 retourné (1 min écoulée) | — | 1 |\n| 9 | 7 vide | — | 0 |\n\n#### À retenir\nRéponse : **9 minutes à la fin**."
   },
   {
    "id": "ct-sabliers-treize",
@@ -7538,7 +7845,8 @@ window.PREPA_BANQUE = {
    "indice": "Lance les deux ensemble et regarde ce qu'il reste dans le petit quand le grand se vide.",
    "categorie": "pesees",
    "titre": "Sabliers de 5 et 9 minutes : mesurer 13 minutes",
-   "parent": "ct-sabliers"
+   "parent": "ct-sabliers",
+   "detail": "#### Ce qu'on cherche\nMesurer 13 minutes avec des sabliers de 5 et 9 minutes.\n\n#### Le raisonnement pas à pas\n| $t$ | événement | sablier 5 | sablier 9 |\n|---|---|---|---|\n| 0 | tout retourner | 5 | 9 |\n| 5 | 5 vide, retourné | 5 | 4 |\n| 9 | 9 vide ; 5 a coulé 4 min, retourné | 4 | — |\n| 13 | 5 vide | 0 | — |\n\n#### Vérification\n$9 + 4 = 13$ ; et $13 = 2 \\times 9 - 5$ en combinaison linéaire.\n\n#### À retenir\nRéponse : **13 minutes à la fin**."
   },
   {
    "id": "ct-cruches-petite-d-abord",
@@ -7559,7 +7867,8 @@ window.PREPA_BANQUE = {
    "reponse": "8",
    "valeur": 8.0,
    "tolerance": 0.0,
-   "parent": "ct-cruches"
+   "parent": "ct-cruches",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal d'opérations pour obtenir 4 L en commençant par remplir la cruche de 3 L.\n\n#### Les notions en jeu\n- **Graphe d'états** $(a, b)$ et **parcours en largeur** (BFS) : il donne le plus court chemin.\n- Opérations : remplir, vider, transvaser.\n\n#### Les calculs en détail\nÉtats (petite, grande) :\n1. remplir la petite : (3, 0)\n2. verser dans la grande : (0, 3)\n3. remplir la petite : (3, 3)\n4. verser : (1, 5)\n5. vider la grande : (1, 0)\n6. verser : (0, 1)\n7. remplir la petite : (3, 1)\n8. verser : (0, 4)\n\nLe BFS confirme que 8 est minimal avec cette contrainte ; sans contrainte, 6 (remplir la grande d'abord).\n\n#### À retenir\nRéponse : **8**."
   },
   {
    "id": "ct-cruches-pgcd",
@@ -7577,7 +7886,8 @@ window.PREPA_BANQUE = {
    "indice": "Quelle propriété du contenu de chaque cruche est conservée par toutes les opérations ?",
    "categorie": "pesees",
    "titre": "Cruches de 4 et 6 litres",
-   "parent": "ct-cruches"
+   "parent": "ct-cruches",
+   "detail": "#### Ce qu'on cherche\nSi 1, 2, 3 ou 5 L sont atteignables avec des cruches de 4 et 6 L.\n\n#### Les notions en jeu\n- **Invariant** : chaque opération conserve « les deux contenus sont multiples de 2 ». Remplir donne 4 ou 6, vider donne 0, transvaser déplace $\\min(a, 6 - b)$ ou $\\min(b, 4 - a)$, différences de multiples de 2.\n- **Bézout** : on atteint exactement les multiples de $\\mathrm{pgcd}(4, 6) = 2$ jusqu'à 6.\n\n#### Les calculs en détail\n2 L : remplir 6, verser dans 4 → (4, 2). 1, 3, 5 : impossibles (impairs).\n\n#### À retenir\nRéponse : **2 L oui, 1, 3, 5 L jamais**."
   },
   {
    "id": "ct-cruches-partage",
@@ -7598,7 +7908,8 @@ window.PREPA_BANQUE = {
    "reponse": "7",
    "valeur": 7.0,
    "tolerance": 0.0,
-   "parent": "ct-cruches"
+   "parent": "ct-cruches",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de transvasements pour partager 8 L en 4 + 4 avec des cruches de 5 et 3.\n\n#### Les notions en jeu\n- **Conservation** : $a + b + c = 8$.\n- **BFS** sur les états.\n\n#### Les calculs en détail\n| étape | (8, 5, 3) |\n|---|---|\n| 0 | (8, 0, 0) |\n| 1 | (3, 5, 0) |\n| 2 | (3, 2, 3) |\n| 3 | (6, 2, 0) |\n| 4 | (6, 0, 2) |\n| 5 | (1, 5, 2) |\n| 6 | (1, 4, 3) |\n| 7 | (4, 4, 0) |\n\nLe BFS ne trouve aucun chemin plus court.\n\n#### À retenir\nRéponse : **7**."
   },
   {
    "id": "ct-barre-or-chaine",
@@ -7619,7 +7930,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.0,
-   "parent": "ct-barre-or"
+   "parent": "ct-barre-or",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de maillons à ouvrir pour payer 1 maillon par nuit pendant 7 nuits.\n\n#### Les notions en jeu\n- **Monnaie** : avec des morceaux 1, 2, 4 on forme tout total de 1 à 7.\n- **Ouvrir ≠ couper** : ouvrir un maillon intérieur crée trois morceaux (gauche, le maillon, droite).\n\n#### Le raisonnement pas à pas\n1. Ouvre le 3e maillon : morceaux de 2 (maillons 1-2), 1 (le 3e), 4 (maillons 4-7).\n2. Paiements : nuit 1 : 1 ; nuit 2 : donne 2, reprends 1 ; nuit 3 : 1 ; nuit 4 : donne 4, reprends 1 et 2 ; nuit 5 : 1 ; nuit 6 : donne 2, reprends 1 ; nuit 7 : 1.\n\n#### À retenir\nRéponse : **1**."
   },
   {
    "id": "ct-barre-or-quinze",
@@ -7640,7 +7952,8 @@ window.PREPA_BANQUE = {
    "reponse": "3",
    "valeur": 3.0,
    "tolerance": 0.0,
-   "parent": "ct-barre-or"
+   "parent": "ct-barre-or",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de coupes d'une barre de 15 segments pour payer $1/15$ chaque soir pendant 15 jours (avec rendu de monnaie).\n\n#### Les notions en jeu\n- **Comptage** : $c$ coupes donnent $c + 1$ morceaux ; chaque soir l'ouvrier détient un sous-ensemble des morceaux, dont le total doit valoir le jour $j$.\n- Avec $m$ morceaux, il y a $2^m$ sous-ensembles, dont $2^m - 1$ non vides : au plus $2^m - 1$ montants.\n- **Binaire** : 1, 2, 4, 8 forment tous les totaux de 1 à 15.\n\n#### Les calculs en détail\n- 2 coupes → 3 morceaux → au plus 7 montants < 15.\n- 3 coupes → 4 morceaux 1, 2, 4, 8 → tous les montants de 1 à 15 ($13 = 8 + 4 + 1$, etc.).\n\n#### À retenir\nRéponse : **3 coupes**."
   },
   {
    "id": "ct-vin-empoisonne-deux-vagues",
@@ -7661,7 +7974,8 @@ window.PREPA_BANQUE = {
    "reponse": "7",
    "valeur": 7.0,
    "tolerance": 0.0,
-   "parent": "ct-vin-empoisonne"
+   "parent": "ct-vin-empoisonne",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de rats avec 48 h (deux vagues).\n\n#### Les notions en jeu\n- **Codage en base 3** : chaque rat a 3 issues (mort J1, mort J2, vivant).\n- **Cohérence** : un rat mort le jour 1 ne peut plus boire le jour 2 ; son chiffre (1) le prévoit.\n\n#### Le raisonnement pas à pas\n1. Numérote les bouteilles 0 à 999 en base 3 sur 7 chiffres.\n2. Jour 1 : le rat $i$ boit toutes les bouteilles dont le chiffre $i$ vaut 1.\n3. Jour 2 : chaque rat **encore vivant** boit les bouteilles dont son chiffre vaut 2.\n4. Lecture : mort J1 → chiffre 1 ; mort J2 → 2 ; vivant → 0.\n\n#### Les calculs en détail\n$3^6 = 729 < 1000 \\le 2187 = 3^7$ : **7 rats** (contre 10 avec une vague : $2^{10} = 1024$).\n\n#### À retenir\n$v$ vagues donnent $(v+1)$ issues par rat. Réponse : **7**."
   },
   {
    "id": "ct-vin-empoisonne-deux-bouteilles",
@@ -7682,7 +7996,8 @@ window.PREPA_BANQUE = {
    "reponse": "19",
    "valeur": 19.0,
    "tolerance": 0.0,
-   "parent": "ct-vin-empoisonne"
+   "parent": "ct-vin-empoisonne",
+   "detail": "#### Ce qu'on cherche\nUne borne inférieure sur le nombre de rats pour trouver 2 bouteilles empoisonnées parmi 1000.\n\n#### Les notions en jeu\n- **Borne d'information** : $r$ rats, deux issues chacun, $2^r$ issues ; il faut au moins autant d'issues que de cas.\n\n#### Les calculs en détail\n$\\binom{1000}{2} = \\frac{1000 \\times 999}{2} = 499\\,500$. $2^{18} = 262\\,144 < 499\\,500 \\le 524\\,288 = 2^{19}$ : **au moins 19 rats**.\n\n#### À retenir\nLa borne n'est pas forcément atteinte (un rat mort ne dit pas laquelle des deux bouteilles l'a tué). Réponse : **19**."
   },
   {
    "id": "ct-chevaux-plus-rapide",
@@ -7703,7 +8018,8 @@ window.PREPA_BANQUE = {
    "reponse": "6",
    "valeur": 6.0,
    "tolerance": 0.0,
-   "parent": "ct-chevaux"
+   "parent": "ct-chevaux",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de courses (5 chevaux) pour trouver le plus rapide parmi 25.\n\n#### Les notions en jeu\n- **Borne par éliminations** : chaque cheval sauf le gagnant doit perdre au moins une fois contre un cheval plus rapide.\n\n#### Le raisonnement pas à pas\n1. 5 courses couvrent les 25 chevaux, 5 vainqueurs.\n2. Une 6e course entre ces 5 donne le plus rapide.\n3. Borne : avec 5 courses, si chaque cheval court au moins une fois, il faut 25 participations, donc des courses disjointes ; elles laissent 5 invaincus non comparés. Sinon, un cheval n'a jamais couru. Il faut donc au moins 6 courses.\n\n#### À retenir\nRéponse : **6**."
   },
   {
    "id": "ct-chevaux-deux",
@@ -7724,7 +8040,8 @@ window.PREPA_BANQUE = {
    "reponse": "7",
    "valeur": 7.0,
    "tolerance": 0.0,
-   "parent": "ct-chevaux"
+   "parent": "ct-chevaux",
+   "detail": "#### Ce qu'on cherche\nLe nombre de courses pour les deux plus rapides.\n\n#### Le raisonnement pas à pas\n1. 5 courses de groupes (A à E), puis course des vainqueurs : A1 > B1 > C1 > D1 > E1 (on nomme les groupes d'après ce classement).\n2. Candidats à la 2e place : il faut n'avoir qu'un cheval plus rapide connu, qui est A1. B1 (battu seulement par A1) et A2 (battu seulement par A1). Tous les autres ont deux chevaux plus rapides connus.\n3. 7e course A2 contre B1.\n\n#### À retenir\nRéponse : **7**."
   },
   {
    "id": "ct-chevaux-soixante-quatre",
@@ -7745,7 +8062,8 @@ window.PREPA_BANQUE = {
    "reponse": "11",
    "valeur": 11.0,
    "tolerance": 0.0,
-   "parent": "ct-chevaux"
+   "parent": "ct-chevaux",
+   "detail": "#### Ce qu'on cherche\nLe nombre de courses au pire pour les 4 plus rapides parmi 64, avec 8 couloirs, par la méthode classique.\n\n#### Les notions en jeu\n- **Tableau des candidats** : un cheval reste candidat aux places 2 à 4 tant que moins de 4 chevaux plus rapides sont connus (A1 compris).\n\n#### Le raisonnement pas à pas\n1. 8 courses de groupes, puis course des vainqueurs : 9 courses ; groupes renommés A à H selon le classement des vainqueurs.\n2. Un cheval $X_j$ (rang $j$ dans le groupe $X$, $X$ au rang $x$ chez les vainqueurs) a au moins $x + j - 2$ chevaux plus rapides connus, plus lui-même… plus précisément, il est battu par $X_1, \\dots, X_{j-1}$ et par les vainqueurs des groupes devant $X$. Candidat si $(j - 1) + (x - 1) \\le 3$.\n3. Candidats (hors A1) : A2, A3, A4 ; B1, B2, B3 ; C1, C2 ; D1 : 9 chevaux pour 8 couloirs.\n4. 10e course avec 8 d'entre eux ; selon le résultat, le cheval exclu peut encore prétendre à la 4e place : une 11e course départage.\n\n#### À retenir\nRéponse : **11 courses** au pire avec cette méthode."
   },
   {
    "id": "ct-oeufs-trois",
@@ -7766,7 +8084,8 @@ window.PREPA_BANQUE = {
    "reponse": "9",
    "valeur": 9.0,
    "tolerance": 0.0,
-   "parent": "ct-oeufs"
+   "parent": "ct-oeufs",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de lâchers au pire avec 3 œufs et 100 étages.\n\n#### Les notions en jeu\n- **Retournement du problème** : au lieu de « combien de lâchers pour $N$ étages », calculer $f(n, k)$, le nombre maximal d'étages traitables avec $n$ lâchers et $k$ œufs.\n- **Récurrence** : premier lâcher à un étage bien choisi ; s'il casse, il reste $f(n-1, k-1)$ étages en dessous ; sinon $f(n-1, k)$ au-dessus. $f(n, k) = f(n-1, k-1) + 1 + f(n-1, k)$, avec $f(0, k) = f(n, 0) = 0$.\n- **Solution** : $f(n, k) = \\sum_{i=1}^{k} \\binom ni$ (par la formule de Pascal).\n\n#### Les calculs en détail\n- $f(8, 3) = 8 + 28 + 56 = 92 < 100$.\n- $f(9, 3) = 9 + 36 + 84 = 129 \\ge 100$.\nDonc 9 lâchers. Comparaison : 2 œufs, $f(13, 2) = 91$, $f(14, 2) = 105$ : 14.\n\n#### À retenir\nRéponse : **9**."
   },
   {
    "id": "ct-oeufs-quatre",
@@ -7787,7 +8106,8 @@ window.PREPA_BANQUE = {
    "reponse": "385",
    "valeur": 385.0,
    "tolerance": 0.0,
-   "parent": "ct-oeufs"
+   "parent": "ct-oeufs",
+   "detail": "#### Ce qu'on cherche\nLe nombre maximal d'étages traitables à coup sûr avec 4 œufs et 10 lâchers.\n\n#### Les notions en jeu\n- **Retourner la question** : $f(n, k)$ = plus grand nombre d'étages qu'on sait traiter avec $n$ lâchers et $k$ œufs.\n- **Récurrence** : on lâche le premier œuf à l'étage $f(n-1, k-1) + 1$.\n  - S'il casse, il reste $k - 1$ œufs et $n - 1$ lâchers pour les $f(n-1, k-1)$ étages du dessous.\n  - Sinon, il reste $k$ œufs et $n - 1$ lâchers pour les étages du dessus, soit $f(n-1, k)$.\n  - D'où $f(n, k) = f(n-1, k-1) + 1 + f(n-1, k)$, avec $f(0, k) = f(n, 0) = 0$.\n- **Forme fermée** : $f(n, k) = \\sum_{i=1}^{k} \\binom ni$. Elle vérifie la récurrence par la formule de Pascal $\\binom{n}{i} = \\binom{n-1}{i-1} + \\binom{n-1}{i}$.\n\n#### Les calculs en détail\n$\\binom{10}{1} = 10$, $\\binom{10}{2} = 45$, $\\binom{10}{3} = 120$, $\\binom{10}{4} = 210$. Somme : $385$.\n\n#### Vérification\nAvec 2 œufs : $f(14, 2) = 14 + 91 = 105 \\ge 100$, ce qui donne les 14 lâchers du problème classique ✔.\n\n#### À retenir\nRéponse : **385**."
   },
   {
    "id": "ct-oeufs-un",
@@ -7808,7 +8128,8 @@ window.PREPA_BANQUE = {
    "reponse": "100",
    "valeur": 100.0,
    "tolerance": 0.0,
-   "parent": "ct-oeufs"
+   "parent": "ct-oeufs",
+   "detail": "#### Ce qu'on cherche\nLe nombre de lâchers au pire avec un seul œuf et 100 étages.\n\n#### Les notions en jeu\n- **Stratégie sans risque** : avec un seul œuf, une casse met fin à l'expérience. Il faut que chaque casse donne la réponse.\n- **Récurrence** $f(n, 1) = f(n - 1, 1) + 1 = n$.\n\n#### Le raisonnement pas à pas\n1. Supposons qu'on lâche de l'étage $e$ alors que $e - 1$ n'a pas été testé.\n2. Si l'œuf casse, le seuil peut être $e - 1$ ou $e$ : on ne peut plus trancher.\n3. Il faut donc monter étage par étage : 1, 2, 3, … Au pire (seuil 100 ou œuf qui ne casse jamais), 100 lâchers.\n\n#### À retenir\nRéponse : **100**."
   },
   {
    "id": "ct-pont-escorte",
@@ -7829,7 +8150,8 @@ window.PREPA_BANQUE = {
    "reponse": "20",
    "valeur": 20.0,
    "tolerance": 0.0,
-   "parent": "ct-pont"
+   "parent": "ct-pont",
+   "detail": "#### Ce qu'on cherche\nLe temps minimal de traversée pour 1, 5, 6, 7 minutes.\n\n#### Les notions en jeu\n- **Deux stratégies** pour faire passer les deux plus lents $t_3, t_4$ :\n  - escorte par le plus rapide : $t_4 + t_1 + t_3 + t_1$ ;\n  - les deux lents ensemble : $t_2 + t_1 + t_4 + t_2$.\n  Comparaison : $2t_2$ contre $t_1 + t_3$.\n\n#### Les calculs en détail\n- Ensemble : $(1, 5)$ 5, retour 1, $(6, 7)$ 7, retour 5, $(1, 5)$ 5 : $5 + 1 + 7 + 5 + 5 = 23$.\n- Escorte : $(1, 7)$ 7, retour 1, $(1, 6)$ 6, retour 1, $(1, 5)$ 5 : $7 + 1 + 6 + 1 + 5 = 20$.\n$2t_2 = 10 > t_1 + t_3 = 7$ : l'escorte gagne.\n\n#### À retenir\nRéponse : **20**."
   },
   {
    "id": "ct-pasteques-max-min",
@@ -7848,7 +8170,8 @@ window.PREPA_BANQUE = {
    "reponse": "22",
    "valeur": 22.0,
    "tolerance": 0.0,
-   "parent": "ct-pasteques"
+   "parent": "ct-pasteques",
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de comparaisons pour trouver le max et le min de 16 éléments.\n\n#### Les notions en jeu\n- **Tournoi par paires** : chaque comparaison initiale répartit deux éléments entre « candidats max » et « candidats min ».\n- Borne inférieure par argument d'adversaire : $\\lceil 3n/2 \\rceil - 2$.\n\n#### Les calculs en détail\n- 8 comparaisons par paires.\n- Max parmi 8 gagnants : 7. Min parmi 8 perdants : 7.\n- Total $8 + 7 + 7 = 22 = \\frac{3 \\times 16}{2} - 2$. Séparément : $15 + 14 = 29$.\n\n#### À retenir\nRéponse : **22**."
   },
   {
    "id": "ct-nombre-manquant-deux",
@@ -7865,7 +8188,8 @@ window.PREPA_BANQUE = {
    "indice": "La somme donne $a + b$ ; il te faut une deuxième équation.",
    "categorie": "recherche",
    "titre": "Deux nombres manquants",
-   "parent": "ct-nombre-manquant"
+   "parent": "ct-nombre-manquant",
+   "detail": "#### Ce qu'on cherche\nDeux nombres manquants dans $1..n$ en $O(n)$ et $O(1)$ mémoire.\n\n#### Les notions en jeu\n- **Sommes de puissances** : $\\sum k = \\frac{n(n+1)}{2}$, $\\sum k^2 = \\frac{n(n+1)(2n+1)}{6}$.\n- **Équation du second degré** : $a, b$ racines de $x^2 - sx + p$.\n- **Ou exclusif** (XOR) et bit de séparation.\n\n#### Le raisonnement pas à pas\n1. $s = a + b$, $q = a^2 + b^2$ (par différence avec les sommes attendues).\n2. $p = ab = \\frac{s^2 - q}{2}$.\n3. $a, b = \\frac{s \\pm \\sqrt{s^2 - 4p}}{2}$.\n\n#### Exemple\n$n = 6$, liste $\\{1, 3, 4, 6\\}$ : $s = 21 - 14 = 7$, $q = 91 - 62 = 29$, $p = \\frac{49 - 29}{2} = 10$ ; racines de $x^2 - 7x + 10$ : 2 et 5 ✔.\n\n#### Variante XOR\n$x = a \\oplus b$ ; un bit à 1 de $x$ sépare $1..n$ et la liste en deux groupes ; le XOR de chaque groupe donne $a$ et $b$.\n\n#### À retenir\nRéponse : **somme et somme des carrés (ou XOR)**."
   },
   {
    "id": "ct-nombre-manquant-doublon",
@@ -7882,7 +8206,8 @@ window.PREPA_BANQUE = {
    "indice": "Écris deux équations, avec la somme et la somme des carrés.",
    "categorie": "recherche",
    "titre": "Un manquant et un doublon",
-   "parent": "ct-nombre-manquant"
+   "parent": "ct-nombre-manquant",
+   "detail": "#### Ce qu'on cherche\nLe manquant $x$ et le doublon $y$.\n\n#### Les notions en jeu\n- Deux équations : $y - x = \\sum t_i - \\frac{n(n+1)}{2}$, $y^2 - x^2 = \\sum t_i^2 - \\frac{n(n+1)(2n+1)}{6}$.\n- **Identité remarquable** $y^2 - x^2 = (y - x)(y + x)$.\n\n#### Exemple\n$n = 5$, liste $\\{1, 2, 2, 4, 5\\}$ : $\\sum = 14$, $y - x = 14 - 15 = -1$ ; $\\sum t^2 = 50$, $y^2 - x^2 = 50 - 55 = -5$ ; $y + x = 5$. Donc $y = 2$, $x = 3$ ✔.\n\n#### À retenir\nRéponse : **différence de sommes et de sommes des carrés**."
   },
   {
    "id": "ct-riviere-chevre",
@@ -7906,7 +8231,8 @@ window.PREPA_BANQUE = {
    "parent": "ct-riviere",
    "voir": [
     "ct-pont"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal de traversées pour la chèvre, le loup et le chou.\n\n#### Les notions en jeu\n- **Graphe d'états** (qui est sur quelle rive) et **retour d'un passager**.\n\n#### Le raisonnement pas à pas\n1. Chèvre → (rive 2 : C).\n2. Retour seul.\n3. Loup → (rive 2 : C, L).\n4. Retour avec la chèvre (sinon le loup la mange).\n5. Chou → (rive 2 : L, Ch).\n6. Retour seul.\n7. Chèvre → tout le monde est passé.\n\nLa chèvre doit partir en premier (sinon elle mange le chou ou se fait manger) ; un BFS confirme que 7 est minimal.\n\n#### À retenir\nRéponse : **7**."
   },
   {
    "id": "ct-riviere-quatre",
@@ -7924,7 +8250,8 @@ window.PREPA_BANQUE = {
    "indice": "Parcours en largeur sur les états : un état est le nombre de missionnaires et de cannibales sur la rive de départ, et la rive de la barque.",
    "categorie": "recherche",
    "titre": "Quatre missionnaires et quatre cannibales",
-   "parent": "ct-riviere"
+   "parent": "ct-riviere",
+   "detail": "#### Ce qu'on cherche\nSi 4 missionnaires et 4 cannibales peuvent traverser avec une barque de 2.\n\n#### Les notions en jeu\n- **Graphe d'états** $(m, c, \\text{rive de la barque})$ et BFS.\n- Contrainte : sur chaque rive, missionnaires absents ou au moins aussi nombreux que les cannibales.\n\n#### Le raisonnement pas à pas\n1. États possibles : $5 \\times 5 \\times 2 = 50$, beaucoup interdits.\n2. Le BFS depuis $(4, 4, \\text{départ})$ n'atteint jamais $(0, 0, \\text{arrivée})$.\n3. Contrôles : avec 3 et 3, le même BFS trouve 11 traversées ; avec 4 et 4 et une barque de 3, il trouve 9 traversées.\n\n#### À retenir\nRéponse : **impossible avec une barque de deux places**."
   },
   {
    "id": "ct-tri-cinq-borne",
@@ -7941,7 +8268,8 @@ window.PREPA_BANQUE = {
    "indice": "Arbre de décision : chaque feuille est un ordre possible.",
    "categorie": "recherche",
    "titre": "La borne inférieure du tri par comparaisons",
-   "parent": "ct-tri-cinq"
+   "parent": "ct-tri-cinq",
+   "detail": "#### Ce qu'on cherche\nLa borne $\\log_2 n!$ du tri par comparaisons.\n\n#### Les notions en jeu\n- **Arbre de décision binaire** : chaque comparaison est un nœud à deux branches.\n- **Stirling**.\n\n#### Le raisonnement pas à pas\n1. Chaque permutation des entrées doit mener à une feuille distincte (sinon deux entrées seraient réordonnées de la même façon, et l'une serait mal triée).\n2. Un arbre binaire de hauteur $h$ a au plus $2^h$ feuilles : $h \\ge \\log_2 n!$.\n3. $\\log_2 n! \\ge \\log_2 (n/2)^{n/2} = \\frac n2 \\log_2 \\frac n2$ : c'est $\\Omega(n \\log n)$.\n\n#### Exemples\n$n = 5$ : $\\lceil \\log_2 120 \\rceil = 7$ (atteint). $n = 100$ : $\\approx 525$.\n\n#### À retenir\nRéponse : **$h \\ge \\log_2 n! \\sim n \\log_2 n$**."
   },
   {
    "id": "ct-pirates-majorite-stricte",
@@ -7960,7 +8288,8 @@ window.PREPA_BANQUE = {
    "reponse": "97",
    "valeur": 97.0,
    "tolerance": 0.0,
-   "parent": "ct-pirates"
+   "parent": "ct-pirates",
+   "detail": "#### Ce qu'on cherche\nLa part du plus ancien de 5 pirates avec une majorité stricte.\n\n#### Les notions en jeu\n- **Induction à rebours** depuis le plus petit cas.\n- **Achat de voix** : un pirate vote oui s'il reçoit strictement plus que dans le cas suivant (ou s'il serait jeté).\n\n#### Le raisonnement pas à pas\n| pirates | voix nécessaires | partage (pirate 1, …, n) |\n|---|---|---|\n| 1 | 1 | (100) |\n| 2 | 2 | le 2 est jeté (le 1 refuse) |\n| 3 | 2 | (0, 0, 100) : le 2 vote oui pour survivre |\n| 4 | 3 | (1, 1, 0, 98) |\n| 5 | 3 | (2, 0, 1, 0, 97) ou (0, 2, 1, 0, 97) |\n\nAvec 5 pirates : le 3 avait 0 → 1 pièce ; un des pirates 1, 2 avait 1 → 2 pièces. Coût 3 : $100 - 3 = 97$.\n\n#### À retenir\nRéponse : **97**."
   },
   {
    "id": "ct-pirates-omohundro",
@@ -7979,7 +8308,8 @@ window.PREPA_BANQUE = {
    "reponse": "264",
    "valeur": 264.0,
    "tolerance": 0.0,
-   "parent": "ct-pirates"
+   "parent": "ct-pirates",
+   "detail": "#### Ce qu'on cherche\nLe plus grand nombre de pirates dans 201..300 pour lequel le plus ancien survit.\n\n#### Les notions en jeu\n- **Votes gratuits** : les pirates qui seraient jetés si la proposition échoue votent oui.\n- **Récurrence sur les survivants** : si $n_0$ survit et que $n_0 + 1, \\dots, n - 1$ meurent, le proposant $n$ a $1 + 100 + (n - 1 - n_0)$ voix.\n\n#### Les calculs en détail\n- Condition de survie de $n$ : $1 + 100 + (n - 1 - n_0) \\ge n/2$, avec $n_0$ le dernier survivant.\n- Après $n_0 = 200 + 2^j$ : $n$ survit dès que $n - n_0 + 100 \\ge n / 2$, soit $n \\ge 2n_0 - 200 = 200 + 2^{j+1}$.\n- Survivants : 201, 202, 204, 208, 216, 232, 264, 328.\n- Dans 201..300, le plus grand est 264.\n\n#### À retenir\nRéponse : **264**."
   },
   {
    "id": "ct-allumettes-misere",
@@ -7997,7 +8327,8 @@ window.PREPA_BANQUE = {
    "indice": "La position perdante n'est plus 0 mais 1 : laisser une seule allumette à l'adversaire le fait perdre.",
    "categorie": "strategie",
    "titre": "Les allumettes : qui prend la dernière perd",
-   "parent": "ct-allumettes"
+   "parent": "ct-allumettes",
+   "detail": "#### Ce qu'on cherche\nLe bon coup à 21 allumettes, en misère (qui prend la dernière perd), retrait de 1 à 3.\n\n#### Les notions en jeu\n- **Positions P (perdantes pour celui qui joue)** : calcul depuis la fin.\n\n#### Les calculs en détail\n- 1 : P (obligé de prendre la dernière).\n- 2, 3, 4 : N (on laisse 1).\n- 5 : P (tout coup laisse 2, 3 ou 4).\n- Récurrence : P ⟺ $n \\equiv 1 \\pmod 4$.\n- $21 = 4 \\times 5 + 1$ : P. Tu commences en position perdante.\n\n#### À retenir\nRéponse : **aucun coup gagnant contre un adversaire parfait** ; après une erreur, ramène-le à $4k + 1$."
   },
   {
    "id": "ct-allumettes-general",
@@ -8018,7 +8349,8 @@ window.PREPA_BANQUE = {
    "reponse": "5",
    "valeur": 5.0,
    "tolerance": 0.0,
-   "parent": "ct-allumettes"
+   "parent": "ct-allumettes",
+   "detail": "#### Ce qu'on cherche\nLe premier coup gagnant avec 40 allumettes, retrait de 1 à 6.\n\n#### Les notions en jeu\n- **Positions P** : celles où le joueur qui doit jouer perd contre un adversaire parfait.\n- **Complément à $m + 1$**.\n\n#### Le raisonnement pas à pas\n1. 0 : P. 1 à 6 : N (on prend tout). 7 : tout coup laisse 1 à 6 : P.\n2. Les P sont les multiples de 7 : 0, 7, 14, 21, 28, 35.\n3. $40 = 5 \\times 7 + 5$ : retirer 5 laisse 35.\n4. Ensuite, répondre $7 - k$ à chaque coup $k$.\n\n#### À retenir\nRéponse : **5**."
   },
   {
    "id": "ct-course-a-100-pieces",
@@ -8039,7 +8371,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.0,
-   "parent": "ct-course-a-100"
+   "parent": "ct-course-a-100",
+   "detail": "#### Ce qu'on cherche\nCombien de pièces prendre au premier coup (100 pièces, de 1 à 10 par tour, qui prend la dernière gagne).\n\n#### Les notions en jeu\n- **Positions perdantes (P) et gagnantes (N)** : une position est P si tout coup mène à une position N ; elle est N s'il existe un coup vers une position P. On les calcule depuis la fin (induction à rebours).\n- **Stratégie de complément** : si l'on peut prendre de 1 à $m$, laisser un multiple de $m + 1$ ; à chaque coup adverse $k$, répondre $m + 1 - k$.\n\n#### Le raisonnement pas à pas\n1. 0 pièce devant soi : on a perdu (l'autre a pris la dernière) : P.\n2. 1 à 10 : on prend tout : N.\n3. 11 : tout coup laisse 1 à 10, qui sont N pour l'adversaire : P.\n4. Par récurrence, les positions P sont les multiples de 11.\n5. $100 = 11 \\times 9 + 1$ : on prend 1 pour laisser 99.\n\n#### Vérification\nL'adversaire prend $k \\in \\{1, \\dots, 10\\}$, on prend $11 - k \\in \\{1, \\dots, 10\\}$ : coup toujours légal. Après 9 tours complets il reste 0, et c'est nous qui avons pris la dernière.\n\n#### À retenir\nRéponse : **1**."
   },
   {
    "id": "ct-course-a-cinquante",
@@ -8060,7 +8393,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.0,
-   "parent": "ct-course-a-100"
+   "parent": "ct-course-a-100",
+   "detail": "#### Ce qu'on cherche\nLe premier nombre à annoncer pour gagner la course à 50 (ajouts de 1 à 6).\n\n#### Les notions en jeu\n- **Induction à rebours** : on cherche les totaux « clés » qui garantissent la victoire.\n- **Complément à 7** : quel que soit l'ajout $k$ de l'adversaire, on peut ajouter $7 - k$.\n\n#### Le raisonnement pas à pas\n1. Atteindre 50 gagne. Depuis 43, l'adversaire atteint 44 à 49 et on complète à 50 : 43 est une clé.\n2. Même raisonnement : 36, 29, 22, 15, 8, 1 sont des clés (on retire 7 à chaque fois).\n3. Toutes vérifient $t \\equiv 50 \\equiv 1 \\pmod 7$.\n4. On part de 0 : annoncer 1 atteint la première clé.\n\n#### Vérification\nPartie type : 1 ; adversaire +4 → 5 ; nous +3 → 8 ; adversaire +6 → 14 ; nous +1 → 15 ; … ; 43 ; adversaire +$k$ ; nous $7 - k$ → 50.\n\n#### À retenir\nRéponse : **1**."
   },
   {
    "id": "ct-pieces-en-rangee-impair",
@@ -8076,7 +8410,8 @@ window.PREPA_BANQUE = {
    "indice": "Essaie avec trois pièces.",
    "categorie": "strategie",
    "titre": "Pièces en rangée, nombre impair",
-   "parent": "ct-pieces-en-rangee"
+   "parent": "ct-pieces-en-rangee",
+   "detail": "#### Ce qu'on cherche\nSi le premier joueur peut garantir la moitié avec un nombre impair de pièces.\n\n#### Les notions en jeu\n- **Stratégie des parités** (nombre pair) : le premier peut prendre toutes les positions paires ou toutes les impaires. Elle exige que le premier joueur contrôle la parité, ce qui n'est plus vrai si $n$ est impair.\n\n#### Contre-exemple\n(1, 5, 1) : le premier prend un 1 (aux extrémités), le second prend 5 ; total du premier $1 + 1 = 2$, soit $2/7 < 1/2$.\n\n#### À retenir\nRéponse : **non**."
   },
   {
    "id": "ct-table-ronde-chocolat",
@@ -8092,7 +8427,8 @@ window.PREPA_BANQUE = {
    "indice": "Ici, il n'y a pas de case centrale. Quelle symétrie le **second** joueur peut-il utiliser ?",
    "categorie": "strategie",
    "titre": "La stratégie de la copie, ailleurs",
-   "parent": "ct-table-ronde"
+   "parent": "ct-table-ronde",
+   "detail": "#### Ce qu'on cherche\nLe gagnant du jeu de dominos sur l'échiquier.\n\n#### Les notions en jeu\n- **Stratégie de symétrie** (copie) par la symétrie centrale $\\sigma(i, j) = (7 - i, 7 - j)$.\n\n#### Le raisonnement pas à pas\n1. Le second répond au domino $D$ par $\\sigma(D)$.\n2. $\\sigma(D)$ ne chevauche pas $D$ : une case $c$ et $\\sigma(c)$ ne sont jamais voisines (la distance $|7 - 2i| + |7 - 2j|$ est somme de deux impairs, donc au moins 2).\n3. Avant le coup adverse, la position est symétrique ; les cases de $\\sigma(D)$ étaient libres (car celles de $D$ l'étaient). Le second a toujours un coup ; c'est le premier qui se bloque.\n\n#### À retenir\nRéponse : **le second joueur**."
   },
   {
    "id": "ct-chocolat-tournoi",
@@ -8113,7 +8449,8 @@ window.PREPA_BANQUE = {
    "reponse": "63",
    "valeur": 63.0,
    "tolerance": 0.0,
-   "parent": "ct-chocolat"
+   "parent": "ct-chocolat",
+   "detail": "#### Ce qu'on cherche\nLe nombre de matchs pour désigner un vainqueur avec 64 puis 100 joueurs.\n\n#### Les notions en jeu\n- **Invariant de comptage** : chaque match élimine exactement un joueur, ni plus ni moins.\n- **Bijection** matchs ↔ joueurs éliminés.\n\n#### Le raisonnement pas à pas\n1. À la fin, il reste un joueur : $n - 1$ ont été éliminés.\n2. Chaque élimination correspond à un match et réciproquement : $n - 1$ matchs.\n3. Les exemptions ne changent rien : un joueur exempté n'élimine personne et n'est pas éliminé.\n\n#### Vérification\n64 joueurs : $32 + 16 + 8 + 4 + 2 + 1 = 63$ ✔.\n\n#### À retenir\nMême argument que la tablette de chocolat (chaque cassure ajoute un morceau). Réponse : **63 et 99**."
   },
   {
    "id": "ct-p-pistolets-limite",
@@ -8134,7 +8471,8 @@ window.PREPA_BANQUE = {
    "reponse": "exp(-1)",
    "valeur": 0.36787944117144233,
    "tolerance": 0.005,
-   "parent": "ct-p-pistolets"
+   "parent": "ct-p-pistolets",
+   "detail": "#### Ce qu'on cherche\nLa limite de la proportion moyenne de personnes sèches.\n\n#### Les notions en jeu\n- **Indicatrices et linéarité de l'espérance** : nombre de secs $= \\sum_i \\mathbb 1_{i \\text{ sec}}$, proportion moyenne $= P(\\text{une personne donnée est sèche})$.\n- **Indépendance des tirs** et **limite** $(1 - 1/m)^m \\to e^{-1}$.\n\n#### Le raisonnement pas à pas\n1. La personne $i$ est visée par chacun des $n - 1$ autres avec probabilité $\\frac{1}{n-1}$, indépendamment.\n2. $P(i \\text{ sèche}) = \\left(1 - \\frac{1}{n-1}\\right)^{n-1}$.\n3. $\\ln\\left(1 - \\frac1m\\right)^m = m \\ln\\left(1 - \\frac1m\\right) = m\\left(-\\frac1m - \\frac{1}{2m^2} - \\dots\\right) \\to -1$.\n\n#### Les calculs en détail\n$n = 10$ : $(8/9)^9 \\approx 0{,}346$ ; $n = 100$ : $\\approx 0{,}366$ ; limite $e^{-1} \\approx 0{,}368$.\n\n#### À retenir\nRéponse : **$e^{-1} \\approx 0{,}368$**."
   },
   {
    "id": "ct-p-ecart-deux-des-carre",
@@ -8155,7 +8493,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/9",
    "valeur": 0.2222222222222222,
    "tolerance": 0.005,
-   "parent": "ct-p-ecart-deux-des"
+   "parent": "ct-p-ecart-deux-des",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{produit de deux dés carré parfait})$.\n\n#### Les notions en jeu\n- **Univers équiprobable** de 36 couples ordonnés.\n- **Énumération** des produits carrés.\n\n#### Les calculs en détail\n| carré | couples | nombre |\n|---|---|---|\n| 1 | (1,1) | 1 |\n| 4 | (1,4), (4,1), (2,2) | 3 |\n| 9 | (3,3) | 1 |\n| 16 | (4,4) | 1 |\n| 25 | (5,5) | 1 |\n| 36 | (6,6) | 1 |\n\nTotal 8 : $\\frac{8}{36} = \\frac29$.\n\n#### À retenir\nCouples **ordonnés** : (1,4) et (4,1) comptent deux fois. Réponse : **2/9**."
   },
   {
    "id": "ct-p-ecart-deux-des-min",
@@ -8176,7 +8515,8 @@ window.PREPA_BANQUE = {
    "reponse": "91/36",
    "valeur": 2.5277777777777777,
    "tolerance": 0.005,
-   "parent": "ct-p-ecart-deux-des"
+   "parent": "ct-p-ecart-deux-des",
+   "detail": "#### Ce qu'on cherche\n$\\mathbb E[\\min(X, Y)]$ pour deux dés.\n\n#### Les notions en jeu\n- **Formule de la queue** : pour $N$ à valeurs entières positives, $\\mathbb E[N] = \\sum_{k \\ge 1} P(N \\ge k)$.\n- **Indépendance** : $P(\\min \\ge k) = P(X \\ge k) P(Y \\ge k)$.\n\n#### Les calculs en détail\n$P(X \\ge k) = \\frac{7 - k}{6}$, donc $P(\\min \\ge k) = \\frac{(7-k)^2}{36}$.\n$\\mathbb E[\\min] = \\frac{36 + 25 + 16 + 9 + 4 + 1}{36} = \\frac{91}{36} \\approx 2{,}528$.\nContrôle : $\\min + \\max = X + Y$, d'où $\\mathbb E[\\max] = 7 - \\frac{91}{36} = \\frac{161}{36} \\approx 4{,}472$.\n\n#### À retenir\nRéponse : **91/36**."
   },
   {
    "id": "ct-p-total-cent",
@@ -8190,14 +8530,15 @@ window.PREPA_BANQUE = {
    ],
    "type": "numerique",
    "question": "On lance un dé en additionnant les résultats jusqu'à ce que le total atteigne au moins 100. Combien de lancers en moyenne ? Donne d'abord un ordre de grandeur, puis la valeur.",
-   "solution": "Première approximation : $100/3{,}5 \\approx 28{,}6$. Mais au moment de l'arrêt, le total dépasse 99 en moyenne de plus que zéro. Par le théorème du renouvellement, le dépassement moyen tend vers $\\frac{\\mathbb{E}[X^2]}{2\\mathbb{E}[X]} = \\frac{91/6}{7} \\approx 2{,}17$ au-delà de 99, donc le total final moyen vaut environ $101{,}67$, et par l'identité de Wald $\\mathbb{E}[N] = \\mathbb{E}[S_N]/3{,}5 \\approx 29{,}05$.\nLa récurrence exacte $e(t) = 1 + \\frac16 \\sum_{d=1}^{6} e(t + d)$ ($e(t) = 0$ pour $t \\ge 100$) donne **29,048**.",
+   "solution": "Première approximation : $100/3{,}5 \\approx 28{,}6$. Mais au moment de l'arrêt, le total dépasse 99 en moyenne de plus que zéro. Par le théorème du renouvellement, le dépassement moyen au-delà de 99 tend vers $\\frac{\\mathbb{E}[X(X+1)]}{2\\mathbb{E}[X]} = \\frac{112/6}{7} \\approx 2{,}67$ (pas entiers), donc le total final moyen vaut environ $101{,}67$, et par l'identité de Wald $\\mathbb{E}[N] = \\mathbb{E}[S_N]/3{,}5 \\approx 29{,}05$.\nLa récurrence exacte $e(t) = 1 + \\frac16 \\sum_{d=1}^{6} e(t + d)$ ($e(t) = 0$ pour $t \\ge 100$) donne **29,048**.",
    "indice": "Ordre de grandeur : $100 / 3{,}5$. La correction vient du dépassement final : quelle est sa taille moyenne ?",
    "categorie": "probas",
    "titre": "Lancer un dé jusqu'à atteindre 100",
    "reponse": "29.047619",
    "valeur": 29.047619,
    "tolerance": 0.005,
-   "parent": "ct-p-total-sept"
+   "parent": "ct-p-total-sept",
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers pour que le total atteigne 100.\n\n#### Les notions en jeu\n- **Identité de Wald** : $\\mathbb E[S_N] = \\mathbb E[N] \\, \\mathbb E[X]$ pour un temps d'arrêt $N$.\n- **Dépassement (overshoot)** et **théorème du renouvellement** : pour des pas entiers, quand le niveau est loin, la loi de $S_N - 99$ tend vers $P(S_N - 99 = j) = \\frac{P(X \\ge j)}{\\mathbb E[X]}$ ($j = 1, \\dots, 6$), de moyenne $\\frac{\\mathbb E[X(X+1)]}{2\\mathbb E[X]}$.\n- **Récurrence** exacte.\n\n#### Les calculs en détail\n- $\\mathbb E[X] = 3{,}5$, $\\mathbb E[X^2] = \\frac{91}{6}$, $\\mathbb E[X(X+1)] = \\frac{91}{6} + 3{,}5 = \\frac{112}{6}$.\n- Total final moyen $\\approx 99 + \\frac{112/6}{7} = 99 + 2{,}667 = 101{,}67$.\n- Wald : $\\mathbb E[N] \\approx \\frac{101{,}67}{3{,}5} = 29{,}05$.\n- Récurrence exacte : $e(t) = 0$ pour $t \\ge 100$, $e(t) = 1 + \\frac16 \\sum_{d=1}^6 e(t+d)$ ; $e(0) = 29{,}0476$.\n\n#### À retenir\nOrdre de grandeur $n / \\mathbb E[X]$, puis correction de dépassement ($\\approx 2/3$ de lancer ici). Réponse : **≈ 29,05**."
   },
   {
    "id": "ct-p-triangle-aigu-centre",
@@ -8221,7 +8562,8 @@ window.PREPA_BANQUE = {
    "parent": "ct-p-triangle-aigu",
    "voir": [
     "proba-demi-cercle"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\n$P(\\text{le triangle inscrit contient le centre})$.\n\n#### Les notions en jeu\n- **Géométrie** : un triangle inscrit contient le centre ⟺ il est aigu ⟺ chaque arc entre points consécutifs est inférieur à un demi-cercle ⟺ les points ne tiennent pas dans un demi-cercle.\n- **Demi-cercle** : $P(n \\text{ points dans un demi-cercle}) = \\frac{n}{2^{n-1}}$.\n\n#### Les calculs en détail\n$n = 3$ : $\\frac{3}{4}$, donc $P = 1 - \\frac34 = \\frac14$.\n\n#### À retenir\nRéponse : **1/4**."
   },
   {
    "id": "ct-p-triangle-aigu-sphere",
@@ -8242,7 +8584,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/8",
    "valeur": 0.125,
    "tolerance": 0.005,
-   "parent": "ct-p-triangle-aigu"
+   "parent": "ct-p-triangle-aigu",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{le tétraèdre de 4 points uniformes sur la sphère contient le centre})$.\n\n#### Les notions en jeu\n- **Symétrie par antipode** : $P_i$ et $-P_i$ ont la même loi.\n- **Coordonnées barycentriques** : le centre $O$ s'écrit presque sûrement de façon unique $O = \\sum_{i=1}^{4} \\lambda_i P_i$ avec $\\lambda_4 = 1$ (combinaison linéaire, car 4 vecteurs dans $\\mathbb R^3$). Le tétraèdre contient $O$ ⟺ tous les $\\lambda_i$ sont du même signe.\n\n#### Le raisonnement pas à pas\n1. Écris $-P_4 = a_1 P_1 + a_2 P_2 + a_3 P_3$ (unique presque sûrement).\n2. Remplacer $P_i$ par $-P_i$ change le signe de $a_i$.\n3. $O \\in \\text{conv}(\\varepsilon_1 P_1, \\varepsilon_2 P_2, \\varepsilon_3 P_3, P_4)$ ⟺ tous les $\\varepsilon_i a_i > 0$ : exactement un choix de signes sur 8.\n4. Les 8 configurations sont équiprobables : $P = \\frac18$.\n\n#### Vérification par Wendel\n$P(\\text{même hémisphère}) = 2^{1-4} \\sum_{k=0}^{2} \\binom{3}{k} = \\frac{1 + 3 + 3}{8} = \\frac78$ ; complémentaire $\\frac18$ ✔.\n\n#### À retenir\nRéponse : **1/8**."
   },
   {
    "id": "ct-p-rendez-vous-attente",
@@ -8263,7 +8606,8 @@ window.PREPA_BANQUE = {
    "reponse": "11/36",
    "valeur": 0.3055555555555556,
    "tolerance": 0.005,
-   "parent": "ct-p-rendez-vous"
+   "parent": "ct-p-rendez-vous",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{rencontre})$ quand deux amis arrivent au hasard entre 8 h et 9 h et attendent chacun 10 minutes.\n\n#### Les notions en jeu\n- **Probabilité géométrique** : $(X, Y)$ uniforme sur le carré $[0, 1]^2$ (en heures), probabilité = aire.\n- Rencontre ⟺ $|X - Y| \\le t$, avec $t = \\frac16$ h.\n\n#### Les calculs en détail\n- Zone d'échec : $Y - X > t$ (triangle de côté $1 - t$) et $X - Y > t$ (idem).\n- Aire d'échec : $2 \\times \\frac{(1 - t)^2}{2} = (1 - t)^2 = \\frac{25}{36}$.\n- $P = 1 - \\frac{25}{36} = \\frac{11}{36} \\approx 0{,}306$.\n\n#### Vérification\n$t = 0$ : $P = 0$ ✔ ; $t = 1$ : $P = 1$ ✔ ; $t = \\frac14$ (15 min) : $\\frac{7}{16}$.\n\n#### À retenir\nRéponse : **11/36**."
   },
   {
    "id": "ct-p-rendez-vous-asymetrique",
@@ -8284,7 +8628,8 @@ window.PREPA_BANQUE = {
    "reponse": "31/72",
    "valeur": 0.4305555555555556,
    "tolerance": 0.005,
-   "parent": "ct-p-rendez-vous"
+   "parent": "ct-p-rendez-vous",
+   "detail": "#### Ce qu'on cherche\nLa probabilité de rencontre quand Alice attend 10 min et Bob 20 min.\n\n#### Les notions en jeu\n- **Probabilité géométrique** avec deux bandes de largeurs différentes.\n\n#### Les calculs en détail\n- Rencontre si $-\\frac13 \\le B - A \\le \\frac16$.\n- Échec $B - A > \\frac16$ : triangle de côté $1 - \\frac16 = \\frac56$, aire $\\frac{25}{72}$.\n- Échec $A - B > \\frac13$ : triangle de côté $\\frac23$, aire $\\frac12 \\cdot \\frac49 = \\frac{16}{72}$.\n- $P = 1 - \\frac{41}{72} = \\frac{31}{72} \\approx 0{,}431$.\n\n#### À retenir\nRéponse : **31/72**."
   },
   {
    "id": "ct-p-buffon-courte",
@@ -8305,7 +8650,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/pi",
    "valeur": 0.3183098861837907,
    "tolerance": 0.005,
-   "parent": "ct-p-buffon"
+   "parent": "ct-p-buffon",
+   "detail": "#### Ce qu'on cherche\nLa probabilité qu'une aiguille de longueur $\\ell = 1/2$ croise une ligne (lames de largeur 1).\n\n#### Les notions en jeu\n- **Modèle** : distance $y$ du centre à la ligne la plus proche, uniforme sur $[0, d/2]$ ; angle $\\theta$ uniforme sur $[0, \\pi/2]$ ; croisement si $y \\le \\frac\\ell2 \\sin\\theta$.\n- **Intégrale double**.\n\n#### Les calculs en détail\n$$P = \\frac{\\int_0^{\\pi/2} \\frac\\ell2 \\sin\\theta \\, d\\theta}{\\frac d2 \\cdot \\frac\\pi2} = \\frac{\\ell/2}{\\pi d / 4} = \\frac{2\\ell}{\\pi d}.$$\n$\\ell = \\frac12$, $d = 1$ : $\\frac1\\pi \\approx 0{,}318$.\n\n#### À retenir\nRéponse : **$1/\\pi$**."
   },
   {
    "id": "ct-p-bertrand-longueur",
@@ -8325,7 +8671,8 @@ window.PREPA_BANQUE = {
    "reponse": "4/pi",
    "valeur": 1.2732395447351628,
    "tolerance": 0.005,
-   "parent": "ct-p-bertrand-corde"
+   "parent": "ct-p-bertrand-corde",
+   "detail": "#### Ce qu'on cherche\nLa longueur moyenne d'une corde entre deux points uniformes du cercle unité.\n\n#### Les notions en jeu\n- **Angle au centre** $\\theta$ uniforme sur $[0, \\pi]$ (on fixe un point, l'autre a un angle uniforme sur $[0, 2\\pi]$, et $\\theta$ est l'écart ramené à $[0, \\pi]$).\n- **Longueur de corde** $2 \\sin(\\theta/2)$ (triangle isocèle de côtés 1).\n\n#### Les calculs en détail\n$$\\mathbb E = \\frac1\\pi \\int_0^\\pi 2 \\sin\\frac\\theta2 \\, d\\theta = \\frac1\\pi \\left[-4 \\cos\\frac\\theta2\\right]_0^\\pi = \\frac1\\pi (0 + 4) = \\frac4\\pi \\approx 1{,}273.$$\n\n#### À retenir\nRéponse : **$4/\\pi$**."
   },
   {
    "id": "ct-p-de-deux-egaux",
@@ -8346,7 +8693,8 @@ window.PREPA_BANQUE = {
    "reponse": "7",
    "valeur": 7.0,
    "tolerance": 0.0,
-   "parent": "ct-p-de-repetition"
+   "parent": "ct-p-de-repetition",
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers jusqu'à deux lancers consécutifs égaux.\n\n#### Les notions en jeu\n- **Indépendance** : chaque lancer, à partir du deuxième, égale le précédent avec probabilité $\\frac16$, quel que soit le passé.\n- **Loi géométrique** de paramètre $p$ : moyenne $\\frac1p$.\n\n#### Les calculs en détail\n- Le premier lancer ne peut pas conclure : 1 lancer.\n- Ensuite, attente géométrique de paramètre $\\frac16$ : 6 lancers en moyenne.\n- Total : $1 + 6 = 7$.\n\n#### Vérification par équation\n$E$ = attente après le premier lancer : $E = 1 + \\frac56 E$, $E = 6$ ✔.\n\n#### Comparaison\nAttendre une face **déjà sortie** à n'importe quel moment (problème parent) : $\\frac{1223}{324} \\approx 3{,}77$, beaucoup moins.\n\n#### À retenir\nRéponse : **7**."
   },
   {
    "id": "ct-p-cube-oppose-hexagone",
@@ -8367,7 +8715,8 @@ window.PREPA_BANQUE = {
    "reponse": "9",
    "valeur": 9.0,
    "tolerance": 0.0,
-   "parent": "ct-p-cube-oppose"
+   "parent": "ct-p-cube-oppose",
+   "detail": "#### Ce qu'on cherche\nLe temps moyen pour atteindre le sommet opposé d'un hexagone.\n\n#### Les notions en jeu\n- **Réduction par symétrie** : l'état est la distance $k$ au sommet visé (0 à 3).\n- **Équations d'espérance** conditionnées au premier pas.\n\n#### Les calculs en détail\n- $e_0 = 0$, $e_1 = 1 + \\frac12 e_0 + \\frac12 e_2$, $e_2 = 1 + \\frac12 e_1 + \\frac12 e_3$, $e_3 = 1 + e_2$.\n- De $e_3 = 1 + e_2$ : $e_2 = 1 + \\frac12 e_1 + \\frac12 + \\frac12 e_2$, donc $e_2 = 3 + e_1$.\n- $e_1 = 1 + \\frac12(3 + e_1) \\Rightarrow \\frac12 e_1 = \\frac52 \\Rightarrow e_1 = 5$ ; $e_2 = 8$ ; $e_3 = 9$.\n- Formule de la marche sur un cycle de $n$ sommets : $k(n - k)$ ; $3 \\times 3 = 9$ ✔.\n\n#### À retenir\nRéponse : **9**."
   },
   {
    "id": "ct-p-cube-retour",
@@ -8388,7 +8737,8 @@ window.PREPA_BANQUE = {
    "reponse": "8",
    "valeur": 8.0,
    "tolerance": 0.0,
-   "parent": "ct-p-cube-oppose"
+   "parent": "ct-p-cube-oppose",
+   "detail": "#### Ce qu'on cherche\nLe temps moyen de retour au sommet de départ sur un cube.\n\n#### Les notions en jeu\n- **Loi stationnaire** d'une marche sur un graphe : $\\pi_i \\propto \\deg(i)$ ; graphe 3-régulier → uniforme, $\\pi_i = \\frac18$.\n- **Théorème de Kac** : temps moyen de retour $= 1/\\pi_i$.\n\n#### Vérification par les distances\n- Distances au sommet de départ : 0, 1, 2, 3 ; $h_3 = 1 + h_2$, $h_2 = 1 + \\frac23 h_1 + \\frac13 h_3$, $h_1 = 1 + \\frac23 h_2$ (avec $h_0 = 0$).\n- On obtient $h_1 = 7$, $h_2 = 9$, $h_3 = 10$.\n- Retour : un premier pas vers un voisin, puis $h_1$ : $1 + 7 = 8$ ✔.\n\n#### À retenir\nRéponse : **8**."
   },
   {
    "id": "ct-p-piece-un-tiers",
@@ -8412,7 +8762,8 @@ window.PREPA_BANQUE = {
    "parent": "ct-p-piece-equitable",
    "voir": [
     "algo-rand7"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nSimuler une probabilité $1/3$ avec une pièce équitable, et le nombre moyen de lancers.\n\n#### Les notions en jeu\n- **Échantillonnage par rejet** : tirer dans un ensemble uniforme plus grand et rejeter le surplus.\n- **Loi géométrique** du nombre d'essais.\n\n#### Les calculs en détail\n- Une paire donne 4 issues équiprobables. PP → oui, PF / FP → non, FF → recommencer.\n- Sachant qu'on conclut, $P(\\text{oui}) = \\frac{1/4}{3/4} = \\frac13$.\n- Nombre de paires : géométrique de paramètre $\\frac34$, moyenne $\\frac43$ ; lancers $2 \\times \\frac43 = \\frac83 \\approx 2{,}67$.\n\n#### À retenir\nRéponse : **$8/3$ lancers en moyenne**."
   },
   {
    "id": "ct-p-chaussettes-pair",
@@ -8433,7 +8784,8 @@ window.PREPA_BANQUE = {
    "reponse": "21",
    "valeur": 21.0,
    "tolerance": 0.0,
-   "parent": "ct-p-chaussettes"
+   "parent": "ct-p-chaussettes",
+   "detail": "#### Ce qu'on cherche\nLe plus petit tiroir où $P(\\text{deux rouges}) = \\frac12$ avec un nombre pair de noires.\n\n#### Les notions en jeu\n- **Tirage sans remise** : $P = \\frac{r(r-1)}{n(n-1)}$.\n- **Équation de Pell** : $2r(r-1) = n(n-1)$ ⟺ $(2n-1)^2 - 2(2r-1)^2 = -1$.\n\n#### Les calculs en détail\n- Développement : $8r^2 - 8r = 4n^2 - 4n$ ⟺ $(2n-1)^2 - 2(2r-1)^2 = 1 - 2 = -1$.\n- Solutions de $x^2 - 2y^2 = -1$ : $(1, 1), (7, 5), (41, 29), (239, 169)$ → $(n, r) = (1, 1), (4, 3), (21, 15), (120, 85)$.\n- Noires $n - r$ : 1 (impair), **6** (pair), 35.\n- Contrôle : $\\frac{15 \\times 14}{21 \\times 20} = \\frac{210}{420} = \\frac12$ ✔.\n\n#### À retenir\nRéponse : **21**."
   },
   {
    "id": "ct-p-chaussettes-tiroirs",
@@ -8454,7 +8806,8 @@ window.PREPA_BANQUE = {
    "reponse": "12",
    "valeur": 12.0,
    "tolerance": 0.0,
-   "parent": "ct-p-chaussettes"
+   "parent": "ct-p-chaussettes",
+   "detail": "#### Ce qu'on cherche\nLe nombre de chaussettes à tirer pour être sûr d'avoir deux rouges, puis une paire.\n\n#### Les notions en jeu\n- **Pire cas** (adversaire) et **principe des tiroirs**.\n\n#### Les calculs en détail\n- Deux rouges : pire tirage 10 noires d'abord, puis 2 rouges : $12$. Avec 11, on peut avoir 10 noires + 1 rouge.\n- Une paire : 3 chaussettes, 2 couleurs, deux de même couleur ; avec 2, on peut avoir une de chaque.\n\n#### À retenir\nRéponse : **12 (et 3 pour une paire)**."
   },
   {
    "id": "ct-p-cinquante-piles",
@@ -8475,7 +8828,8 @@ window.PREPA_BANQUE = {
    "reponse": "comb(100,50)/2^100",
    "valeur": 0.07958923738717877,
    "tolerance": 0.005,
-   "parent": "ct-p-pari-60-piles"
+   "parent": "ct-p-pari-60-piles",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{exactement 50 piles sur 100})$.\n\n#### Les notions en jeu\n- **Loi binomiale** $\\binom{100}{50} 2^{-100}$.\n- **Stirling** : $\\binom{2n}{n} \\approx \\frac{4^n}{\\sqrt{\\pi n}}$.\n- **Approximation normale** : $\\mathcal N(50, 25)$, densité en 50 : $\\frac{1}{\\sqrt{2\\pi} \\cdot 5}$.\n\n#### Les calculs en détail\n- Stirling : $\\frac{1}{\\sqrt{50\\pi}} = \\frac{1}{\\sqrt{157{,}1}} \\approx \\frac{1}{12{,}53} \\approx 0{,}0798$.\n- Normale : $\\frac{1}{5 \\times 2{,}5066} \\approx 0{,}0798$.\n- Exact : $0{,}07959$.\n\n#### À retenir\nRéponse : **≈ 0,08**."
   },
   {
    "id": "ct-p-roulette-hasard",
@@ -8496,7 +8850,8 @@ window.PREPA_BANQUE = {
    "reponse": "3/5",
    "valeur": 0.6,
    "tolerance": 0.005,
-   "parent": "ct-p-roulette-russe"
+   "parent": "ct-p-roulette-russe",
+   "detail": "#### Ce qu'on cherche\nLa survie sans retourner le barillet quand les balles sont dans deux chambres au hasard.\n\n#### Les notions en jeu\n- **Probabilité conditionnelle** $P(B \\mid A) = P(A \\cap B)/P(A)$.\n\n#### Les calculs en détail\n- $A$ = chambre courante vide : $\\frac46 = \\frac23$.\n- $A \\cap B$ = courante et suivante vides : les 2 balles sont dans les 4 autres chambres : $\\binom42 / \\binom62 = \\frac{6}{15} = \\frac25$.\n- $P(B \\mid A) = \\frac{2/5}{2/3} = \\frac35 = 0{,}6$.\n- En retournant : $\\frac46 = \\frac23 \\approx 0{,}667 > 0{,}6$.\n\n#### À retenir\nRéponse : **3/5 ; il faut tourner**."
   },
   {
    "id": "ct-p-morceau-plus-court",
@@ -8520,7 +8875,8 @@ window.PREPA_BANQUE = {
    "parent": "ct-p-morceau-milieu",
    "voir": [
     "proba-baton-plus-long"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLa longueur moyenne du plus court des trois morceaux.\n\n#### Les notions en jeu\n- **Espacements uniformes** : les trois longueurs $(L_1, L_2, L_3)$ sont uniformes sur le simplexe $\\{l_i \\ge 0, \\sum l_i = 1\\}$.\n- **Formule de la queue** : $\\mathbb E[M] = \\int_0^\\infty P(M > x)\\,dx$.\n\n#### Les calculs en détail\n1. $P(\\min > x)$ : on impose $l_i > x$ ; en posant $l_i = x + m_i$, $(m_i)$ décrit un simplexe de côté $1 - 3x$, d'aire relative $(1 - 3x)^2$.\n2. $\\mathbb E[\\min] = \\int_0^{1/3} (1 - 3x)^2 dx = \\left[-\\frac{(1-3x)^3}{9}\\right]_0^{1/3} = \\frac19$.\n3. Formule générale pour $k$ morceaux : le $j$-ième plus petit a pour moyenne $\\frac1k \\sum_{i=k-j+1}^{k} \\frac1i$. Ici, $k = 3$ : plus court $\\frac13 \\cdot \\frac13 = \\frac19$, moyen $\\frac13(\\frac13 + \\frac12) = \\frac{5}{18}$, plus long $\\frac13(\\frac13 + \\frac12 + 1) = \\frac{11}{18}$. Somme $= 1$ ✔.\n\n#### À retenir\nRéponse : **1/9**."
   },
   {
    "id": "ct-p-baton-hasard",
@@ -8539,7 +8895,8 @@ window.PREPA_BANQUE = {
    "reponse": "ln(2)-1/2",
    "valeur": 0.1931471805599453,
    "tolerance": 0.005,
-   "parent": "ct-p-baton-casse-deux-fois"
+   "parent": "ct-p-baton-casse-deux-fois",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{triangle})$ quand on casse au hasard l'un des deux morceaux.\n\n#### Les notions en jeu\n- **Probabilités totales** selon le morceau choisi.\n- **Inégalité triangulaire** : chaque morceau doit être $< 1/2$.\n\n#### Les calculs en détail\n- Casser le plus court : le plus long ($> 1/2$) reste entier, échec.\n- Casser le plus long : c'est le problème d'origine. Le plus long a une longueur $x = \\max(U, 1 - U)$, uniforme sur $[\\frac12, 1]$ (densité 2). On le coupe en $a$ et $x - a$ avec $a$ uniforme sur $[0, x]$ ; il faut $a < \\frac12$ et $x - a < \\frac12$, soit $a \\in \\left]x - \\frac12, \\frac12\\right[$, intervalle de longueur $1 - x$ : probabilité $\\frac{1 - x}{x}$. En moyenne : $2\\int_{1/2}^{1} \\frac{1 - x}{x}\\,dx = 2\\left(\\ln 2 - \\frac12\\right) = 2\\ln 2 - 1 \\approx 0{,}386$.\n- Total : $\\frac12(2\\ln 2 - 1) = \\ln 2 - \\frac12 \\approx 0{,}193$.\n\n#### À retenir\nRéponse : **$\\ln 2 - 1/2 \\approx 0{,}193$**."
   },
   {
    "id": "ct-p-trois-longueurs",
@@ -8558,7 +8915,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/2",
    "valeur": 0.5,
    "tolerance": 0.005,
-   "parent": "ct-p-baton-casse-deux-fois"
+   "parent": "ct-p-baton-casse-deux-fois",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{trois uniformes indépendantes forment un triangle})$.\n\n#### Les notions en jeu\n- **Échec** ⟺ une longueur $\\ge$ somme des deux autres ; ces trois événements sont disjoints (presque sûrement).\n- **Volume** dans le cube unité.\n\n#### Les calculs en détail\n$P(X \\ge Y + Z) = \\int_0^1 P(Y + Z \\le x)\\,dx = \\int_0^1 \\frac{x^2}{2}\\,dx = \\frac16$.\n$P(\\text{échec}) = 3 \\times \\frac16 = \\frac12$ ; triangle : $\\frac12$.\n\n#### À retenir\nRéponse : **1/2**."
   },
   {
    "id": "ct-p-tennis-jeu",
@@ -8579,7 +8937,8 @@ window.PREPA_BANQUE = {
    "reponse": "0.6^4*(1+4*0.4+10*0.4^2)+20*0.6^3*0.4^3*9/13",
    "valeur": 0.7357292307692308,
    "tolerance": 0.005,
-   "parent": "ct-p-deuce-tennis"
+   "parent": "ct-p-deuce-tennis",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{gagner un jeu})$ avec $p = 0{,}6$ par point.\n\n#### Les notions en jeu\n- **Comptage de chemins** : gagner 4-$k$ ⟺ gagner le dernier point et $k$ des $3 + k$ précédents perdus : $\\binom{3+k}{k} p^4 q^k$.\n- **Égalité** : chaîne de Markov ; $P(\\text{gagner depuis égalité}) = \\frac{p^2}{p^2 + q^2}$ (gagner deux points d'affilée avant d'en perdre deux, en ignorant les paires partagées).\n\n#### Les calculs en détail\n- 4-0 : $p^4 = 0{,}1296$.\n- 4-1 : $4 p^4 q = 0{,}20736$.\n- 4-2 : $10 p^4 q^2 = 0{,}20736$.\n- Sous-total : $0{,}54432$.\n- 3-3 : $\\binom63 p^3 q^3 = 20 \\times 0{,}216 \\times 0{,}064 = 0{,}27648$ ; $\\frac{0{,}36}{0{,}36 + 0{,}16} = \\frac{9}{13}$ ; contribution $0{,}19141$.\n- Total $\\approx 0{,}7357$.\n\n#### À retenir\nRéponse : **≈ 0,736**."
   },
   {
    "id": "ct-p-paires-rouge-puis-noire",
@@ -8600,7 +8959,8 @@ window.PREPA_BANQUE = {
    "reponse": "13",
    "valeur": 13.0,
    "tolerance": 0.0,
-   "parent": "ct-p-paires-rouge-noire"
+   "parent": "ct-p-paires-rouge-noire",
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de positions où une carte rouge est immédiatement suivie d'une noire.\n\n#### Les notions en jeu\n- **Indicatrices** $I_i = \\mathbb 1_{\\{\\text{carte } i \\text{ rouge, carte } i+1 \\text{ noire}\\}}$, $i = 1, \\dots, 51$.\n- **Linéarité de l'espérance**, valable malgré la dépendance entre les $I_i$.\n\n#### Les calculs en détail\n- $P(I_i = 1) = \\frac{26}{52} \\times \\frac{26}{51}$ (rouge en $i$, puis noire parmi les 51 restantes).\n- $\\mathbb E = 51 \\times \\frac{26}{52} \\times \\frac{26}{51} = \\frac{26 \\times 26}{52} = 13$.\n\n#### Vérification\nPar symétrie, « noire puis rouge » a aussi 13 en moyenne ; changements de couleur : 26 en moyenne, soit $51 \\times \\frac{2 \\times 26 \\times 26}{52 \\times 51} = 26$ ✔.\n\n#### À retenir\nRéponse : **13**."
   },
   {
    "id": "ct-p-series-pieces",
@@ -8621,7 +8981,8 @@ window.PREPA_BANQUE = {
    "reponse": "5.5",
    "valeur": 5.5,
    "tolerance": 0.005,
-   "parent": "ct-p-paires-rouge-noire"
+   "parent": "ct-p-paires-rouge-noire",
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de séries en 10 lancers.\n\n#### Les notions en jeu\n- **Décomposition en indicatrices** : séries $= 1 + \\sum_{i=1}^{9} \\mathbb 1_{\\{L_{i+1} \\ne L_i\\}}$.\n- **Linéarité de l'espérance** (aucune indépendance nécessaire).\n\n#### Les calculs en détail\n$P(L_{i+1} \\ne L_i) = \\frac12$ ; $\\mathbb E = 1 + 9 \\times \\frac12 = 5{,}5$.\nFormule : $1 + \\frac{n - 1}{2}$ ; avec une pièce de biais $p$ : $1 + (n-1) \\cdot 2p(1-p)$.\n\n#### Vérification\n$n = 2$ : PP, FF (1 série), PF, FP (2 séries) : moyenne $1{,}5 = 1 + \\frac12$ ✔.\n\n#### À retenir\nRéponse : **5,5**."
   },
   {
    "id": "ct-p-ivrogne-equitable",
@@ -8639,7 +9000,8 @@ window.PREPA_BANQUE = {
    "indice": "L'équation $x = \\frac12 + \\frac12 x^2$ a une racine double. Pour le temps moyen, compare avec la ruine du joueur contre une banque infinie.",
    "categorie": "probas",
    "titre": "L'ivrogne avec $p = 1/2$",
-   "parent": "ct-p-ivrogne-falaise"
+   "parent": "ct-p-ivrogne-falaise",
+   "detail": "#### Ce qu'on cherche\nSi l'ivrogne tombe presque sûrement avec $p = 1/2$ et le temps moyen.\n\n#### Les notions en jeu\n- **Probabilité d'atteinte** : $x$ = probabilité d'atteindre le bord depuis un pas ; depuis deux pas, c'est $x^2$ (deux étapes indépendantes).\n- **Ruine du joueur** : marche symétrique entre 0 et $N$, durée moyenne depuis $k$ : $k(N - k)$.\n\n#### Les calculs en détail\n1. $x = \\frac12 \\cdot 1 + \\frac12 x^2 \\Rightarrow x^2 - 2x + 1 = 0 \\Rightarrow x = 1$ : chute presque sûre.\n2. Avec une barrière en $N$ : durée moyenne depuis 1 : $1 \\times (N - 1) \\to \\infty$ ; la durée sans barrière la majore : espérance infinie.\n3. Queue : $P(T > n) \\sim \\sqrt{\\frac{2}{\\pi n}}$, de somme divergente.\n\n#### À retenir\nRéponse : **il tombe presque sûrement, mais en un temps moyen infini**."
   },
   {
    "id": "ct-p-serie-trois-piles",
@@ -8660,7 +9022,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/4",
    "valeur": 0.25,
    "tolerance": 0.005,
-   "parent": "ct-p-sans-piles-consecutifs"
+   "parent": "ct-p-sans-piles-consecutifs",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{au moins 3 piles consécutifs en 5 lancers})$.\n\n#### Les notions en jeu\n- **Complémentaire** et **récurrence** sur les suites sans PPP : une telle suite commence par F, PF ou PPF suivi d'une suite valide.\n\n#### Les calculs en détail\n$a_0 = 1$, $a_1 = 2$, $a_2 = 4$, $a_3 = 7$, $a_4 = 7 + 4 + 2 = 13$, $a_5 = 13 + 7 + 4 = 24$.\n$P = \\frac{32 - 24}{32} = \\frac14$.\nVérification directe : les 8 suites avec PPP : PPP** (4), FPPP* (2), *FPPP (2), sans doublon : 8 ✔.\n\n#### À retenir\nRéponse : **1/4**."
   },
   {
    "id": "ct-p-intrus-cafe",
@@ -8681,7 +9044,8 @@ window.PREPA_BANQUE = {
    "reponse": "4/3",
    "valeur": 1.3333333333333333,
    "tolerance": 0.005,
-   "parent": "ct-p-egalite-piles"
+   "parent": "ct-p-egalite-piles",
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de tours pour qu'un intrus soit désigné.\n\n#### Les notions en jeu\n- **Loi géométrique** : si chaque tour réussit avec probabilité $p$, indépendamment, le nombre de tours a pour moyenne $\\frac1p$.\n\n#### Les calculs en détail\n- $2^3 = 8$ issues équiprobables.\n- Échec : PPP ou FFF, soit 2 issues ; succès : $\\frac68 = \\frac34$ (dans chacune des 6 autres, exactement un joueur diffère).\n- Moyenne : $\\frac{1}{3/4} = \\frac43 \\approx 1{,}33$ tours.\n\n#### Démonstration de la moyenne\n$E = 1 + \\frac14 E$ (on joue un tour, puis on recommence avec probabilité $\\frac14$) : $\\frac34 E = 1$, $E = \\frac43$.\n\n#### À retenir\nRéponse : **4/3**."
   },
   {
    "id": "ct-p-craps-huit",
@@ -8700,7 +9064,8 @@ window.PREPA_BANQUE = {
    "reponse": "5/11",
    "valeur": 0.45454545454545453,
    "tolerance": 0.005,
-   "parent": "ct-p-craps"
+   "parent": "ct-p-craps",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{obtenir un total de 8 avant un total de 7})$.\n\n#### Les notions en jeu\n- **Course entre deux événements** répétés : les lancers « neutres » se répètent sans effet, on conditionne sur le premier lancer qui donne 7 ou 8.\n- **Équation** : $P = p_8 + (1 - p_7 - p_8)P$, d'où $P = \\frac{p_8}{p_7 + p_8}$.\n\n#### Les calculs en détail\n- Total 8 : (2,6), (3,5), (4,4), (5,3), (6,2) → $p_8 = \\frac{5}{36}$.\n- Total 7 : (1,6), …, (6,1) → $p_7 = \\frac{6}{36}$.\n- $P = \\frac{5}{5 + 6} = \\frac{5}{11} \\approx 0{,}455$.\n\n#### À retenir\nAu craps, c'est la probabilité de gagner quand le « point » est 8 (ou 6). Réponse : **5/11**."
   },
   {
    "id": "ct-p-distance-centre-carre",
@@ -8721,7 +9086,8 @@ window.PREPA_BANQUE = {
    "reponse": "(4*sqrt(2)-5)/3",
    "valeur": 0.2189514164974602,
    "tolerance": 0.01,
-   "parent": "ct-p-distance-centre"
+   "parent": "ct-p-distance-centre",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{un point du carré est plus près du centre que du bord})$.\n\n#### Les notions en jeu\n- **Symétrie d'ordre 8** du carré.\n- **Parabole** comme lieu équidistant d'un point et d'une droite.\n- **Intégrale** de l'aire entre deux courbes.\n\n#### Les calculs en détail\n1. Huitième $0 \\le x \\le y \\le \\frac12$ : bord le plus proche $y = \\frac12$, distance $\\frac12 - y$.\n2. Condition $x^2 + y^2 < \\left(\\frac12 - y\\right)^2 = \\frac14 - y + y^2$ ⟺ $y < \\frac14 - x^2$.\n3. Intersection avec $y = x$ : $x^2 + x - \\frac14 = 0$, $x_0 = \\frac{-1 + \\sqrt2}{2} \\approx 0{,}2071$.\n4. Aire dans le huitième : $\\int_0^{x_0} \\left(\\frac14 - x^2 - x\\right) dx = \\frac{x_0}{4} - \\frac{x_0^3}{3} - \\frac{x_0^2}{2} \\approx 0{,}02737$.\n5. Multiplier par 8 : $\\approx 0{,}21895 = \\frac{4\\sqrt2 - 5}{3}$.\n\n#### À retenir\nRéponse : **$\\frac{4\\sqrt2 - 5}{3} \\approx 0{,}219$**."
   },
   {
    "id": "ct-p-distance-centre-boule",
@@ -8742,7 +9108,8 @@ window.PREPA_BANQUE = {
    "reponse": "3/4",
    "valeur": 0.75,
    "tolerance": 0.005,
-   "parent": "ct-p-distance-centre"
+   "parent": "ct-p-distance-centre",
+   "detail": "#### Ce qu'on cherche\nLa distance moyenne au centre d'un point uniforme dans la boule unité de $\\mathbb R^3$.\n\n#### Les notions en jeu\n- **Rapport de volumes** : $P(R \\le r) = \\frac{\\frac43 \\pi r^3}{\\frac43 \\pi} = r^3$.\n- **Densité** par dérivation : $f_R(r) = 3r^2$ sur $[0, 1]$.\n\n#### Les calculs en détail\n$\\mathbb E[R] = \\int_0^1 r \\cdot 3r^2 \\, dr = \\frac34$.\nContrôle par la queue : $\\int_0^1 P(R > r)\\,dr = \\int_0^1 (1 - r^3)\\,dr = 1 - \\frac14 = \\frac34$ ✔.\nDimension $d$ : $P(R \\le r) = r^d$, $\\mathbb E[R] = \\frac{d}{d+1}$ (disque : $\\frac23$).\n\n#### À retenir\nEn grande dimension, presque tout le volume est près de la surface. Réponse : **3/4**."
   },
   {
    "id": "ct-p-laplace-general",
@@ -8763,7 +9130,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/3",
    "valeur": 0.6666666666666666,
    "tolerance": 0.005,
-   "parent": "ct-p-succession-laplace"
+   "parent": "ct-p-succession-laplace",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{pile au lancer suivant})$ après 7 piles sur 10 avec un a priori uniforme.\n\n#### Les notions en jeu\n- **Formule de Bayes continue** : densité a posteriori $\\propto p^k (1-p)^{n-k}$ = loi $\\mathrm{Beta}(k+1, n-k+1)$.\n- **Probabilité prédictive** = moyenne a posteriori $\\frac{\\alpha}{\\alpha + \\beta}$.\n\n#### Les calculs en détail\n$\\mathrm{Beta}(8, 4)$ : moyenne $\\frac{8}{12} = \\frac23 \\approx 0{,}667$. Règle de Laplace $\\frac{k+1}{n+2} = \\frac{8}{12}$.\n\n#### À retenir\nRéponse : **2/3**."
   },
   {
    "id": "proba-deux-enfants-aine",
@@ -8787,7 +9155,8 @@ window.PREPA_BANQUE = {
    "parent": "proba-deux-enfants",
    "voir": [
     "ct-p-garcon-mardi"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\n$P(\\text{deux garçons} \\mid \\text{l'aîné est un garçon})$.\n\n#### Les notions en jeu\n- **Univers ordonné** (aîné, cadet) : $\\{GG, GF, FG, FF\\}$, équiprobables.\n- **Probabilité conditionnelle** $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$.\n\n#### Les calculs en détail\n- $B$ = aîné garçon = $\\{GG, GF\\}$, $P(B) = \\frac12$.\n- $A \\cap B = \\{GG\\}$, $\\frac14$.\n- $P = \\frac{1/4}{1/2} = \\frac12$.\n\n#### Comparaison\n« Au moins un garçon » : $B = \\{GG, GF, FG\\}$, $P = \\frac{1/4}{3/4} = \\frac13$. L'information « l'aîné » désigne un enfant précis ; l'autre est indépendant.\n\n#### À retenir\nRéponse : **1/2**."
   },
   {
    "id": "proba-monty-hall-cent",
@@ -8808,7 +9177,8 @@ window.PREPA_BANQUE = {
    "reponse": "99/100",
    "valeur": 0.99,
    "tolerance": 0.005,
-   "parent": "proba-monty-hall"
+   "parent": "proba-monty-hall",
+   "detail": "#### Ce qu'on cherche\nLa probabilité de gagner en changeant, avec 100 portes et 98 ouvertes.\n\n#### Les notions en jeu\n- **Indépendance de l'action du présentateur** vis-à-vis du premier choix : il peut toujours ouvrir 98 portes vides, donc cela n'informe pas sur le premier choix.\n\n#### Les calculs en détail\n$P(\\text{premier choix bon}) = \\frac{1}{100}$ ; sinon la voiture est forcément derrière la porte restante : $P(\\text{gagner en changeant}) = \\frac{99}{100}$.\n\n#### À retenir\nRéponse : **99/100**."
   },
   {
    "id": "proba-monty-hall-hasard",
@@ -8829,7 +9199,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/2",
    "valeur": 0.5,
    "tolerance": 0.005,
-   "parent": "proba-monty-hall"
+   "parent": "proba-monty-hall",
+   "detail": "#### Ce qu'on cherche\nLa probabilité de gagner en changeant quand le présentateur ouvre au hasard et tombe sur une porte vide.\n\n#### Les notions en jeu\n- **Bayes** : l'événement « porte ouverte vide » a une probabilité qui dépend de la position de la voiture.\n\n#### Les calculs en détail\n- $P(\\text{vide} \\mid \\text{voiture en 1}) = 1$ ; $P(\\text{vide} \\mid \\text{voiture en 2 ou 3}) = \\frac12$.\n- $P(\\text{voiture en 1} \\mid \\text{vide}) = \\frac{\\frac13 \\cdot 1}{\\frac13 \\cdot 1 + \\frac23 \\cdot \\frac12} = \\frac{1/3}{2/3} = \\frac12$.\n\n#### À retenir\nRéponse : **1/2**."
   },
   {
    "id": "proba-monty-hall-gauche",
@@ -8850,7 +9221,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/2",
    "valeur": 0.5,
    "tolerance": 0.005,
-   "parent": "proba-monty-hall"
+   "parent": "proba-monty-hall",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{gagner en changeant} \\mid \\text{il ouvre la porte 2})$ avec la règle « porte 2 si le choix est libre ».\n\n#### Les notions en jeu\n- **Bayes** avec la vraisemblance de l'observation.\n\n#### Les calculs en détail\n| voiture | P | P(ouvre 2 \\| voiture) | produit |\n|---|---|---|---|\n| 1 | 1/3 | 1 | 1/3 |\n| 2 | 1/3 | 0 | 0 |\n| 3 | 1/3 | 1 | 1/3 |\n\nNormalisation : $\\frac{1/3}{2/3} = \\frac12$ pour chaque porte restante.\nContrôle : $P(\\text{ouvre 2}) = \\frac23$, $P(\\text{ouvre 3}) = \\frac13$ (et alors changer gagne à coup sûr) ; moyenne $\\frac23 \\cdot \\frac12 + \\frac13 \\cdot 1 = \\frac23$ ✔.\n\n#### À retenir\nRéponse : **1/2**."
   },
   {
    "id": "proba-demi-cercle-quatre",
@@ -8873,7 +9245,8 @@ window.PREPA_BANQUE = {
    "parent": "proba-demi-cercle",
    "voir": [
     "ct-p-triangle-aigu"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\n$P(\\text{4 points uniformes sur un cercle sont dans un même demi-cercle})$.\n\n#### Les notions en jeu\n- **Événements $E_i$** : « en partant du point $i$ dans le sens horaire, les trois autres sont dans le demi-cercle qui suit ».\n- **Disjonction** : si les points sont dans un demi-cercle, il y a exactement un point « de tête » (le premier dans le sens horaire), donc exactement un $E_i$ réalisé (presque sûrement).\n\n#### Les calculs en détail\n- $P(E_i) = \\left(\\frac12\\right)^3 = \\frac18$ (chaque autre point tombe dans le bon demi-cercle avec probabilité $\\frac12$, indépendamment).\n- $P = 4 \\times \\frac18 = \\frac12$.\n- Général : $\\frac{n}{2^{n-1}}$ ; $n = 3$ : $\\frac34$.\n\n#### À retenir\nRéponse : **1/2**."
   },
   {
    "id": "proba-uniformes-decroissance",
@@ -8893,7 +9266,8 @@ window.PREPA_BANQUE = {
    "reponse": "e",
    "valeur": 2.718281828459045,
    "tolerance": 0.005,
-   "parent": "proba-somme-uniformes-depasse-un"
+   "parent": "proba-somme-uniformes-depasse-un",
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de tirages uniformes jusqu'au premier tirage plus petit que le précédent (inclus).\n\n#### Les notions en jeu\n- **Formule de la queue** : $\\mathbb E[N] = \\sum_{n \\ge 0} P(N > n)$ pour $N$ entier positif.\n- **Symétrie** : pour $n$ uniformes i.i.d., les $n!$ ordres relatifs sont équiprobables.\n- **Série de l'exponentielle** : $\\sum_{n \\ge 0} \\frac{1}{n!} = e$.\n\n#### Les calculs en détail\n- $N > n$ ⟺ les $n$ premiers tirages sont croissants : probabilité $\\frac{1}{n!}$ (et 1 pour $n = 0, 1$, cohérent avec $0! = 1! = 1$).\n- $\\mathbb E[N] = 1 + 1 + \\frac12 + \\frac16 + \\frac1{24} + \\dots = e \\approx 2{,}718$.\n\n#### Vérification\n$P(N = 2) = P(N > 1) - P(N > 2) = 1 - \\frac12 = \\frac12$ : le deuxième tirage est plus petit que le premier une fois sur deux ✔.\n\n#### À retenir\nRéponse : **$e$**."
   },
   {
    "id": "proba-anniversaires-99",
@@ -8914,7 +9288,8 @@ window.PREPA_BANQUE = {
    "reponse": "57",
    "valeur": 57.0,
    "tolerance": 0.0,
-   "parent": "proba-anniversaires"
+   "parent": "proba-anniversaires",
+   "detail": "#### Ce qu'on cherche\nLe plus petit $n$ tel que $P(\\text{collision}) > 0{,}99$.\n\n#### Les notions en jeu\n- **Produit exact** $P(\\text{aucune}) = \\prod_{i=0}^{n-1} \\frac{365 - i}{365}$.\n- **Approximation** $\\exp\\left(-\\frac{n(n-1)}{730}\\right)$.\n\n#### Les calculs en détail\n- Approximation : $n(n-1) > 730 \\ln 100 \\approx 3362$, $n \\ge 59$ ($58 \\times 57 = 3306$, $59 \\times 58 = 3422$).\n- Exact : $n = 56$ : $0{,}9883$ ; $n = 57$ : $0{,}9901$.\n\n#### À retenir\nRéponse : **57**."
   },
   {
    "id": "proba-de-relance-payante",
@@ -8934,7 +9309,8 @@ window.PREPA_BANQUE = {
    "reponse": "4",
    "valeur": 4.0,
    "tolerance": 0.0,
-   "parent": "proba-de-avec-relance"
+   "parent": "proba-de-avec-relance",
+   "detail": "#### Ce qu'on cherche\nLa valeur du jeu de dé avec relances à 1 €.\n\n#### Les notions en jeu\n- **Équation de Bellman** : $V = \\mathbb E[\\max(X, V - 1)]$.\n- **Seuil** : garder $x$ si $x \\ge V - 1$.\n\n#### Les calculs en détail\n- Hypothèse « garder 4, 5, 6 » : $V = \\frac{4 + 5 + 6}{6} + \\frac36 (V - 1) = 2{,}5 + \\frac V2 - 0{,}5$ ⟹ $V = 4$.\n- Cohérence : $V - 1 = 3$ ; on relance 1 et 2, indifférent à 3 ✔.\n- Autre hypothèse « garder 5, 6 » : $V = \\frac{11}{6} + \\frac46(V - 1)$ ⟹ $\\frac V3 = \\frac76$, $V = 3{,}5 < 4$.\n\n#### À retenir\nRéponse : **4 €**."
   },
   {
    "id": "proba-bertrand-cartes",
@@ -8955,7 +9331,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/3",
    "valeur": 0.6666666666666666,
    "tolerance": 0.005,
-   "parent": "proba-bertrand-boites"
+   "parent": "proba-bertrand-boites",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{autre face rouge} \\mid \\text{face visible rouge})$ avec les cartes RR, BB, RB.\n\n#### Les notions en jeu\n- **Bayes** : la vraisemblance de « voir rouge » dépend de la carte (RR : 1, RB : $\\frac12$, BB : 0).\n- **Comptage des faces** : les 6 faces sont équiprobables à être celle qu'on voit.\n\n#### Les calculs en détail\n- Par les faces : faces rouges R1, R2 (carte RR) et R3 (carte RB). Sachant qu'on voit du rouge, chacune a probabilité $\\frac13$ ; l'autre face est rouge pour R1 et R2 : $\\frac23$.\n- Par Bayes : $\\frac{\\frac13 \\cdot 1}{\\frac13 \\cdot 1 + \\frac13 \\cdot \\frac12} = \\frac{1}{3/2} = \\frac23$.\n\n#### Piège\n$\\frac12$ en raisonnant sur les **cartes** compatibles, en oubliant que RR montre du rouge deux fois plus souvent que RB.\n\n#### À retenir\nRéponse : **2/3**."
   },
   {
    "id": "proba-piece-truquee-mille",
@@ -8976,7 +9353,8 @@ window.PREPA_BANQUE = {
    "reponse": "1024/2023",
    "valeur": 0.5061789421651013,
    "tolerance": 0.005,
-   "parent": "proba-piece-truquee-bayes"
+   "parent": "proba-piece-truquee-bayes",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{pièce truquée} \\mid 10 \\text{ piles})$ parmi 1000 pièces.\n\n#### Les notions en jeu\n- **Bayes sous forme de cotes** : cote a posteriori = cote a priori × rapport de vraisemblance.\n\n#### Les calculs en détail\nCote a priori $\\frac{1}{999}$ ; vraisemblances $1$ (truquée) et $2^{-10}$ (normale), rapport $1024$. Cote a posteriori $\\frac{1024}{999}$, probabilité $\\frac{1024}{2023} \\approx 0{,}506$.\n\n#### À retenir\nRéponse : **1024/2023 ≈ 0,506**."
   },
   {
    "id": "proba-piece-truquee-deux",
@@ -8997,7 +9375,8 @@ window.PREPA_BANQUE = {
    "reponse": "8/9",
    "valeur": 0.8888888888888888,
    "tolerance": 0.005,
-   "parent": "proba-piece-truquee-bayes"
+   "parent": "proba-piece-truquee-bayes",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{pièce truquée} \\mid 3 \\text{ piles})$, avec une pièce normale et une à deux faces pile.\n\n#### Les notions en jeu\n- **Formule de Bayes** : $P(T \\mid D) = \\frac{P(D \\mid T) P(T)}{P(D \\mid T) P(T) + P(D \\mid N) P(N)}$.\n- **Forme en cotes** : cote a posteriori = cote a priori × rapport de vraisemblance $\\frac{P(D \\mid T)}{P(D \\mid N)}$.\n\n#### Les calculs en détail\n- A priori : $P(T) = P(N) = \\frac12$, cote 1:1.\n- Vraisemblances : $P(3 \\text{ piles} \\mid T) = 1$, $P(3 \\text{ piles} \\mid N) = \\frac18$ ; rapport 8.\n- Cote a posteriori 8:1, donc $P(T \\mid D) = \\frac{8}{8 + 1} = \\frac89 \\approx 0{,}889$.\n- Par la formule directe : $\\frac{1 \\times \\frac12}{1 \\times \\frac12 + \\frac18 \\times \\frac12} = \\frac{1/2}{9/16} = \\frac89$ ✔.\n\n#### Et le lancer suivant ?\n$P(\\text{pile}) = \\frac89 \\times 1 + \\frac19 \\times \\frac12 = \\frac{17}{18}$.\n\n#### À retenir\nRéponse : **8/9**."
   },
   {
    "id": "proba-de-mere-deux-des",
@@ -9018,7 +9397,8 @@ window.PREPA_BANQUE = {
    "reponse": "1-(35/36)^24",
    "valeur": 0.4914038761309034,
    "tolerance": 0.005,
-   "parent": "proba-de-mere-un"
+   "parent": "proba-de-mere-un",
+   "detail": "#### Ce qu'on cherche\n$P(\\text{au moins un double six en 24 lancers de deux dés})$.\n\n#### Les notions en jeu\n- **Complémentaire** : $P(\\text{au moins un}) = 1 - P(\\text{aucun})$.\n- **Indépendance** des lancers : $P(\\text{aucun}) = (1 - p)^n$.\n\n#### Les calculs en détail\n- $p = \\frac{1}{36}$ ; $\\left(\\frac{35}{36}\\right)^{24} = e^{24 \\ln(35/36)} \\approx e^{-0{,}676} \\approx 0{,}5086$.\n- $P \\approx 0{,}4914 < \\frac12$.\n- Seuil : $n \\ge \\frac{\\ln 2}{-\\ln(35/36)} \\approx 24{,}6$, il faut 25 lancers.\n- Premier pari (un six en 4 lancers d'un dé) : $1 - (5/6)^4 \\approx 0{,}5177$.\n\n#### Pourquoi la « règle de proportion » échoue\n$1 - (1 - p)^n \\approx np$ seulement si $np$ est petit ; ici $np = \\frac{24}{36} = 0{,}67$, l'approximation est mauvaise.\n\n#### À retenir\nRéponse : **≈ 0,491**."
   },
   {
    "id": "der-formule-bs",
@@ -10196,7 +10576,8 @@ window.PREPA_BANQUE = {
    "reponse": "0",
    "valeur": 0.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nL'offre $b$ qui maximise ton gain espéré pour une entreprise de valeur $V \\sim \\mathcal U[0, 100]$ pour le vendeur et $1{,}5V$ pour toi, le vendeur acceptant si $b > V$.\n\n#### Les notions en jeu\n- **Espérance conditionnelle** : ce qui compte est $E[1{,}5V \\mid V < b]$, la valeur **sachant que l'offre est acceptée**.\n- **Loi uniforme conditionnée** : sachant $V < b$, $V$ est uniforme sur $[0, b]$, de moyenne $\\frac b2$.\n- **Sélection adverse** : l'acceptation n'arrive que dans les cas défavorables pour toi.\n\n#### Le raisonnement pas à pas\n1. Probabilité d'acceptation : $P(V < b) = \\frac{b}{100}$ (pour $0 \\le b \\le 100$).\n2. Si accepté, ton gain est $1{,}5V - b$, d'espérance $1{,}5 \\times \\frac b2 - b = -0{,}25b$.\n3. Gain espéré total : $G(b) = \\frac{b}{100} \\times (-0{,}25 b)$.\n\n#### Les calculs en détail\n$$G(b) = -\\frac{b^2}{400} \\le 0, \\text{ maximal (nul) en } b = 0.$$\nExemple : $b = 60$ : acceptée 60 % du temps ; valeur moyenne pour toi sachant l'acceptation $1{,}5 \\times 30 = 45 < 60$ ; gain espéré $0{,}6 \\times (-15) = -9$.\n\n#### Le piège\nCalculer $E[1{,}5V] = 75$ sans conditionner et offrir jusqu'à 75 : on oublie que le vendeur n'accepte que si l'entreprise vaut peu pour lui.\n\n#### À retenir\nToujours conditionner sur l'événement « ma transaction est exécutée » : c'est exactement le problème d'un teneur de marché face à des clients mieux informés. Réponse : **offrir 0**."
   },
   {
    "id": "jeu-dichotomie",
@@ -10220,7 +10601,8 @@ window.PREPA_BANQUE = {
    "reponse": "7",
    "valeur": 7.0,
    "tolerance": 0.005,
-   "duree": 60
+   "duree": 60,
+   "detail": "#### Ce qu'on cherche\nLe nombre de propositions au pire pour deviner un entier de 1 à 100 avec les réponses « plus grand / plus petit / trouvé ».\n\n#### Les notions en jeu\n- **Recherche dichotomique** : proposer le milieu de l'intervalle restant.\n- **Arbre binaire de recherche** : avec $k$ propositions, on distingue au plus $1 + 2 + 4 + \\dots + 2^{k-1} = 2^k - 1$ nombres (la proposition elle-même plus deux sous-intervalles).\n\n#### Les calculs en détail\n$2^6 - 1 = 63 < 100 \\le 127 = 2^7 - 1$ : 6 propositions ne suffisent pas, 7 suffisent.\nExemple de déroulé : 50, puis 25 ou 75, puis 12/37/62/88, … chaque proposition divise au moins par 2 le nombre de candidats restants : $100 \\to 50 \\to 25 \\to 12 \\to 6 \\to 3 \\to 1$.\n\n#### À retenir\nRecherche par comparaisons à 3 réponses (dont « trouvé ») : $\\lceil\\log_2(n + 1)\\rceil$. Réponse : **7**."
   },
   {
    "id": "jeu-trois-piles",
@@ -10244,7 +10626,8 @@ window.PREPA_BANQUE = {
    "voir": [
     "proba-pile-pile",
     "proba-deux-six-consecutifs"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers pour obtenir PPP (trois piles consécutifs).\n\n#### Les notions en jeu\n- **États** : nombre de piles consécutifs en cours (0, 1, 2) ; $E_i$ = nombre moyen de lancers restants depuis l'état $i$.\n- **Équations du premier pas** ; formule générale $2^{n+1} - 2$ pour $n$ piles consécutifs.\n\n#### Le raisonnement pas à pas\n- Depuis 0 : un lancer, pile → état 1, face → état 0 : $E_0 = 1 + \\frac12E_1 + \\frac12E_0$.\n- Depuis 1 : $E_1 = 1 + \\frac12E_2 + \\frac12E_0$.\n- Depuis 2 : pile → fini, face → état 0 : $E_2 = 1 + \\frac12E_0$.\n\n#### Les calculs en détail\nDe la première : $E_0 = 2 + E_1$. Remplace $E_2$ : $E_1 = 1 + \\frac12\\left(1 + \\frac12E_0\\right) + \\frac12E_0 = \\frac32 + \\frac34E_0$.\nDonc $E_0 = 2 + \\frac32 + \\frac34E_0$, soit $\\frac14E_0 = \\frac72$ et $E_0 = 14$.\nContrôle : $E_1 = 1{,}5 + 10{,}5 = 12$, $E_2 = 1 + 7 = 8$, et $E_0 = 2 + 12 = 14$. ✔ Formule : $2^4 - 2 = 14$. ✔\n\n#### À retenir\nSérie de $n$ succès consécutifs de probabilité $p$ : $\\frac{1 - p^n}{(1 - p)p^n}$ ; pour $p = \\frac12$, $2^{n+1} - 2$. Réponse : **14**."
   },
   {
    "id": "jeu-marche-aleatoire-sortie",
@@ -10264,7 +10647,8 @@ window.PREPA_BANQUE = {
    "reponse": "100",
    "valeur": 100.0,
    "tolerance": 0.005,
-   "duree": 150
+   "duree": 150,
+   "detail": "#### Ce qu'on cherche\nLe temps moyen de sortie de $]-10, 10[$ pour une marche aléatoire symétrique partant de 0.\n\n#### Les notions en jeu\n- **Martingale** : $S_n^2 - n$ est une martingale (car $E[S_{n+1}^2 \\mid S_n] = S_n^2 + 1$).\n- **Théorème d'arrêt** : pour un temps d'arrêt $T$ intégrable avec accroissements bornés, $E[S_T^2 - T] = E[S_0^2 - 0] = 0$.\n- **Formule générale** : sortie de $]-a, b[$ : $E[T] = ab$.\n\n#### Le raisonnement pas à pas\n1. $E[S_{n+1}^2 \\mid S_n] = \\frac12(S_n + 1)^2 + \\frac12(S_n - 1)^2 = S_n^2 + 1$ : $S_n^2 - n$ est bien une martingale.\n2. À la sortie, $|S_T| = 10$, donc $S_T^2 = 100$.\n3. $E[T] = E[S_T^2] = 100$.\n\n#### Les calculs en détail\nVérification par récurrence : $e_k$ = temps moyen depuis $k$, $e_k = 1 + \\frac12(e_{k-1} + e_{k+1})$, $e_{\\pm 10} = 0$. Solution $e_k = 100 - k^2$ (on vérifie : $1 + \\frac12(200 - (k-1)^2 - (k+1)^2) = 1 + 100 - k^2 - 1 = 100 - k^2$ ✔). $e_0 = 100$.\n\n#### À retenir\nDiffusion : pour s'éloigner de $a$, il faut environ $a^2$ pas (l'écart type croît en $\\sqrt n$). Réponse : **100**."
   },
   {
    "id": "jeu-arret-uniforme",
@@ -10287,7 +10671,8 @@ window.PREPA_BANQUE = {
    "reponse": "1-sqrt(0.02)",
    "valeur": 0.8585786437626906,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa valeur $V$ du jeu où l'on tire des uniformes sur $[0, 1]$ à 0,01 l'unité, et où l'on gagne le dernier tirage.\n\n#### Les notions en jeu\n- **Arrêt optimal stationnaire** : la situation avant chaque tirage est toujours la même, donc la valeur de continuation est constante ($V$) et la stratégie optimale est un **seuil** : s'arrêter si $X \\ge V$.\n- **Équation de Bellman** : $V = -c + E[\\max(X, V)]$.\n- **Espérance de la partie positive** : $E[(X - V)^+] = \\int_V^1 (x - V)\\,dx = \\frac{(1 - V)^2}{2}$.\n\n#### Le raisonnement pas à pas\n1. $E[\\max(X, V)] = V + E[(X - V)^+]$.\n2. Donc $V = -c + V + \\frac{(1 - V)^2}{2}$, soit $\\frac{(1 - V)^2}{2} = c$.\n\n#### Les calculs en détail\n$$(1 - V)^2 = 0{,}02 \\;\\Rightarrow\\; V = 1 - \\sqrt{0{,}02} = 1 - 0{,}1414 \\approx 0{,}859.$$\nNombre moyen de tirages : $\\frac{1}{1 - V} = \\frac{1}{0{,}1414} \\approx 7{,}07$, coût $\\approx 0{,}07$ ; gain moyen à l'arrêt $\\frac{1 + V}{2} \\approx 0{,}929$ ; valeur $0{,}929 - 0{,}071 \\approx 0{,}859$. ✔\n\n#### À retenir\nLe seuil d'arrêt est la valeur du jeu elle-même ; c'est la même logique qu'une option américaine (exercer quand la valeur immédiate dépasse la valeur de continuation). Réponse : **$1 - \\sqrt{0{,}02} \\approx 0{,}859$**."
   },
   {
    "id": "jeu-saint-petersbourg",
@@ -10303,7 +10688,8 @@ window.PREPA_BANQUE = {
    "solution": "L'espérance est infinie : $\\sum (1/2)^{n} \\times 2^{n} = 1 + 1 + 1 + \\dots$ Pourtant personne ne paierait une grosse somme. Explications à donner :\n- **Contrepartie limitée** : la banque ne peut pas payer plus que ce qu'elle possède. Si elle a 1 milliard ($\\approx 2^{30}$), l'espérance tombe à environ 31 €.\n- **Utilité** : avec une utilité logarithmique, l'équivalent certain est faible (Bernoulli, 1738).\n- **Variance et horizon** : on ne joue pas assez de fois pour que la moyenne s'applique ; la médiane du gain est 2 à 4 €.\nRéponse attendue : un prix chiffré et justifié (« une vingtaine d'euros, parce que… »), pas « l'infini ».",
    "en": "St. Petersburg game: a coin is flipped until the first tails; if it happens on flip $n$ you win $2^{n}$. How much would you pay to play?",
    "categorie": "probas",
-   "titre": "Le paradoxe de Saint-Pétersbourg"
+   "titre": "Le paradoxe de Saint-Pétersbourg",
+   "detail": "#### Ce qu'on cherche\nUn prix raisonnable pour un jeu qui paie $2^n$ € si le premier face arrive au lancer $n$.\n\n#### Les notions en jeu\n- **Espérance infinie** : $\\sum_{n \\ge 1}\\left(\\frac12\\right)^n 2^n = \\sum 1 = +\\infty$.\n- **Risque de contrepartie** : gains plafonnés par la richesse du payeur.\n- **Utilité espérée** (Bernoulli) : avec $u = \\ln$, la valeur d'un jeu est l'équivalent certain $e^{E[\\ln G]}$.\n- **Médiane** et dispersion.\n\n#### Les calculs en détail\n- **Plafond** à $2^{30} \\approx 10^9$ € : $E = \\sum_{n=1}^{30} 1 + \\sum_{n > 30}\\left(\\frac12\\right)^n 2^{30} = 30 + 1 = 31$ €.\n- **Utilité logarithmique** (sans richesse initiale) : $E[\\ln G] = \\sum_n \\left(\\frac12\\right)^n n\\ln 2 = 2\\ln 2$, soit un équivalent certain $e^{2\\ln 2} = 4$ €.\n- **Médiane** : gain 2 € avec probabilité $\\frac12$, 4 € avec $\\frac14$ : la médiane est entre 2 et 4 €.\n\n#### À retenir\nUne espérance infinie ne signifie pas une valeur infinie : plafonne les gains, introduis une utilité ou regarde la distribution, puis donne un chiffre justifié. Réponse : **un prix de l'ordre de 5 à 30 €, avec la justification**."
   },
   {
    "id": "jeu-deux-enveloppes",
@@ -10318,7 +10704,8 @@ window.PREPA_BANQUE = {
    "solution": "Le raisonnement suppose que, quelle que soit la somme vue, les deux cas sont équiprobables. C'est impossible pour toutes les sommes à la fois : il n'existe pas de loi a priori uniforme sur tous les montants (elle ne serait pas normalisable). Avec une vraie loi a priori sur la petite somme, la probabilité que l'autre enveloppe soit la plus grosse dépend de la somme vue ; en moyenne sur tout, changer ne rapporte rien (le jeu est symétrique).\nCe qui est évalué : identifier l'hypothèse implicite et la formuler proprement.",
    "en": "Two envelopes, one holds twice the other. You open one: \\$100. \"The other holds 50 or 200 with equal probability, so 125 on average: switch.\" What is wrong?",
    "categorie": "probas",
-   "titre": "Le paradoxe des deux enveloppes"
+   "titre": "Le paradoxe des deux enveloppes",
+   "detail": "#### Ce qu'on cherche\nL'erreur dans le raisonnement « l'autre enveloppe vaut $\\frac12 \\times 50 + \\frac12 \\times 200 = 125 > 100$, donc il faut changer ».\n\n#### Les notions en jeu\n- **Loi a priori** : la petite somme $X$ suit une loi ; on voit $Y = X$ ou $2X$ avec probabilité $\\frac12$.\n- **Bayes** : $P(\\text{vu la petite} \\mid Y = y) = \\frac{f(y)}{f(y) + \\frac12 f(y/2)}$ dépend de $y$ et de la loi $f$ (le $\\frac12$ vient du changement d'échelle de $2X$).\n- **Inexistence d'une loi uniforme sur tous les montants** (elle ne serait pas normalisable).\n\n#### Le raisonnement pas à pas\n1. Le raisonnement suppose que, pour **toute** somme vue, l'autre est la double ou la moitié avec probabilité $\\frac12$. Cela exigerait $f(y) = \\frac12f(y/2)$… pour tout $y$, ce qu'aucune loi de probabilité ne satisfait.\n2. Avec une vraie loi (par exemple $X \\in \\{50, 100\\}$ équiprobables), voir 100 rend « l'autre vaut 200 » moins probable que $\\frac12$, et voir 200 assure qu'on a la grosse.\n3. Sans regarder, le jeu est symétrique : $E[\\text{gain en changeant}] = E[X - X] = 0$ en moyenne sur les deux rôles.\n\n#### Les calculs en détail\nExemple : $X = 50$ ou $100$, prob. $\\frac12$. Si l'on voit 100 : soit $X = 50$ (on a la grosse), soit $X = 100$ (on a la petite), chacun $\\frac12$ ; l'autre vaut 50 ou 200 : moyenne 125, changer est bon. Mais si l'on voit 200, changer donne 100 à coup sûr : perte de 100. En moyenne sur tout, gain nul.\n\n#### À retenir\nUn argument qui conclut « il faut toujours changer » viole la symétrie : cherche l'hypothèse impossible (ici une loi uniforme impropre). Réponse : **l'hypothèse d'équiprobabilité pour toute somme est fausse**."
   },
   {
    "id": "jeu-pari-de-plus-grand",
@@ -10337,7 +10724,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/2",
    "valeur": 0.5,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\n$P(D_1 > D_2)$ quand les égalités sont relancées.\n\n#### Les notions en jeu\n- **Conditionnement par la non-égalité** : relancer jusqu'à ce que $D_1 \\ne D_2$ revient à conditionner sur cet événement.\n- **Symétrie** : $P(D_1 > D_2) = P(D_2 > D_1)$.\n\n#### Les calculs en détail\n$P(D_1 = D_2) = \\frac{6}{36}$, donc $P(D_1 > D_2) = P(D_1 < D_2) = \\frac{30/36}{2} = \\frac{15}{36}$.\nAvec relance : $\\frac{15/36}{30/36} = \\frac12$.\n\n#### À retenir\nLes issues « nulles » relancées disparaissent : normalise sur les issues qui terminent. Réponse : **1/2**."
   },
   {
    "id": "jeu-pari-sequence",
@@ -10355,7 +10743,8 @@ window.PREPA_BANQUE = {
     "Comment le calculer exactement ? (chaîne de Markov sur la longueur de la série en cours, ou récurrence sur le nombre de suites sans série de 5)"
    ],
    "categorie": "probas",
-   "titre": "Une série de 5 piles sur 100 lancers : pari équitable ?"
+   "titre": "Une série de 5 piles sur 100 lancers : pari équitable ?",
+   "detail": "#### Ce qu'on cherche\nSavoir si le pari « la plus longue série de piles en 100 lancers fait au moins 5 » (gain ± 10 €) est favorable pour toi.\n\n#### Les notions en jeu\n- **Plus longue série** : de l'ordre de $\\log_2 n$ ; pour $n = 100$, $\\log_2 100 \\approx 6{,}6$, moins un petit terme correctif : espérance $\\approx 6$.\n- **Calcul exact par récurrence** : $q(n, r)$ = probabilité de ne pas avoir de série de 5 en $n$ lancers restants, avec $r$ piles en cours : $q(n, r) = \\frac12 q(n - 1, r + 1) + \\frac12 q(n - 1, 0)$, $q(\\cdot, 5) = 0$, $q(0, r) = 1$.\n- **Ordre de grandeur rapide** : il y a environ $\\frac{100}{2} = 50$ débuts de série possibles (après un face), chacun suivi de 5 piles avec probabilité $\\frac1{32}$ : environ 1,5 série attendue, $P \\approx 1 - e^{-1{,}5} \\approx 0{,}78$.\n\n#### Les calculs en détail\nLa récurrence donne $P(\\text{série} \\ge 5) \\approx 0{,}81$. Ton espérance : $0{,}19 \\times 10 - 0{,}81 \\times 10 \\approx -6{,}2$ €.\n\n#### À retenir\nLe hasard produit des séries plus longues qu'on ne le croit : une série de gains n'est pas une preuve de talent. Réponse : **refuser (≈ 81 % de chances de perdre)**."
   },
   {
    "id": "jeu-partage-mise",
@@ -10374,7 +10763,8 @@ window.PREPA_BANQUE = {
    "reponse": "7/8",
    "valeur": 0.875,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLa part équitable de A quand la partie en 5 manches gagnantes s'arrête à 4 – 2 pour A.\n\n#### Les notions en jeu\n- **Partage équitable = probabilité de gagner si l'on continuait** (Pascal et Fermat, 1654) : c'est la valeur espérée de la mise pour chaque joueur.\n- **Complémentaire** : B ne gagne que s'il remporte les 3 manches suivantes.\n\n#### Les calculs en détail\n$$P(\\text{B gagne}) = \\left(\\frac12\\right)^3 = \\frac18, \\qquad P(\\text{A gagne}) = \\frac78.$$\nPartage : A reçoit $\\frac78 \\times 100 = 87{,}50$ €, B reçoit 12,50 €.\n\n#### Vérification (méthode de Fermat)\nImagine qu'on joue toujours 3 manches de plus (au plus 3 suffisent) : $2^3 = 8$ issues équiprobables ; B ne gagne que dans BBB : $\\frac18$. ✔\n\n#### À retenir\nValoriser un jeu interrompu = espérance de son issue : c'est l'ancêtre de la valorisation des produits dérivés. Réponse : **7/8 pour A**."
   },
   {
    "id": "mm-kelly",
@@ -10399,6 +10789,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.2,
    "tolerance": 0.005,
    "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa fraction $f$ de la richesse à miser à chaque pari (gain avec probabilité $p = 0{,}6$, cote 1 contre 1) qui maximise la croissance à long terme.\n\n#### Les notions en jeu\n- **Croissance multiplicative** : après $n$ paris dont $k$ gagnés, $W_n = W_0 (1 + f)^k (1 - f)^{n-k}$.\n- **Loi des grands nombres** : $\\frac kn \\to p$, donc $\\frac1n \\ln\\frac{W_n}{W_0} \\to g(f) = p\\ln(1 + f) + q\\ln(1 - f)$ : le **taux de croissance**.\n- **Critère de Kelly** : maximiser l'espérance du logarithme de la richesse.\n\n#### Le raisonnement pas à pas\n1. On maximise $g(f) = 0{,}6\\ln(1 + f) + 0{,}4\\ln(1 - f)$ sur $[0, 1[$.\n2. $g$ est concave (somme de logarithmes de fonctions affines), donc le point où la dérivée s'annule est le maximum.\n\n#### Les calculs en détail\n$$g'(f) = \\frac{p}{1 + f} - \\frac{q}{1 - f} = 0 \\iff p(1 - f) = q(1 + f) \\iff f^* = p - q = 0{,}2.$$\nTaux de croissance : $g(0{,}2) = 0{,}6\\ln 1{,}2 + 0{,}4\\ln 0{,}8 \\approx 0{,}6 \\times 0{,}1823 - 0{,}4 \\times 0{,}2231 \\approx 0{,}0201$ par pari, soit environ +2 % par pari en moyenne géométrique.\nFormule générale (cote $b$ contre 1) : $f^* = \\frac{bp - q}{b}$ = avantage / cote.\n\n#### Vérification\n- Miser tout ($f = 1$) : une seule perte ruine, $g = -\\infty$.\n- $f = 2f^* = 0{,}4$ : $g = 0{,}6\\ln 1{,}4 + 0{,}4\\ln 0{,}6 \\approx 0{,}2019 - 0{,}2043 < 0$ : on s'appauvrit malgré un pari favorable.\n\n#### À retenir\nOn maximise la croissance géométrique, pas l'espérance arithmétique ; en pratique on mise souvent « demi-Kelly » pour réduire la volatilité. Réponse : **20 %**.",
    "essentiel": true
   },
   {
@@ -10440,7 +10831,8 @@ window.PREPA_BANQUE = {
    "reponse": "1",
    "valeur": 1.0,
    "tolerance": 0.005,
-   "duree": 60
+   "duree": 60,
+   "detail": "#### Ce qu'on cherche\nLe prix équitable (l'espérance) d'un paiement $\\max(D - 3, 0)$ où $D$ est un lancer de dé.\n\n#### Les notions en jeu\n- **Espérance d'une fonction d'une variable discrète** : $E[h(D)] = \\sum_d h(d)P(D = d)$.\n- **Option d'achat** (call) de prix d'exercice 3 sur le « sous-jacent » $D$.\n\n#### Les calculs en détail\n| $D$ | 1 | 2 | 3 | 4 | 5 | 6 |\n|---|---|---|---|---|---|---|\n| paiement | 0 | 0 | 0 | 1 | 2 | 3 |\n\n$$E = \\frac{0 + 0 + 0 + 1 + 2 + 3}{6} = 1.$$\n\n#### Vérification\nLe paiement d'un forward $D - 3$ vaut $3{,}5 - 3 = 0{,}5$ ; l'option vaut plus (1) car elle supprime les pertes : c'est la **valeur de l'optionalité**. Le put $\\max(3 - D, 0)$ vaut $\\frac{2 + 1}{6} = 0{,}5$, et call − put $= 1 - 0{,}5 = 0{,}5$ = forward : **parité call-put**. ✔\n\n#### À retenir\nPrix d'une option sans actualisation = espérance du paiement. Réponse : **1**."
   },
   {
    "id": "mm-cartes-rouges-noires",
@@ -10464,7 +10856,8 @@ window.PREPA_BANQUE = {
    "reponse": "2.6245",
    "valeur": 2.6245,
    "tolerance": 0.002,
-   "duree": 480
+   "duree": 480,
+   "detail": "#### Ce qu'on cherche\nLa valeur du jeu (26 rouges à +1 €, 26 noires à −1 €, arrêt possible à tout moment) avec la stratégie optimale.\n\n#### Les notions en jeu\n- **Arrêt optimal et programmation dynamique** : la valeur d'un état est le maximum entre « s'arrêter » (gain futur 0) et « continuer » (espérance du gain immédiat plus de la valeur de l'état suivant).\n- **État** : $(r, n)$ = rouges et noires restantes. Le gain déjà acquis ne change pas les décisions futures, seul compte le gain à venir.\n\n#### Le raisonnement pas à pas\n1. Récurrence : $V(r, n) = \\max\\left(0,\\ \\frac{r}{r + n}\\big(1 + V(r - 1, n)\\big) + \\frac{n}{r + n}\\big(-1 + V(r, n - 1)\\big)\\right)$.\n2. Bords : $V(r, 0) = r$ (il ne reste que des rouges, on les prend toutes) et $V(0, n) = 0$ (il ne reste que des noires, on s'arrête).\n3. On calcule à rebours, des petits paquets vers $(26, 26)$, par exemple dans un tableau 27 × 27.\n\n#### Les calculs en détail (petits cas)\n- $V(1, 1) = \\max\\left(0, \\frac12(1 + 0) + \\frac12(-1 + 1)\\right) = \\frac12$.\n- $V(2, 1) = \\frac23(1 + \\frac12) + \\frac13(-1 + 2) = 1 + \\frac13 = \\frac43$.\n- $V(1, 2) = \\max\\left(0, \\frac13(1 + 0) + \\frac23(-1 + \\frac12)\\right) = \\max(0, 0) = 0$.\n- $V(2, 2) = \\frac23$, $V(3, 3) = \\frac{17}{20} = 0{,}85$, …, $V(26, 26) \\approx 2{,}6245$.\n\n#### Vérification\nSans possibilité d'arrêt, le jeu vaut 0 (autant de rouges que de noires). La valeur positive vient uniquement de l'**option d'arrêt** : on s'arrête quand on mène et que le reste du paquet est défavorable. Elle croît lentement (comme $\\sqrt n$) avec la taille du paquet.\n\n#### À retenir\nJeu avec option d'arrêt : programmation dynamique sur l'état minimal, valeur = max(arrêt, continuation). Réponse : **≈ 2,62 €**."
   },
   {
    "id": "mm-faire-un-marche",
@@ -10632,7 +11025,8 @@ window.PREPA_BANQUE = {
    "solution": "L'espérance est positive ($+1$ million), mais la réponse dépend de ta richesse et de ton aversion au risque : perdre 1 million que tu n'as pas est une ruine. Ce que l'intervieweur veut entendre :\n- l'espérance seule ne suffit pas : c'est l'utilité, ou la croissance du capital (Kelly), qui compte ;\n- une fraction de Kelly : $p - q/b = 0{,}5 - 0{,}5/3 = 1/3$ de ta richesse : ce pari n'a de sens que si 1 million représente au plus un tiers de ce que tu possèdes ;\n- des solutions créatives : vendre une partie du pari à d'autres (syndication), demander à le jouer en plus petit et plusieurs fois.\nPuis donner une réponse nette : « Je refuse à titre personnel ; une entreprise avec 100 millions de capital devrait l'accepter. »",
    "en": "I offer you a bet: fair coin, heads you win €3m, tails you lose €1m. One time only. Do you take it?",
    "categorie": "strategie",
-   "titre": "Un pari favorable mais énorme"
+   "titre": "Un pari favorable mais énorme",
+   "detail": "#### Ce qu'on cherche\nUne réponse argumentée à un pari d'espérance positive mais de très grande taille (+3 M€ / −1 M€ à pile ou face, une seule fois).\n\n#### Les notions en jeu\n- **Espérance** : $\\frac12 \\times 3 - \\frac12 \\times 1 = +1$ M€.\n- **Utilité concave** (aversion au risque) : on maximise $E[u(W)]$, pas $E[W]$ ; avec $u = \\ln$, une perte qui ruine vaut $-\\infty$.\n- **Critère de Kelly** pour une cote $b = 3$ : $f^* = p - \\frac qb = 0{,}5 - \\frac{0{,}5}3 = \\frac13$.\n- **Partage du risque** (syndication) : vendre des parts réduit la variance supportée par chacun.\n\n#### Le raisonnement pas à pas\n1. Calcule l'espérance : positive, donc le pari est « bon » pour un acteur très riche.\n2. Calcule la taille : la mise (1 M€) doit être au plus $f^* = \\frac13$ de la richesse, soit une richesse d'au moins 3 M€ pour un parieur Kelly ; plus prudent (demi-Kelly), 6 M€.\n3. Utilité logarithmique avec une richesse $W$ (en M€) : accepter si $\\frac12\\ln(W + 3) + \\frac12\\ln(W - 1) > \\ln W$, soit $(W + 3)(W - 1) > W^2$, soit $2W > 3$, $W > 1{,}5$ M€.\n4. Propose des alternatives : partager le pari, en jouer une fraction.\n\n#### Les calculs en détail\n- Espérance : $+1$ M€ ; écart-type : 2 M€.\n- Seuil en utilité logarithmique : $W > 1{,}5$ M€ ; seuil de Kelly plein : la mise ne dépasse pas $\\frac W3$, soit $W \\ge 3$ M€.\n\n#### À retenir\nDonne une réponse nette après l'analyse : « à titre personnel je refuse (risque de ruine) ; une institution bien capitalisée accepte, ou je vends une partie du pari ». L'intervieweur évalue la gestion du risque, pas seulement l'espérance."
   },
   {
    "id": "mm-sujet-de-marche",
@@ -10688,7 +11082,8 @@ window.PREPA_BANQUE = {
    "reponse": "(91/6)/3.5",
    "valeur": 4.333333333333333,
    "tolerance": 0.01,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLa valeur de $\\frac{A^2}{3{,}5}$ pour un dé $A$, comparée à $\\frac{AB}{3{,}5}$ pour deux dés indépendants.\n\n#### Les notions en jeu\n- **Indépendance** : $E[AB] = E[A]E[B] = 3{,}5^2$, donc le jeu 1 vaut $3{,}5$.\n- **Formule de König-Huygens** : $E[A^2] = \\operatorname{Var}(A) + E[A]^2$.\n- **Variance d'un dé** : $\\operatorname{Var}(A) = \\frac{6^2 - 1}{12} = \\frac{35}{12}$.\n\n#### Les calculs en détail\n$$E[A^2] = \\frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \\frac{91}{6} \\approx 15{,}17.$$\n$$\\text{Jeu 2} = \\frac{91/6}{3{,}5} = \\frac{91}{21} = \\frac{13}{3} \\approx 4{,}33 \\text{ €}.$$\nContrôle : $E[A^2] = \\frac{35}{12} + 12{,}25 = 2{,}917 + 12{,}25 = 15{,}17$. ✔ Et $3{,}5 + \\frac{35/12}{3{,}5} = 3{,}5 + 0{,}833 = 4{,}33$. ✔\n\n#### Le piège\nUtiliser $E[XY] = E[X]E[Y]$ alors que $X = Y$ : la covariance de $A$ avec lui-même est sa variance, d'où le supplément.\n\n#### À retenir\n$E[X^2] \\ge E[X]^2$ toujours (inégalité de Jensen, convexité) ; c'est la même idée que le gamma d'une option. Réponse : **13/3 ≈ 4,33 €**."
   },
   {
    "id": "ml-biais-variance",
@@ -11236,6 +11631,7 @@ window.PREPA_BANQUE = {
    "voir": [
     "proba-coupons-moitie"
    ],
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers pour voir les six faces d'un dé.\n\n#### Les notions en jeu\n- **Problème du collectionneur** : on découpe l'attente en phases ; pendant la phase où $k$ faces sont déjà vues, une nouvelle face sort avec probabilité $\\frac{6 - k}{6}$.\n- **Loi géométrique** : espérance $\\frac1p$.\n- **Linéarité de l'espérance** sur les phases.\n\n#### Les calculs en détail\n$$E = \\frac66 + \\frac65 + \\frac64 + \\frac63 + \\frac62 + \\frac61 = 6\\left(1 + \\frac12 + \\frac13 + \\frac14 + \\frac15 + \\frac16\\right) = 6 \\times \\frac{49}{20} = 14{,}7.$$\nDétail des phases : 1 ; 1,2 ; 1,5 ; 2 ; 3 ; 6 (la dernière face coûte à elle seule 6 lancers en moyenne).\n\n#### À retenir\nCollectionneur de $n$ objets : $nH_n \\approx n\\ln n$. Réponse : **14,7**.",
    "essentiel": true
   },
   {
@@ -11285,7 +11681,8 @@ window.PREPA_BANQUE = {
    "reponse": "4",
    "valeur": 4.0,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers pour voir « pile puis face » (PF).\n\n#### Les notions en jeu\n- **Phases géométriques** : attendre un P (moyenne 2), puis un F (moyenne 2).\n- **Absence de retour en arrière** : une fois un P obtenu, un nouveau P laisse « dernier lancer = P », la progression n'est pas perdue.\n\n#### Les calculs en détail\n$E = 2 + 2 = 4$. Par les états : $E_0 = 1 + \\frac12E_1 + \\frac12E_0$ et $E_1 = 1 + \\frac12E_1$ (F termine, P reste en état 1) : $E_1 = 2$, $E_0 = 2 + E_1 = 4$. ✔\n\n#### Comparaison\nPP demande 6 lancers : après un P, un F fait tout perdre. L'auto-chevauchement du motif (PP chevauche PP) allonge l'attente.\n\n#### À retenir\nMotif sans chevauchement de longueur 2 : $2^2 = 4$. Réponse : **4**."
   },
   {
    "id": "proba-pfp",
@@ -11309,7 +11706,8 @@ window.PREPA_BANQUE = {
    "reponse": "10",
    "valeur": 10.0,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers pour voir PFP.\n\n#### Les notions en jeu\n- **Automate des préfixes** : états « rien », « P », « PF » ; un échec ne ramène pas forcément au départ.\n- **Méthode des martingales (« abracadabra »)** : $E = \\sum 2^k$ sur les $k$ tels que le préfixe de longueur $k$ égale le suffixe de longueur $k$.\n\n#### Le raisonnement pas à pas\n- Depuis « rien » : P → « P », F → « rien ».\n- Depuis « P » : F → « PF », P → reste « P ».\n- Depuis « PF » : P → terminé, F → « PFF », aucun préfixe utile → « rien ».\n\n#### Les calculs en détail\n$E_0 = 1 + \\frac12E_1 + \\frac12E_0 \\Rightarrow E_0 = 2 + E_1$ ; $E_1 = 1 + \\frac12E_1 + \\frac12E_2 \\Rightarrow E_1 = 2 + E_2$ ; $E_2 = 1 + \\frac12E_0$.\nDonc $E_0 = 4 + E_2 = 5 + \\frac12E_0$, d'où $E_0 = 10$.\nMartingale : PFP a les chevauchements $k = 3$ (le motif entier) et $k = 1$ (P) : $2^3 + 2^1 = 10$. ✔\n\n#### À retenir\nPlus un motif se chevauche lui-même, plus on l'attend longtemps : PFF (pas de chevauchement) : 8 ; PFP : 10 ; PPP : 14. Réponse : **10**."
   },
   {
    "id": "proba-penney-ppf-pff",
@@ -11332,7 +11730,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/3",
    "valeur": 0.6666666666666666,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que PPF apparaisse avant PFF.\n\n#### Les notions en jeu\n- **États et équations du premier pas** pour une course entre motifs.\n- **État absorbant pour un joueur** : depuis « PP », PPF gagne forcément (tout P garde « PP », le premier F conclut PPF, et PFF ne peut pas se former avant).\n\n#### Le raisonnement pas à pas\n1. Les F initiaux n'aident aucun motif : on attend le premier P.\n2. $a$ = probabilité de gain de PPF depuis « P », $b$ depuis « PF ».\n3. Depuis « P » : P → « PP » (gain sûr), F → « PF » : $a = \\frac12 + \\frac12b$.\n4. Depuis « PF » : F → PFF gagne (0), P → « P » : $b = \\frac12a$.\n\n#### Les calculs en détail\n$a = \\frac12 + \\frac14a \\Rightarrow \\frac34a = \\frac12 \\Rightarrow a = \\frac23$.\n\n#### À retenir\nJeu de Penney : un motif peut battre un autre même si son temps d'attente moyen n'est pas plus court ; il faut résoudre la course, pas comparer les attentes. Réponse : **2/3**."
   },
   {
    "id": "proba-premier-a-faire-six",
@@ -11357,6 +11756,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.5454545454545454,
    "tolerance": 0.005,
    "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que A, qui lance en premier, fasse 6 avant B.\n\n#### Les notions en jeu\n- **Équation de point fixe** : après un tour sans 6 (A et B ratent), la situation est identique au départ.\n- **Série géométrique** (méthode équivalente).\n\n#### Les calculs en détail\n$p = \\frac16 + \\frac56 \\cdot \\frac56 \\cdot p \\Rightarrow p\\left(1 - \\frac{25}{36}\\right) = \\frac16 \\Rightarrow p = \\frac{1/6}{11/36} = \\frac{6}{11} \\approx 0{,}545$.\nSérie : $p = \\frac16\\sum_{k \\ge 0}\\left(\\frac{25}{36}\\right)^k = \\frac16 \\times \\frac{36}{11} = \\frac6{11}$. ✔\n\n#### À retenir\nLe premier joueur gagne avec probabilité $\\frac{p}{1 - q^2} = \\frac{1}{1 + q}$, où $p$ est la probabilité de réussir un lancer et $q = 1 - p$ ; ici $\\frac{1}{1 + 5/6} = \\frac6{11}$. Réponse : **6/11**.",
    "essentiel": true
   },
   {
@@ -11385,7 +11785,8 @@ window.PREPA_BANQUE = {
    "duree": 90,
    "voir": [
     "ct-p-garcon-mardi"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\n$P(\\text{deux garçons} \\mid \\text{au moins un garçon})$.\n\n#### Les notions en jeu\n- **Univers ordonné équiprobable** : GG, GF, FG, FF.\n- **Probabilité conditionnelle** : on restreint l'univers à l'événement connu.\n\n#### Les calculs en détail\n« Au moins un garçon » : GG, GF, FG (3 cas). Deux garçons : GG (1 cas). $P = \\frac13$.\n« L'aîné est un garçon » : GG, GF (2 cas) → $\\frac12$.\n\n#### À retenir\nLa réponse dépend de **comment** l'information a été obtenue ; compte dans l'univers ordonné. Réponse : **1/3**."
   },
   {
    "id": "proba-test-medical",
@@ -11414,6 +11815,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.16666666666666666,
    "tolerance": 0.005,
    "duree": 180,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{malade} \\mid \\text{positif})$ avec prévalence 1 %, sensibilité 99 %, faux positifs 5 %.\n\n#### Les notions en jeu\n- **Formule de Bayes** : $P(M \\mid +) = \\frac{P(+ \\mid M)P(M)}{P(+ \\mid M)P(M) + P(+ \\mid S)P(S)}$.\n- **Méthode des fréquences naturelles** : raisonner sur une population concrète.\n- **Taux de base** : un événement rare reste rare même après un test assez fiable.\n\n#### Les calculs en détail\nSur 10 000 personnes : 100 malades → 99 positifs ; 9 900 sains → $0{,}05 \\times 9\\,900 = 495$ positifs.\n$$P(M \\mid +) = \\frac{99}{99 + 495} = \\frac{99}{594} = \\frac16 \\approx 16{,}7\\,\\%.$$\nEn cotes : a priori $1 : 99$ ; rapport de vraisemblance $\\frac{0{,}99}{0{,}05} = 19{,}8$ ; a posteriori $19{,}8 : 99 = 1 : 5$, soit $\\frac16$. ✔\n\n#### À retenir\nNe confonds pas $P(+ \\mid M)$ et $P(M \\mid +)$ ; les faux positifs d'une grande population saine dominent. Réponse : **1/6**.",
    "essentiel": true
   },
   {
@@ -11440,6 +11842,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.6666666666666666,
    "tolerance": 0.005,
    "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa probabilité de gagner en changeant de porte.\n\n#### Les notions en jeu\n- **Comportement du présentateur** : il ouvre toujours une porte sans voiture parmi celles que tu n'as pas choisies. Cette action ne change pas la probabilité de ta porte.\n- **Probabilités conditionnelles** ou dénombrement des cas.\n\n#### Les calculs en détail\n- Ta porte cache la voiture ($\\frac13$) : changer perd.\n- Ta porte cache une chèvre ($\\frac23$) : le présentateur est obligé d'ouvrir l'autre chèvre, la porte restante cache la voiture : changer gagne.\n$P(\\text{gagner en changeant}) = \\frac23$.\n\n#### Vérification avec Bayes\nTu choisis la porte 1, il ouvre la 3. $P(\\text{ouvre }3 \\mid V_1) = \\frac12$, $P(\\text{ouvre }3 \\mid V_2) = 1$, $P(\\text{ouvre }3 \\mid V_3) = 0$. $P(V_2 \\mid \\text{ouvre }3) = \\frac{1 \\times \\frac13}{\\frac12 \\times \\frac13 + 1 \\times \\frac13} = \\frac23$. ✔\n\n#### À retenir\nModélise le comportement de celui qui révèle l'information. Réponse : **2/3**.",
    "essentiel": true
   },
   {
@@ -11466,6 +11869,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.25,
    "tolerance": 0.005,
    "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que trois morceaux d'un bâton cassé en deux points uniformes forment un triangle.\n\n#### Les notions en jeu\n- **Inégalité triangulaire** : longueurs de somme 1 → triangle si chacune est $< \\frac12$.\n- **Probabilité géométrique** dans le carré $[0, 1]^2$ des deux points.\n\n#### Le raisonnement pas à pas\n1. Par symétrie, suppose $x < y$ (demi-carré d'aire $\\frac12$).\n2. Morceaux : $x$, $y - x$, $1 - y$. Conditions : $x < \\frac12$, $y > \\frac12$, $y - x < \\frac12$.\n3. Ces conditions délimitent le triangle de sommets $(0, \\frac12)$, $(\\frac12, \\frac12)$, $(\\frac12, 1)$, d'aire $\\frac12 \\times \\frac12 \\times \\frac12 = \\frac18$.\n\n#### Les calculs en détail\n$$P = \\frac{1/8}{1/2} = \\frac14.$$\n\n#### À retenir\nDeux points uniformes → un carré ; conditions linéaires → polygone ; probabilité = rapport d'aires. Réponse : **1/4**.",
    "essentiel": true
   },
   {
@@ -11489,7 +11893,8 @@ window.PREPA_BANQUE = {
    "reponse": "11/18",
    "valeur": 0.6111111111111112,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nL'espérance du plus long des trois morceaux.\n\n#### Les notions en jeu\n- **Espacements uniformes** : les $n$ morceaux $(L_1, \\dots, L_n)$ d'un bâton cassé en $n - 1$ points uniformes sont échangeables (loi uniforme sur le simplexe).\n- **Espérance des statistiques d'ordre des espacements** : $E[L_{(k)}] = \\frac1n\\sum_{j=n-k+1}^{n}\\frac1j$ (le $k$-ième plus petit).\n- Construction : le plus petit vaut en loi $\\frac{E_1}{n}$, puis chaque écart suivant ajoute $\\frac{E_j}{n - j + 1}$ (propriété des exponentielles normalisées).\n\n#### Les calculs en détail\nPour $n = 3$ :\n- plus petit : $\\frac13 \\times \\frac13 = \\frac19$ ;\n- moyen : $\\frac13\\left(\\frac13 + \\frac12\\right) = \\frac{5}{18}$ ;\n- plus long : $\\frac13\\left(\\frac13 + \\frac12 + 1\\right) = \\frac13 \\times \\frac{11}{6} = \\frac{11}{18} \\approx 0{,}611$.\nContrôle : $\\frac{2}{18} + \\frac{5}{18} + \\frac{11}{18} = 1$. ✔\n\n#### Vérification directe du plus petit\n$P(\\min > t) = (1 - 3t)^2$ pour $t \\le \\frac13$ (les trois morceaux $> t$ : on retire $t$ à chacun, il reste un bâton de longueur $1 - 3t$) ; $E[\\min] = \\int_0^{1/3}(1 - 3t)^2dt = \\frac19$. ✔\n\n#### À retenir\nMorceaux d'un bâton : utilise la symétrie et les formules des espacements. Réponse : **11/18**."
   },
   {
    "id": "proba-demi-cercle",
@@ -11517,7 +11922,8 @@ window.PREPA_BANQUE = {
    "duree": 240,
    "voir": [
     "ct-p-triangle-aigu"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLa probabilité que trois points uniformes sur un cercle tiennent dans un même demi-cercle.\n\n#### Les notions en jeu\n- **Décomposition en événements disjoints** selon le point qui « ouvre » le demi-cercle (le premier dans le sens horaire).\n- **Indépendance** des positions des autres points.\n\n#### Les calculs en détail\n$P(E_i) = \\left(\\frac12\\right)^2 = \\frac14$ pour chaque point $i$ ; événements disjoints ; $P = 3 \\times \\frac14 = \\frac34$.\nFormule générale : $\\frac{n}{2^{n-1}}$ ; $n = 4$ : $\\frac12$.\n\n#### À retenir\nChoisis un représentant canonique (le premier point) pour obtenir des événements disjoints. Réponse : **3/4**."
   },
   {
    "id": "proba-max-deux-uniformes",
@@ -11609,7 +12015,8 @@ window.PREPA_BANQUE = {
    "reponse": "e",
    "valeur": 2.718281828459045,
    "tolerance": 0.005,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen $N$ d'uniformes à additionner pour dépasser 1.\n\n#### Les notions en jeu\n- **Espérance par la queue** : $E[N] = \\sum_{n \\ge 0}P(N > n)$.\n- **Volume du simplexe** : $P(U_1 + \\dots + U_n \\le 1) = \\frac{1}{n!}$ (le simplexe $\\{x_i \\ge 0, \\sum x_i \\le 1\\}$ a pour volume $\\frac1{n!}$).\n- **Série exponentielle** : $\\sum_{n \\ge 0}\\frac1{n!} = e$.\n\n#### Le raisonnement pas à pas\n1. $N > n$ signifie que la somme des $n$ premières est encore $\\le 1$.\n2. Donc $P(N > n) = \\frac1{n!}$ (avec $P(N > 0) = 1$).\n\n#### Les calculs en détail\n$$E[N] = 1 + 1 + \\frac12 + \\frac16 + \\frac1{24} + \\dots = e \\approx 2{,}718.$$\nVérification du volume pour $n = 2$ : triangle $\\{x + y \\le 1\\}$ d'aire $\\frac12 = \\frac1{2!}$. ✔\n\n#### À retenir\nUne apparition surprise de $e$ : volume du simplexe + espérance par la queue. Réponse : **$e$**."
   },
   {
    "id": "proba-passager-avion",
@@ -11634,6 +12041,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.5,
    "tolerance": 0.005,
    "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que le 100ᵉ passager trouve sa place.\n\n#### Les notions en jeu\n- **Symétrie** : chaque passager « déplacé » choisit uniformément parmi les places libres ; la place du premier passager (P1) et celle du dernier (P100) jouent des rôles symétriques.\n- **Moment de décision** : le jeu se termine dès que quelqu'un prend P1 (tout rentre dans l'ordre) ou P100 (le dernier est lésé).\n\n#### Le raisonnement pas à pas\n1. Tant que ni P1 ni P100 n'est prise, toute place libre prise au hasard repousse simplement le problème à un autre passager.\n2. À chaque choix aléatoire, P1 et P100 sont toutes deux libres et ont la même probabilité d'être choisies.\n3. Avant l'arrivée du dernier, l'une des deux aura été prise (sinon il resterait deux places libres pour un seul passager) ; par symétrie, chacune avec probabilité $\\frac12$.\n\n#### Les calculs en détail\nPetit cas $n = 3$ : le 1ᵉʳ prend P1 ($\\frac13$, gagné), P3 ($\\frac13$, perdu) ou P2 ($\\frac13$) ; dans ce dernier cas, le 2ᵉ choisit P1 ou P3 avec $\\frac12$. Total : $\\frac13 + \\frac13 \\cdot \\frac12 = \\frac12$. ✔\n\n#### À retenir\nCherche les deux issues symétriques qui décident tout. Réponse : **1/2**.",
    "essentiel": true
   },
   {
@@ -11660,6 +12068,7 @@ window.PREPA_BANQUE = {
    "valeur": 1.0,
    "tolerance": 0.005,
    "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de cartes restées à leur position après un mélange uniforme.\n\n#### Les notions en jeu\n- **Indicatrices** : $X = \\sum_{i=1}^{52}\\mathbb 1_i$, $\\mathbb 1_i = 1$ si la carte $i$ est en position $i$.\n- **Linéarité** sans indépendance.\n\n#### Les calculs en détail\n$P(\\mathbb 1_i = 1) = \\frac{1}{52}$, donc $E[X] = 52 \\times \\frac1{52} = 1$, quel que soit le nombre de cartes. La variance vaut aussi 1.\n\n#### À retenir\nLinéarité de l'espérance : la réponse ne dépend pas de $n$. Réponse : **1**.",
    "essentiel": true
   },
   {
@@ -11684,7 +12093,8 @@ window.PREPA_BANQUE = {
    "reponse": "exp(-1)",
    "valeur": 0.36787944117144233,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLa probabilité qu'aucune carte ne reste à sa place.\n\n#### Les notions en jeu\n- **Inclusion-exclusion** : $P\\left(\\bigcup A_i\\right) = \\sum_k (-1)^{k+1}\\sum_{|I| = k}P\\left(\\bigcap_{i \\in I}A_i\\right)$, avec $P\\left(\\bigcap_{i \\in I}A_i\\right) = \\frac{(n - k)!}{n!}$.\n- **Développement de $e^{-1}$** : $\\sum_k \\frac{(-1)^k}{k!}$.\n- **Approximation de Poisson** : le nombre de points fixes tend vers une loi de Poisson(1).\n\n#### Les calculs en détail\n$$P(\\text{au moins un point fixe}) = \\sum_{k=1}^{n}(-1)^{k+1}\\binom nk\\frac{(n - k)!}{n!} = \\sum_{k=1}^{n}\\frac{(-1)^{k+1}}{k!}.$$\n$$P(\\text{aucun}) = \\sum_{k=0}^{n}\\frac{(-1)^k}{k!} \\xrightarrow[n \\to \\infty]{} e^{-1} \\approx 0{,}3679.$$\nPour $n = 4$ : $1 - 1 + \\frac12 - \\frac16 + \\frac1{24} = \\frac{9}{24} = 0{,}375$ (9 dérangements sur 24). L'erreur décroît comme $\\frac{1}{(n+1)!}$.\n\n#### À retenir\nDérangements : $D_n = n!\\sum_k\\frac{(-1)^k}{k!} \\approx \\frac{n!}{e}$. Réponse : **$1/e \\approx 0{,}368$**."
   },
   {
    "id": "proba-anniversaires",
@@ -11711,6 +12121,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.5073,
    "tolerance": 0.003,
    "duree": 180,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{au moins deux anniversaires communs})$ pour 23 personnes.\n\n#### Les notions en jeu\n- **Complémentaire** : tous différents.\n- **Produit** $\\prod_{k=0}^{n-1}\\left(1 - \\frac{k}{365}\\right)$.\n- **Approximation** $1 - x \\approx e^{-x}$ : $\\prod \\approx \\exp\\left(-\\frac{n(n-1)}{2 \\times 365}\\right)$ ; $\\binom n2$ paires, chacune en collision avec probabilité $\\frac1{365}$.\n\n#### Les calculs en détail\n$$P(\\text{tous différents}) = \\frac{365 \\times 364 \\times \\dots \\times 343}{365^{23}} \\approx 0{,}4927, \\qquad P = 0{,}5073.$$\nApproximation : $\\binom{23}{2} = 253$ paires, $\\exp\\left(-\\frac{253}{365}\\right) = e^{-0{,}693} \\approx 0{,}500$.\n\n#### À retenir\nLes collisions dépendent du nombre de **paires** ($\\approx n^2/2$), d'où un seuil en $\\sqrt{2 \\ln 2 \\times 365} \\approx 23$. Réponse : **≈ 50,7 %**.",
    "essentiel": true
   },
   {
@@ -11734,7 +12145,8 @@ window.PREPA_BANQUE = {
    "reponse": "253",
    "valeur": 253.0,
    "tolerance": 0.0,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nLe nombre minimal $n$ de personnes pour que l'une d'elles partage ton anniversaire avec probabilité $\\ge \\frac12$.\n\n#### Les notions en jeu\n- **Indépendance** : chaque personne évite ta date avec probabilité $\\frac{364}{365}$.\n- **Logarithme** pour résoudre $\\left(\\frac{364}{365}\\right)^n \\le \\frac12$.\n\n#### Les calculs en détail\n$$n \\ge \\frac{\\ln 2}{\\ln\\frac{365}{364}} \\approx \\frac{0{,}6931}{0{,}0027435} \\approx 252{,}7 \\;\\Rightarrow\\; n = 253.$$\nApproximation : $\\ln\\frac{365}{364} \\approx \\frac1{364{,}5}$, donc $n \\approx 0{,}693 \\times 364{,}5$.\n\n#### Le piège\nConfondre avec le paradoxe des anniversaires (23) : ici on cherche une coïncidence avec **une date fixée**, il n'y a que $n$ paires utiles et non $\\binom n2$.\n\n#### À retenir\nRéponse : **253**."
   },
   {
    "id": "proba-de-avec-relance",
@@ -11763,6 +12175,7 @@ window.PREPA_BANQUE = {
    "voir": [
     "proba-de-deux-relances"
    ],
+   "detail": "#### Ce qu'on cherche\nLa valeur d'un jeu où l'on peut relancer une fois un dé, en gardant le second résultat.\n\n#### Les notions en jeu\n- **Arrêt optimal à rebours** : la valeur de continuation est l'espérance d'un lancer, 3,5. On garde le premier résultat s'il dépasse 3,5.\n- **Espérance conditionnelle** : $E[D \\mid D \\ge 4] = 5$.\n\n#### Les calculs en détail\n$$V = P(D \\ge 4) \\times 5 + P(D \\le 3) \\times 3{,}5 = \\frac12 \\times 5 + \\frac12 \\times 3{,}5 = 4{,}25 = \\frac{17}{4}.$$\nAvec deux relances possibles : seuil = 4,25 ; on garde 5 ou 6 : $\\frac13 \\times 5{,}5 + \\frac23 \\times 4{,}25 = 4{,}67$.\n\n#### À retenir\nGarde si la valeur immédiate dépasse la valeur de continuation (même logique qu'une option américaine). Réponse : **17/4 = 4,25**.",
    "essentiel": true
   },
   {
@@ -11832,7 +12245,8 @@ window.PREPA_BANQUE = {
    "duree": 240,
    "voir": [
     "proba-premiere-rouge"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLa position moyenne du premier as dans un jeu de 52 cartes mélangé.\n\n#### Les notions en jeu\n- **Symétrie des intervalles** : les 4 as découpent la suite en 5 intervalles ; chaque non-as tombe dans chacun avec la même probabilité $\\frac15$.\n- **Indicatrices** : nombre de non-as avant le premier as $= \\sum_{c}\\mathbb 1_{\\{c \\text{ avant tous les as}\\}}$, et $P = \\frac15$ (c est le premier des 5 cartes {c, 4 as} avec probabilité $\\frac15$).\n\n#### Les calculs en détail\n$$E[\\text{non-as avant le premier as}] = \\frac{48}{5} = 9{,}6, \\qquad E[\\text{position}] = 9{,}6 + 1 = \\frac{53}{5} = 10{,}6.$$\nFormule générale : $\\frac{N + 1}{k + 1}$ avec $N = 52$, $k = 4$.\n\n#### À retenir\n$k$ objets spéciaux placés au hasard parmi $N$ découpent la suite en $k + 1$ intervalles de taille moyenne égale. Réponse : **53/5 = 10,6**."
   },
   {
    "id": "proba-ruine-equitable",
@@ -11857,6 +12271,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.3,
    "tolerance": 0.005,
    "duree": 120,
+   "detail": "#### Ce qu'on cherche\nLa probabilité d'atteindre 10 € avant 0 € en partant de 3 €, à jeu équitable.\n\n#### Les notions en jeu\n- **Martingale** : la fortune d'un jeu équitable a une espérance constante.\n- **Théorème d'arrêt** : la fortune arrêtée est bornée (entre 0 et 10), donc $E[F_T] = F_0$.\n- Alternative : **récurrence** $p_k = \\frac12p_{k-1} + \\frac12p_{k+1}$, solution linéaire.\n\n#### Les calculs en détail\n$E[F_T] = 10p + 0(1 - p) = 3 \\Rightarrow p = \\frac3{10}$.\nRécurrence : $p_k$ linéaire avec $p_0 = 0$, $p_{10} = 1$ : $p_k = \\frac k{10}$. ✔\nDurée moyenne du jeu : $k(N - k) = 3 \\times 7 = 21$ tours.\n\n#### À retenir\nJeu équitable entre deux barrières : $P(\\text{haut}) = \\frac{\\text{départ} - \\text{bas}}{\\text{haut} - \\text{bas}}$. Réponse : **3/10**.",
    "essentiel": true
   },
   {
@@ -11923,7 +12338,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/3",
    "valeur": 0.3333333333333333,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{rouge puis rouge})$ dans l'urne de Pólya partant de 1 rouge, 1 bleue.\n\n#### Les notions en jeu\n- **Probabilités conditionnelles en chaîne** : la composition change après chaque tirage.\n- **Échangeabilité** de l'urne de Pólya : la probabilité d'une suite ne dépend que du nombre de rouges et de bleues tirées.\n\n#### Les calculs en détail\n$P(R_1) = \\frac12$ ; après une rouge : 2 rouges, 1 bleue, $P(R_2 \\mid R_1) = \\frac23$. $P = \\frac12 \\times \\frac23 = \\frac13$.\nLoi après 2 tirages : 2 rouges $\\frac13$, 1 rouge ($RB$ : $\\frac12 \\cdot \\frac13 = \\frac16$ ; $BR$ : $\\frac16$) $\\frac13$, 0 rouge $\\frac13$ : uniforme sur $\\{0, 1, 2\\}$. ✔\n\n#### À retenir\nPólya = renforcement : la proportion limite est aléatoire (uniforme sur $[0, 1]$). Réponse : **1/3**."
   },
   {
    "id": "proba-correlation-trois",
@@ -11951,6 +12367,7 @@ window.PREPA_BANQUE = {
    "valeur": -0.5,
    "tolerance": 0.005,
    "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLa plus petite corrélation commune $\\rho$ possible entre trois variables.\n\n#### Les notions en jeu\n- **Variance d'une somme** : $\\operatorname{Var}(X + Y + Z) = \\sum\\operatorname{Var} + 2\\sum\\operatorname{Cov}$.\n- **Matrice de corrélation semi-définie positive** : ses valeurs propres sont $1 + 2\\rho$ (vecteur $(1,1,1)$) et $1 - \\rho$ (double).\n\n#### Les calculs en détail\nVariables réduites : $\\operatorname{Var}(X + Y + Z) = 3 + 6\\rho \\ge 0 \\Rightarrow \\rho \\ge -\\frac12$.\nAtteint par $X$, $Y$, $Z = -X - Y$ convenablement normalisés (trois vecteurs à 120° dans le plan).\nPour $n$ variables : $n + n(n - 1)\\rho \\ge 0$, donc $\\rho \\ge -\\frac{1}{n - 1}$.\n\n#### À retenir\nTrois actifs ne peuvent pas être tous fortement anticorrélés deux à deux : la cohérence d'une matrice de corrélation se vérifie par la positivité. Réponse : **−1/2**.",
    "essentiel": true
   },
   {
@@ -11998,7 +12415,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/3",
    "valeur": 0.3333333333333333,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\n$P(X > 0, Y > 0)$ pour un couple gaussien centré réduit de corrélation $0{,}5$.\n\n#### Les notions en jeu\n- **Représentation géométrique** : $X = \\langle Z, a\\rangle$, $Y = \\langle Z, b\\rangle$ avec $Z$ gaussien isotrope du plan et $a, b$ unitaires d'angle $\\theta = \\arccos\\rho$.\n- **Invariance par rotation** : la direction de $Z$ est uniforme sur le cercle.\n- **Formule de Sheppard** : $P = \\frac14 + \\frac{\\arcsin\\rho}{2\\pi}$.\n\n#### Le raisonnement pas à pas\n1. $X > 0$ : $Z$ dans un demi-plan ; $Y > 0$ : dans un autre demi-plan ; leur intersection est un secteur d'angle $\\pi - \\theta$.\n2. Direction uniforme : $P = \\frac{\\pi - \\theta}{2\\pi}$.\n\n#### Les calculs en détail\n$\\theta = \\arccos 0{,}5 = 60°$ : $P = \\frac{180 - 60}{360} = \\frac13$.\nSheppard : $\\frac14 + \\frac{\\pi/6}{2\\pi} = \\frac14 + \\frac1{12} = \\frac13$. ✔\nContrôles : $\\rho = 0$ → $\\frac14$ ; $\\rho = 1$ → $\\frac12$ ; $\\rho = -1$ → 0.\n\n#### À retenir\nGaussiennes corrélées → pense géométrie (angle entre vecteurs). Réponse : **1/3**."
   },
   {
    "id": "proba-max-normales",
@@ -12066,7 +12484,8 @@ window.PREPA_BANQUE = {
    "reponse": "2/3",
    "valeur": 0.6666666666666666,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{l'autre pièce est en or} \\mid \\text{la pièce tirée est en or})$.\n\n#### Les notions en jeu\n- **Bayes / dénombrement des issues équiprobables** : il y a 6 pièces équiprobables à tirer.\n\n#### Les calculs en détail\nPièces d'or : 2 dans la boîte or-or, 1 dans la boîte mixte. Sachant qu'on a tiré de l'or, chacune des 3 pièces d'or est également probable ; dans 2 cas sur 3, on est dans la boîte or-or. $P = \\frac23$.\nBayes : $P(OO \\mid or) = \\frac{1 \\times \\frac13}{1 \\times \\frac13 + \\frac12 \\times \\frac13} = \\frac23$.\n\n#### Le piège\n« Il reste deux boîtes possibles, donc $\\frac12$ » : la boîte or-or produit de l'or deux fois plus souvent que la boîte mixte.\n\n#### À retenir\nConditionne sur l'observation et pondère chaque hypothèse par sa vraisemblance. Réponse : **2/3**."
   },
   {
    "id": "proba-pieces-un-de-plus",
@@ -12087,7 +12506,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/2",
    "valeur": 0.5,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\n$P(F_A > F_B)$ quand A lance 101 pièces et B 100.\n\n#### Les notions en jeu\n- **Complémentarité exacte** : puisque $F_A + P_A = F_B + P_B + 1$, on a $F_A > F_B \\iff P_A \\le P_B$ ; donc exactement un des deux événements « $F_A > F_B$ » et « $P_A > P_B$ » se produit.\n- **Symétrie pile/face** : ces deux événements ont la même probabilité.\n\n#### Le raisonnement pas à pas\n1. Si $F_A \\le F_B$, alors $P_A = 101 - F_A \\ge 101 - F_B = P_B + 1 > P_B$.\n2. Si $F_A > F_B$, alors $F_A \\ge F_B + 1$ et $P_A \\le P_B$.\n3. Les deux événements forment une partition ; par symétrie, chacun a probabilité $\\frac12$.\n\n#### À retenir\nUne pièce de plus casse l'égalité exactement : symétrie. Réponse : **1/2**."
   },
   {
    "id": "proba-attente-bus",
@@ -12112,7 +12532,8 @@ window.PREPA_BANQUE = {
    "reponse": "10",
    "valeur": 10.0,
    "tolerance": 0.005,
-   "duree": 180
+   "duree": 180,
+   "detail": "#### Ce qu'on cherche\nL'attente moyenne d'un bus quand les passages forment un processus de Poisson de moyenne 10 minutes.\n\n#### Les notions en jeu\n- **Absence de mémoire de la loi exponentielle** : $P(T > s + t \\mid T > s) = P(T > t)$.\n- **Paradoxe de l'inspection** : un instant au hasard tombe plus souvent dans un long intervalle.\n\n#### Les calculs en détail\nAttente : exponentielle de moyenne **10 minutes**. Temps écoulé depuis le dernier bus : aussi 10 minutes en moyenne (par symétrie). L'intervalle qui contient ton arrivée dure donc 20 minutes en moyenne.\nFormule générale : intervalle observé de longueur moyenne $\\frac{E[L^2]}{E[L]}$ ; pour une exponentielle, $\\frac{2\\mu^2}{\\mu} = 2\\mu$.\n\n#### Comparaison\nBus parfaitement réguliers toutes les 10 min : attente moyenne 5 min. L'irrégularité double l'attente.\n\n#### À retenir\nÉchantillonner au hasard dans le temps biaise vers les longs intervalles. Réponse : **10 minutes**."
   },
   {
    "id": "proba-ampoules",
@@ -12276,7 +12697,8 @@ window.PREPA_BANQUE = {
    "reponse": "32/41",
    "valeur": 0.7804878048780488,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{pièce truquée} \\mid 5 \\text{ piles})$ avec 1 pièce à deux piles parmi 10.\n\n#### Les notions en jeu\n- **Bayes en cotes** : cotes a posteriori = cotes a priori × rapport de vraisemblance.\n\n#### Les calculs en détail\nA priori : $\\frac{1}{10}$ contre $\\frac{9}{10}$, cotes $1 : 9$.\nVraisemblance de 5 piles : truquée $1$, normale $\\left(\\frac12\\right)^5 = \\frac1{32}$ ; rapport $32 : 1$.\nA posteriori : $32 : 9$, soit $P = \\frac{32}{41} \\approx 0{,}780$.\n\n#### À retenir\nChaque pile multiplie les cotes par 2 ; avec $k$ piles : $\\frac{2^k}{2^k + 9}$. Réponse : **32/41**."
   },
   {
    "id": "proba-premier-pile-pair",
@@ -12296,7 +12718,8 @@ window.PREPA_BANQUE = {
    "reponse": "1/3",
    "valeur": 0.3333333333333333,
    "tolerance": 0.005,
-   "duree": 120
+   "duree": 120,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{le premier pile arrive à un rang pair})$.\n\n#### Les notions en jeu\n- **Loi géométrique** : $P(N = k) = \\left(\\frac12\\right)^k$.\n- **Série géométrique** ou **conditionnement sur le premier lancer**.\n\n#### Les calculs en détail\n$$P = \\sum_{k \\ge 1}\\left(\\frac12\\right)^{2k} = \\sum_{k \\ge 1}\\left(\\frac14\\right)^k = \\frac{1/4}{1 - 1/4} = \\frac13.$$\nConditionnement : si le premier lancer est face ($\\frac12$), on recommence avec les rôles pair/impair inversés : $p = \\frac12(1 - p)$, $p = \\frac13$. ✔\n\n#### À retenir\nRéponse : **1/3**."
   },
   {
    "id": "proba-deux-six-consecutifs",
@@ -12361,7 +12784,8 @@ window.PREPA_BANQUE = {
    "reponse": "exp(-1)",
    "valeur": 0.36787944117144233,
    "tolerance": 0.01,
-   "duree": 420
+   "duree": 420,
+   "detail": "#### Ce qu'on cherche\nLa probabilité maximale de choisir le meilleur de $n$ candidats vus dans un ordre aléatoire, sans retour, pour $n$ grand.\n\n#### Les notions en jeu\n- **Stratégie à seuil** : refuser les $r$ premiers, puis accepter le premier meilleur que tous ceux vus.\n- **Calcul de la probabilité de succès** : le meilleur est en position $i > r$ (probabilité $\\frac1n$) et il est choisi si le meilleur des $i - 1$ premiers est parmi les $r$ premiers (probabilité $\\frac{r}{i - 1}$).\n\n#### Les calculs en détail\n$$P(r) = \\sum_{i = r+1}^{n}\\frac1n \\cdot \\frac{r}{i - 1} = \\frac rn\\sum_{i=r}^{n-1}\\frac1i \\approx \\frac rn\\ln\\frac nr.$$\nAvec $x = \\frac rn$ : $P \\approx -x\\ln x$ ; dérivée $-\\ln x - 1 = 0 \\Rightarrow x = \\frac1e$ ; valeur $\\frac1e \\approx 0{,}368$.\n\n#### À retenir\nObserve environ 37 % des candidats, puis prends le premier qui bat tout le monde. Réponse : **$1/e \\approx 37\\,\\%$**."
   },
   {
    "id": "proba-esperance-somme-tirages-de",
@@ -12385,7 +12809,8 @@ window.PREPA_BANQUE = {
    "reponse": "21",
    "valeur": 21.0,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\n$E[\\text{somme des lancers jusqu'au premier 6 inclus}]$.\n\n#### Les notions en jeu\n- **Identité de Wald** : si $N$ est un temps d'arrêt d'espérance finie et les $X_i$ i.i.d., $E\\left[\\sum_{i=1}^{N}X_i\\right] = E[N]E[X]$.\n- **Conditionnement** : un lancer qui n'est pas un 6 vaut en moyenne 3.\n\n#### Les calculs en détail\n- Wald : $E[N] = 6$, $E[X] = 3{,}5$ : $6 \\times 3{,}5 = 21$.\n- Direct : 5 lancers non-6 en moyenne, de moyenne $\\frac{1 + 2 + 3 + 4 + 5}{5} = 3$, plus le 6 final : $5 \\times 3 + 6 = 21$. ✔\n\n#### Le piège\nMélanger les deux : $5 \\times 3{,}5 + 6 = 23{,}5$ (faux), car les lancers avant le 6 sont conditionnés à ne pas être des 6.\n\n#### À retenir\nWald s'applique quand $N$ est un temps d'arrêt (on décide de s'arrêter au vu du passé). Réponse : **21**."
   },
   {
    "id": "proba-faces-distinctes",
@@ -12471,6 +12896,7 @@ window.PREPA_BANQUE = {
    "valeur": 0.5177469135802468,
    "tolerance": 0.005,
    "duree": 60,
+   "detail": "#### Ce qu'on cherche\n$P(\\text{au moins un 6 en 4 lancers})$.\n\n#### Les notions en jeu\n- **Complémentaire** : « au moins un » est le contraire de « aucun ».\n- **Indépendance** : $P(\\text{aucun 6 en 4 lancers}) = \\left(\\frac56\\right)^4$.\n\n#### Le raisonnement pas à pas\n1. Un lancer n'est pas un 6 avec probabilité $\\frac56$.\n2. Quatre lancers indépendants sans 6 : $\\left(\\frac56\\right)^4$.\n3. On prend le complémentaire.\n\n#### Les calculs en détail\n$$\\left(\\frac56\\right)^4 = \\frac{625}{1296} \\approx 0{,}482, \\qquad P = 1 - \\frac{625}{1296} = \\frac{671}{1296} \\approx 0{,}518.$$\nSecond pari de Méré : double six en 24 lancers de deux dés : $1 - \\left(\\frac{35}{36}\\right)^{24} \\approx 1 - 0{,}509 = 0{,}491 < \\frac12$.\n\n#### Le piège\nAdditionner $4 \\times \\frac16 = \\frac23$ compte plusieurs fois les cas avec plusieurs 6 (les événements « 6 au lancer $i$ » ne sont pas disjoints). Avec 6 lancers, cette erreur donnerait une probabilité 1, absurde.\n\n#### À retenir\n« Au moins un » → $1 - P(\\text{aucun})$. Réponse : **$1 - (5/6)^4 \\approx 0{,}518$**.",
    "essentiel": true
   },
   {
@@ -12547,7 +12973,8 @@ window.PREPA_BANQUE = {
    "reponse": "3/5",
    "valeur": 0.6,
    "tolerance": 0.005,
-   "duree": 60
+   "duree": 60,
+   "detail": "#### Ce qu'on cherche\nLa probabilité que la dernière boule tirée (sans remise, 3 rouges et 2 bleues) soit rouge.\n\n#### Les notions en jeu\n- **Échangeabilité** : dans un tirage complet sans remise, l'ordre obtenu est une permutation uniforme des boules ; chaque position (la première, la dernière, la $k$-ième) contient une boule uniforme.\n\n#### Le raisonnement pas à pas\nLa dernière boule a exactement la même loi que la première : une boule uniforme parmi 5, dont 3 rouges.\n\n#### Les calculs en détail\n$$P = \\frac35.$$\nVérification par dénombrement : les ordres de couleurs sont les $\\binom52 = 10$ placements des 2 bleues ; ceux qui finissent par une rouge laissent les 2 bleues parmi les 4 premières places : $\\binom42 = 6$. $\\frac{6}{10} = \\frac35$. ✔\n\n#### À retenir\nSans information sur les tirages intermédiaires, la $k$-ième boule tirée a la même loi que la première. Réponse : **3/5**."
   },
   {
    "id": "proba-deux-identiques",
@@ -12567,7 +12994,8 @@ window.PREPA_BANQUE = {
    "reponse": "3",
    "valeur": 3.0,
    "tolerance": 0.005,
-   "duree": 90
+   "duree": 90,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de lancers d'une pièce équilibrée jusqu'à deux résultats consécutifs identiques.\n\n#### Les notions en jeu\n- **Loi géométrique** : succès de probabilité $p$ à chaque essai indépendant → $\\frac1p$ essais en moyenne.\n- **Linéarité** : le premier lancer, puis l'attente.\n\n#### Le raisonnement pas à pas\n1. Le premier lancer ne peut rien terminer.\n2. Chaque lancer suivant est identique au précédent avec probabilité $\\frac12$, indépendamment du passé.\n3. Le nombre de lancers après le premier est géométrique de paramètre $\\frac12$ : moyenne 2.\n\n#### Les calculs en détail\n$$E[N] = 1 + 2 = 3.$$\nContrôle par la loi : $P(N = n) = \\left(\\frac12\\right)^{n-1}$ pour $n \\ge 2$, et $\\sum_{n \\ge 2} n \\left(\\frac12\\right)^{n-1} = 3$.\n\n#### À retenir\nÀ comparer avec « attendre PP » (6 lancers) : ici n'importe quelle répétition convient, donc c'est bien plus rapide. Réponse : **3**."
   },
   {
    "id": "proba-somme-exponentielles",
@@ -12706,7 +13134,8 @@ window.PREPA_BANQUE = {
    "reponse": "1+1/2+1/3+1/4+1/5+1/6+1/7+1/8+1/9+1/10",
    "valeur": 2.9289682539682538,
    "tolerance": 0.005,
-   "duree": 240
+   "duree": 240,
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de records parmi 10 valeurs i.i.d. de loi continue.\n\n#### Les notions en jeu\n- **Indicatrices et linéarité de l'espérance**.\n- **Symétrie** : pour des variables i.i.d. continues (pas d'ex aequo), chacune des $k$ premières a la même probabilité $\\frac1k$ d'être la plus grande.\n- **Nombres harmoniques** $H_n \\approx \\ln n + 0{,}577$.\n\n#### Le raisonnement pas à pas\n1. $R = \\sum_{k=1}^{10} \\mathbb 1_k$, où $\\mathbb 1_k$ vaut 1 si la $k$-ième valeur est un record.\n2. La $k$-ième est un record si elle est le maximum des $k$ premières : probabilité $\\frac1k$.\n3. La loi précise des valeurs n'intervient pas.\n\n#### Les calculs en détail\n$$E[R] = 1 + \\frac12 + \\frac13 + \\dots + \\frac1{10} = \\frac{7381}{2520} \\approx 2{,}929.$$\n\n#### Vérification\nFait remarquable : les indicatrices de records sont même **indépendantes** ; la variance vaut $\\sum \\frac1k\\left(1 - \\frac1k\\right)$. Pour $n = 1000$ : environ $\\ln 1000 + 0{,}58 \\approx 7{,}5$ records seulement.\n\n#### À retenir\n« Combien en moyenne » → indicatrices ; « être le plus grand de $k$ » → $\\frac1k$ par symétrie. Réponse : **$H_{10} \\approx 2{,}93$**."
   },
   {
    "id": "proba-boites-vides",
@@ -12730,7 +13159,8 @@ window.PREPA_BANQUE = {
    "duree": 120,
    "voir": [
     "proba-faces-distinctes"
-   ]
+   ],
+   "detail": "#### Ce qu'on cherche\nLe nombre moyen de boîtes vides après avoir lancé 10 balles au hasard dans 10 boîtes.\n\n#### Les notions en jeu\n- **Indicatrices** : nombre de boîtes vides $= \\sum_{j=1}^{10} \\mathbb 1_{\\{\\text{boîte } j \\text{ vide}\\}}$.\n- **Indépendance des balles** : la boîte $j$ est évitée par chaque balle avec probabilité $\\frac{9}{10}$.\n- **Limite** : $\\left(1 - \\frac1n\\right)^n \\to e^{-1}$.\n\n#### Les calculs en détail\n$$P(\\text{boîte } j \\text{ vide}) = 0{,}9^{10} \\approx 0{,}3487, \\qquad E = 10 \\times 0{,}9^{10} \\approx 3{,}49.$$\nPour $n$ balles et $n$ boîtes : $n\\left(1 - \\frac1n\\right)^n \\approx \\frac ne$, soit environ 36,8 % des boîtes vides.\n\n#### Vérification\nLes indicatrices sont dépendantes (si une boîte est vide, les autres sont plus remplies), mais la linéarité de l'espérance n'a pas besoin d'indépendance.\n\n#### À retenir\nLe même calcul donne le nombre moyen de faces jamais sorties en 6 lancers d'un dé : $6\\left(\\frac56\\right)^6 \\approx 2{,}01$. Réponse : **$10 \\times 0{,}9^{10} \\approx 3{,}49$**."
   },
   {
    "id": "proba-premiers-entre-eux",
@@ -12749,7 +13179,8 @@ window.PREPA_BANQUE = {
    "reponse": "6/pi^2",
    "valeur": 0.6079271018540267,
    "tolerance": 0.005,
-   "duree": 300
+   "duree": 300,
+   "detail": "#### Ce qu'on cherche\nLa probabilité limite que deux grands entiers au hasard soient premiers entre eux.\n\n#### Les notions en jeu\n- **Divisibilité** : un entier au hasard est divisible par $p$ avec probabilité $\\frac1p$ ; deux entiers indépendants le sont tous deux avec probabilité $\\frac1{p^2}$.\n- **Indépendance asymptotique** des divisibilités par des nombres premiers distincts (théorème chinois).\n- **Produit eulérien** : $\\prod_p \\left(1 - \\frac1{p^2}\\right)^{-1} = \\sum_{n \\ge 1}\\frac1{n^2} = \\zeta(2) = \\frac{\\pi^2}{6}$ (Euler, problème de Bâle).\n\n#### Le raisonnement pas à pas\n1. $\\gcd(a, b) = 1$ si et seulement si aucun nombre premier ne divise à la fois $a$ et $b$.\n2. Pour chaque premier $p$ : probabilité $1 - \\frac1{p^2}$ que $p$ ne divise pas les deux.\n3. Ces événements sont (à la limite) indépendants : on multiplie.\n\n#### Les calculs en détail\n$$P = \\prod_p\\left(1 - \\frac1{p^2}\\right) = \\frac1{\\zeta(2)} = \\frac{6}{\\pi^2} \\approx 0{,}6079.$$\nPremiers facteurs : $\\left(1 - \\frac14\\right)\\left(1 - \\frac19\\right)\\left(1 - \\frac1{25}\\right)\\left(1 - \\frac1{49}\\right) = 0{,}75 \\times 0{,}889 \\times 0{,}96 \\times 0{,}980 \\approx 0{,}627$, qui descend lentement vers 0,608.\n\n#### Pourquoi le produit eulérien\nDéveloppe chaque facteur $\\left(1 - p^{-2}\\right)^{-1} = 1 + p^{-2} + p^{-4} + \\dots$ et multiplie : chaque entier $n$ s'écrit de façon unique comme produit de premiers (décomposition en facteurs premiers), donc chaque terme $n^{-2}$ apparaît exactement une fois.\n\n#### À retenir\nRéponse : **$6/\\pi^2 \\approx 0{,}608$** ; même idée : un entier au hasard est « sans facteur carré » avec probabilité $6/\\pi^2$ aussi."
   },
   {
    "id": "proba-produit-max-min",

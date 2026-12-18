@@ -171,7 +171,7 @@
         return '<details class="carte" style="margin:10px 0"' + (r.juste ? '' : ' open') + '><summary><span class="etiquette ' + (r.juste ? 'succes' : 'erreur') + '">' +
           (r.juste ? 'juste' : r.saisie.trim() ? 'faux' : 'sans réponse') + '</span> ' + (i + 1) + '. ' + o.echapper(o.resume(r.fiche.question, 110)) + '</summary>' +
           '<p class="petit">Ta réponse : <b>' + o.echapper(r.saisie || '—') + '</b> · attendue : <b>' + o.echapper(r.fiche.reponse) + '</b> ≈ ' + o.formaterNombre(r.fiche.valeur, 5) + '</p>' +
-          '<div class="solution" style="margin-top:6px;padding-top:6px">' + o.markdown(r.fiche.solution) + '</div></details>';
+          '<div class="solution" style="margin-top:6px;padding-top:6px">' + o.correction(r.fiche) + '</div></details>';
       }).join('') +
       '<div class="ligne"><button class="principal" data-nouveau>Nouveau test</button><a class="bouton" href="#revisions">Réviser les ratées</a></div></div>';
     partie = null;
